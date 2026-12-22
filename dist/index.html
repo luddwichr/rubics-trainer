@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Die Würfelmaus</title>
+    <meta name="description" content="Kinder lernen mit der Würfelmaus Pippa, wie man den Zauberwürfel löst." />
+    <meta name="theme-color" content="#bfe4f5" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="fonts/andika-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="app.css" />
+    <!-- All modules at once, instead of one import after the other -->
+    <link rel="modulepreload" href="js/butterfly.js" />
+    <link rel="modulepreload" href="js/clips.js" />
+    <link rel="modulepreload" href="js/cube-view.js" />
+    <link rel="modulepreload" href="js/cube.js" />
+    <link rel="modulepreload" href="js/flight.js" />
+    <link rel="modulepreload" href="js/game.js" />
+    <link rel="modulepreload" href="js/guide.js" />
+    <link rel="modulepreload" href="js/lessons.js" />
+    <link rel="modulepreload" href="js/pick.js" />
+    <link rel="modulepreload" href="js/raven.js" />
+    <link rel="modulepreload" href="js/renderer.js" />
+    <link rel="modulepreload" href="js/scan-colors.js" />
+    <link rel="modulepreload" href="js/solver.js" />
+    <link rel="modulepreload" href="js/speech.js" />
+    <link rel="modulepreload" href="js/store.js" />
+    <link rel="modulepreload" href="js/texts.js" />
+    <link rel="modulepreload" href="js/ui.js" />
+    <link rel="modulepreload" href="js/views/cheatsheet.js" />
+    <link rel="modulepreload" href="js/views/home.js" />
+    <link rel="modulepreload" href="js/views/journey.js" />
+    <link rel="modulepreload" href="js/views/my-cube.js" />
+    <link rel="modulepreload" href="js/views/play.js" />
+    <link rel="modulepreload" href="js/views/settings.js" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header class="bar" hidden>
+      <a href="#/" aria-label="Zurück">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </a>
+      <h1></h1>
+    </header>
+    <main>
+      <div class="stage">
+        <!-- Behind the cube: the tree in the breeze and a butterfly -->
+        <img class="tree" src="tree.svg" alt="" />
+        <div class="butterfly-path" aria-hidden="true">
+          <svg class="butterfly" viewBox="0 0 40 40">
+            <path
+              class="wing"
+              fill="#ffc933"
+              stroke="#1b2547"
+              stroke-width="1.5"
+              d="M21 27C13 24 9 14 13 9s11 4 8 18z"
+            />
+            <path
+              class="wing"
+              fill="#ef7f9f"
+              stroke="#1b2547"
+              stroke-width="1.5"
+              d="M21 27C10 28 1 19 4 12s16-2 17 15z"
+            />
+            <path
+              fill="none"
+              stroke="#1b2547"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              d="M31 26q0-7 5-10M30 26q-3-6-1-11"
+            />
+            <path stroke="#1b2547" stroke-width="5" stroke-linecap="round" d="M12 30l13-2" />
+            <circle fill="#1b2547" cx="30" cy="27" r="4" />
+          </svg>
+        </div>
+        <canvas id="cube" role="img" aria-label="Der Zauberwürfel. Wische darüber, um ihn zu drehen."></canvas>
+      </div>
+      <section class="panel"></section>
+    </main>
+    <noscript>Bitte schalte JavaScript ein.</noscript>
+  </body>
+</html>

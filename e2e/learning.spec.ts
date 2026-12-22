@@ -1,0 +1,68 @@
+import { RIGHT, expect, swipe, test, turnUntil } from './fixtures'
+
+test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
+  await page.goto('./#/lernen/0')
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: 'Weiter' }).click()
+  }
+  const words = page.locator('.move-words')
+  const left = { low: [-1, -0.8, 1.5], high: [-1, 0.8, 1.5] }
+  const top = { left: [-0.8, 1, 1.5], right: [0.8, 1, 1.5] }
+  const roof = { left: [-0.8, 1.5, 1], right: [0.8, 1.5, 1] }
+  const turns: [string, number[], number[]][] = [
+    ['rechts hoch', RIGHT.low, RIGHT.high],
+    ['rechts runter', RIGHT.high, RIGHT.low],
+    ['oben nach links', top.right, top.left],
+    ['oben nach rechts', top.left, top.right],
+    ['vorne rechts herum', roof.left, roof.right],
+    ['vorne links herum', roof.right, roof.left],
+    ['links hoch', left.low, left.high],
+    ['links runter', left.high, left.low],
+  ]
+  for (const [text, from, to] of turns) {
+    await expect(words).toHaveText(text)
+    await swipe(page, from, to)
+  }
+  await expect(words).toHaveText('Geschafft!')
+})
+
+test('a wrong turn in a lesson swings back', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await swipe(page, [-1, 0.8, 1.5], [-1, -0.8, 1.5])
+  await expect(page.locator('.move-words')).toHaveText('rechts hoch')
+  // Swipes do not count while the cube is still swinging back.
+  await expect(async () => {
+    await swipe(page, RIGHT.low, RIGHT.high)
+    await expect(page.locator('.move-words')).toHaveText('Geschafft!', { timeout: 500 })
+  }).toPass()
+})
+
+test('the back button of a station leads to the page before', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('list', { name: 'Seite 2 von' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+})
+
+test('the back button on the first page of a station leads to all stations', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  await expect(page.getByRole('heading', { name: 'Lernen' })).toBeVisible()
+})
+
+for (let station = 1; station <= 8; station++) {
+  test(`station ${station}: all pages, then the exercise wins a star`, async ({ page }) => {
+    await page.goto(`./#/lernen/${station}`)
+    const next = page.getByRole('button', { name: 'Weiter' })
+    while (await next.isVisible()) {
+      await next.click()
+    }
+    await page.getByRole('button', { name: 'Jetzt du!' }).click()
+    await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+    await turnUntil(page, /Juhu/)
+    await page.goto('./#/lernen')
+    await expect(page.getByRole('listitem').nth(station).getByRole('img', { name: 'geschafft' })).toBeVisible()
+  })
+}

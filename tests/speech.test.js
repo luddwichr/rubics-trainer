@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
+import { describe, it } from 'node:test'
+import { CLIPS } from '../dist/js/clips.js'
+import { CLIPS as EXPECTED, unknownRetakes } from '../scripts/tts/spoken.ts'
+
+describe('recordings', () => {
+  it('every text of the mouse and the raven has an up-to-date recording: run "npm run tts" if not', () => {
+    assert.deepEqual(CLIPS, EXPECTED)
+  })
+
+  it('the audio folder holds exactly these recordings', () => {
+    const files = readdirSync(new URL('../dist/audio', import.meta.url))
+    assert.deepEqual(files.sort(), Object.values(EXPECTED).sort())
+  })
+
+  it('retakes only name texts that exist', () => {
+    assert.deepEqual(unknownRetakes, [])
+  })
+})

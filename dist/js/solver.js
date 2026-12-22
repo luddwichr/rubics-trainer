@@ -1,0 +1,309 @@
+// Finds the way home, the way a child does it: eight stages, one simple rule per stage, yellow on top until the end.
+// The answer is a plan: a list of steps, each with a key for its text (texts.js), the moves, and the piece to look at.
+
+import {
+  B,
+  CORNERS,
+  D,
+  EDGES,
+  F,
+  FACES,
+  L,
+  R,
+  U,
+  apply,
+  center,
+  colorsOf,
+  findPiece,
+  homeColor,
+  inverse,
+  isSolved,
+  parse,
+  sameColors,
+  slotDone,
+} from './cube.js'
+
+export const TRICKS = {
+  lift: parse("R U R' U'"),
+  slideRight: parse("U R U' R' U' F' U F"),
+  slideLeft: parse("U' L' U L U F U' F'"),
+  door: parse("F R U R' U' F'"),
+  carousel: parse("R U R' U R U U R'"),
+  swap: parse("U R U' L' U R' U' L"),
+}
+
+const TURNS = [[], ['y'], ["y'"], ['y', 'y']]
+const TOP_TURNS = [[], ['U'], ["U'"], ['U', 'U']]
+const BOTTOM_TURNS = [[], ['D'], ["D'"], ['D', 'D']]
+
+const BOTTOM_EDGES = EDGES.slice(4, 8)
+const MIDDLE_EDGES = EDGES.slice(8, 12)
+const TOP_EDGES = EDGES.slice(0, 4)
+const BOTTOM_CORNERS = CORNERS.slice(4, 8)
+const TOP_CORNERS = CORNERS.slice(0, 4)
+const [EDGE_UR, EDGE_UF, EDGE_UL, EDGE_UB] = TOP_EDGES
+const EDGE_DF = BOTTOM_EDGES[1]
+const EDGE_FR = MIDDLE_EDGES[0]
+const CORNER_UFR = TOP_CORNERS[0]
+const CORNER_DFR = BOTTOM_CORNERS[0]
+
+const homeColors = (state, slot) => slot.map((i) => homeColor(state, i))
+
+/** Whole turns that bring yellow to the top. */
+function toYellowTop(state) {
+  const face = FACES.find((f) => center(state, f) === 'y')
+  return { [U]: [], [R]: ["z'"], [F]: ['x'], [D]: ['x2'], [L]: ['z'], [B]: ["x'"] }[face]
+}
+
+const isPetal = (state, slot) => state[slot[0]] === 'w'
+/** White edges that are petals, or already further along in their place at the bottom */
+const flowerScore = (state) =>
+  TOP_EDGES.filter((slot) => isPetal(state, slot)).length + BOTTOM_EDGES.filter((slot) => slotDone(state, slot)).length
+const allDone = (slots) => (state) => slots.every((slot) => slotDone(state, slot))
+const cornerHome = (state, slot) => sameColors(colorsOf(state, slot), homeColors(state, slot))
+
+const STAGE_DONE = [
+  (s) => flowerScore(s) === 4,
+  allDone(BOTTOM_EDGES),
+  allDone(BOTTOM_CORNERS),
+  allDone(MIDDLE_EDGES),
+  (s) => TOP_EDGES.every(([top]) => s[top] === 'y'),
+  allDone(TOP_EDGES),
+  (s) => TOP_CORNERS.every((slot) => cornerHome(s, slot)),
+  isSolved,
+]
+export const STAGE_COUNT = STAGE_DONE.length
+
+/** How many stages are done, from 0 to 8, however the cube is held. */
+export function stagesDone(state) {
+  const upright = apply(state, toYellowTop(state))
+  const open = STAGE_DONE.findIndex((done) => !done(upright))
+  return open < 0 ? STAGE_COUNT : open
+}
+
+/** Collects steps while it keeps track of how the cube looks after them. */
+class Plan {
+  steps = []
+  constructor(state) {
+    this.state = state
+  }
+  add(text, moves, piece = []) {
+    if (!moves.length) {
+      return
+    }
+    this.steps.push({ text, moves, piece })
+    this.state = apply(this.state, moves)
+  }
+  /** Rides the lift until the check holds. */
+  addLifts(text, piece, check) {
+    for (let count = 1; count <= 6; count++) {
+      this.add(count === 1 ? text : `${text}Again`, TRICKS.lift, piece)
+      if (check(this.state)) {
+        return
+      }
+    }
+    throw new Error('The lift does not lead there')
+  }
+}
+
+/** The first of the given move lists after which the check holds. */
+const firstThat = (state, options, check) => options.find((moves) => check(apply(state, moves)))
+
+/** The cheapest pair: turn the whole cube, then turn one layer, until the check holds. */
+function holdAndTurn(state, layerTurns, check) {
+  const options = TURNS.flatMap((hold) => layerTurns.map((turn) => ({ hold, turn })))
+  options.sort((a, b) => a.hold.length + a.turn.length - b.hold.length - b.turn.length)
+  return options.find(({ hold, turn }) => check(apply(apply(state, hold), turn)))
+}
+
+// Only turns that are easy to see from the front
+const FLOWER_MOVES = ['F', "F'", 'R', "R'", 'L', "L'", 'U', "U'"]
+
+function searchPetal(state, goal, depth, last = '') {
+  if (flowerScore(state) >= goal) {
+    return []
+  }
+  if (depth === 0) {
+    return null
+  }
+  for (const move of FLOWER_MOVES) {
+    if (move === inverse(last)) {
+      continue
+    }
+    const rest = searchPetal(apply(state, [move]), goal, depth - 1, move)
+    if (rest) {
+      return [move, ...rest]
+    }
+  }
+  return null
+}
+
+/** The shortest way to one more petal, without losing the others */
+function findPetal(state) {
+  const goal = flowerScore(state) + 1
+  for (let depth = 1; depth <= 7; depth++) {
+    for (const hold of TURNS.filter((turns) => turns.length < depth)) {
+      const moves = searchPetal(apply(state, hold), goal, depth - hold.length)
+      if (moves) {
+        return { hold, moves }
+      }
+    }
+  }
+  throw new Error('No petal found')
+}
+
+function addPetal(plan) {
+  const { hold, moves } = findPetal(plan.state)
+  const start = apply(plan.state, hold)
+  const end = apply(start, moves)
+  const isPlaced = (state, colors) => {
+    const slot = findPiece(state, colors)
+    return (TOP_EDGES.includes(slot) && isPetal(state, slot)) || slotDone(state, slot)
+  }
+  const whiteEdges = EDGES.map((slot) => colorsOf(start, slot)).filter((colors) => colors.includes('w'))
+  const piece = whiteEdges.find((colors) => isPlaced(end, colors) && !isPlaced(start, colors))
+  const slot = findPiece(start, piece)
+  const text = MIDDLE_EDGES.includes(slot) ? 'petalMiddle' : isPetal(start, slot) ? 'petalBottom' : 'petalSide'
+  plan.add('holdPetal', hold, piece)
+  plan.add(text, moves, piece)
+}
+
+function addCross(plan) {
+  const hold = firstThat(plan.state, TURNS, (s) => !slotDone(s, EDGE_DF))
+  const next = apply(plan.state, hold)
+  const piece = ['w', center(next, F)]
+  plan.add('crossHold', hold, piece)
+  plan.add(
+    'crossMatch',
+    firstThat(next, TOP_TURNS, (s) => sameColors(colorsOf(s, EDGE_UF), piece)),
+    piece,
+  )
+  plan.add('crossDown', ['F', 'F'], piece)
+}
+
+function addCorner(plan) {
+  const found = holdAndTurn(plan.state, TOP_TURNS, (s) =>
+    sameColors(colorsOf(s, CORNER_UFR), homeColors(s, CORNER_DFR)),
+  )
+  if (!found) {
+    const hold = firstThat(plan.state, TURNS, (s) => !slotDone(s, CORNER_DFR) && colorsOf(s, CORNER_DFR).includes('w'))
+    const piece = colorsOf(apply(plan.state, hold), CORNER_DFR)
+    plan.add('cornerStuckHold', hold, piece)
+    plan.add('cornerStuck', TRICKS.lift, piece)
+    return
+  }
+  const start = apply(plan.state, [...found.hold, ...found.turn])
+  const piece = colorsOf(start, CORNER_UFR)
+  plan.add('cornerHold', found.hold, piece)
+  plan.add('cornerAbove', found.turn, piece)
+  plan.addLifts('cornerLift', piece, (s) => slotDone(s, CORNER_DFR))
+}
+
+function addMiddle(plan) {
+  const fits = (s) => s[EDGE_UF[1]] === center(s, F) && [center(s, R), center(s, L)].includes(s[EDGE_UF[0]])
+  const found = holdAndTurn(plan.state, TOP_TURNS, fits)
+  if (!found) {
+    const hold = firstThat(plan.state, TURNS, (s) => !slotDone(s, EDGE_FR) && !colorsOf(s, EDGE_FR).includes('y'))
+    const piece = colorsOf(apply(plan.state, hold), EDGE_FR)
+    plan.add('edgeStuckHold', hold, piece)
+    plan.add('edgeStuck', TRICKS.slideRight, piece)
+    return
+  }
+  const start = apply(plan.state, [...found.hold, ...found.turn])
+  const piece = colorsOf(start, EDGE_UF)
+  plan.add('edgeHold', found.hold, piece)
+  plan.add('edgeMatch', found.turn, piece)
+  const side = start[EDGE_UF[0]] === center(start, R) ? 'slideRight' : 'slideLeft'
+  plan.add(side, TRICKS[side], piece)
+}
+
+function addYellowCross(plan) {
+  const yellow = (s, slot) => s[slot[0]] === 'y'
+  const count = TOP_EDGES.filter((slot) => yellow(plan.state, slot)).length
+  if (count === 0) {
+    plan.add('doorDot', TRICKS.door)
+    return
+  }
+  const isBar = yellow(plan.state, EDGE_UR) === yellow(plan.state, EDGE_UL)
+  const held = (s) => yellow(s, EDGE_UL) && yellow(s, isBar ? EDGE_UR : EDGE_UB)
+  plan.add(isBar ? 'barTurn' : 'hookTurn', firstThat(plan.state, TOP_TURNS, held))
+  plan.add(isBar ? 'doorBar' : 'doorHook', TRICKS.door)
+}
+
+function addCarousel(plan) {
+  const all = firstThat(plan.state, TOP_TURNS, allDone(TOP_EDGES))
+  if (all) {
+    plan.add('topFinish', all)
+    return
+  }
+  const neighbours = holdAndTurn(plan.state, TOP_TURNS, (s) => slotDone(s, EDGE_UB) && slotDone(s, EDGE_UR))
+  if (neighbours) {
+    // Turning the top and turning the whole cube around the same axis work in any order.
+    plan.add('carouselMatch', neighbours.turn)
+    plan.add('carouselHold', neighbours.hold)
+    plan.add('carousel', TRICKS.carousel)
+    return
+  }
+  plan.add('carouselOpposite', TRICKS.carousel)
+}
+
+function addSwap(plan) {
+  const hold = firstThat(plan.state, TURNS, (s) => cornerHome(s, CORNER_UFR))
+  if (!hold) {
+    plan.add('swapNone', TRICKS.swap)
+    return
+  }
+  const piece = colorsOf(apply(plan.state, hold), CORNER_UFR)
+  plan.add('swapHold', hold, piece)
+  plan.add('swap', TRICKS.swap, piece)
+}
+
+function addHeadstand(plan) {
+  plan.add('headstand', ['x2'])
+  const hold = firstThat(plan.state, TURNS, (s) => s[CORNER_DFR[0]] !== 'y')
+  plan.add('twistHold', hold, colorsOf(apply(plan.state, hold), CORNER_DFR))
+  for (let corner = 0; corner < 4; corner++) {
+    const turn = firstThat(plan.state, BOTTOM_TURNS, (s) => s[CORNER_DFR[0]] !== 'y')
+    if (!turn) {
+      break
+    }
+    const piece = colorsOf(apply(plan.state, turn), CORNER_DFR)
+    plan.add('twistNext', turn, piece)
+    plan.addLifts('twistLift', piece, (s) => s[CORNER_DFR[0]] === 'y')
+  }
+  plan.add('twistFinish', firstThat(plan.state, BOTTOM_TURNS, isSolved))
+}
+
+const STAGE_PLANS = [addPetal, addCross, addCorner, addMiddle, addYellowCross, addCarousel, addSwap, addHeadstand]
+
+/**
+ * The next few steps: up to where one piece has found its place, or one trick is done.
+ * Returns { stage, steps }, or null when the cube is solved.
+ */
+export function nextPlan(state) {
+  const stage = stagesDone(state)
+  if (stage === STAGE_COUNT) {
+    return null
+  }
+  const plan = new Plan(state)
+  plan.add('yellowTop', toYellowTop(state))
+  STAGE_PLANS[stage](plan)
+  return { stage, steps: plan.steps }
+}
+
+/** The whole way to a solved cube. Only for tests and for preparing exercises. */
+export function solve(state, untilStage = STAGE_COUNT) {
+  const steps = []
+  while (stagesDone(state) < untilStage) {
+    const plan = nextPlan(state)
+    steps.push(...plan.steps)
+    state = apply(
+      state,
+      plan.steps.flatMap((step) => step.moves),
+    )
+    if (steps.length > 400) {
+      throw new Error('No way home')
+    }
+  }
+  return { steps, state }
+}

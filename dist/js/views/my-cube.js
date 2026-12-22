@@ -1,0 +1,289 @@
+// A real cube comes into the app: show it to the camera or paint it, check it, then solve it together.
+
+import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem } from '../cube.js'
+import { Game } from '../game.js'
+import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.js'
+import { load, save } from '../store.js'
+import { COLOR_NAMES, SAY, SHOT_TEXTS, problemText } from '../texts.js'
+import { button, buttons, confetti, el, speech, strip, toolbar } from '../ui.js'
+
+/** The sides in the order in which the child shows them. Every side is held just as the state expects it. */
+const SHOTS = [
+  { face: F, moves: [] },
+  { face: R, moves: ['y'] },
+  { face: B, moves: ['y'] },
+  { face: L, moves: ['y'] },
+  { face: U, moves: ['y', "x'"] },
+  { face: D, moves: ['x', 'x'] },
+]
+
+export function showMyCube(app) {
+  let stopPart = null
+  const open = (part, ...args) => {
+    stopPart?.()
+    app.quiet()
+    app.cube.reset()
+    app.panel.replaceChildren()
+    stopPart = part({ ...app, open }, ...args) ?? null
+  }
+  const saved = load('mine')
+  open(saved ? askToGoOn : welcome, saved)
+  return () => stopPart?.()
+}
+
+function welcome({ cube, panel, open }) {
+  cube.setState(BLANK)
+  cube.spinning = true
+  panel.append(
+    speech(SAY.myCube),
+    buttons(
+      button('Kamera', () => open(scan), { kind: 'main', iconName: 'camera' }),
+      button('Selbst anmalen', () => open(paint), { iconName: 'brush' }),
+    ),
+    el('p', { class: 'small' }, 'Die Kamera-Bilder bleiben auf diesem Gerät. Niemand sonst kann sie sehen.'),
+  )
+}
+
+function askToGoOn({ cube, panel, open }, saved) {
+  cube.setState(saved.state)
+  panel.append(
+    speech(SAY.myCubeGoOn),
+    buttons(
+      button('Weiter', () => open(solveTogether, saved), { kind: 'main', iconName: 'next' }),
+      button('Neu anfangen', () => open(welcome), { iconName: 'again' }),
+    ),
+  )
+}
+
+/* ---------- camera ---------- */
+
+/** Measures the nine stickers inside the grid. */
+function measure(video, grid, context) {
+  const { clientWidth, clientHeight, videoWidth, videoHeight } = video
+  if (!videoWidth || !clientWidth) {
+    return null
+  }
+  // The video covers its box, so some of it is cut off.
+  const zoom = Math.max(clientWidth / videoWidth, clientHeight / videoHeight)
+  const size = grid.offsetWidth / zoom
+  context.drawImage(
+    video,
+    (videoWidth - size) / 2,
+    (videoHeight - size) / 2,
+    size,
+    size,
+    0,
+    0,
+    PICTURE_SIZE,
+    PICTURE_SIZE,
+  )
+  return measureStickers(context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE).data)
+}
+
+/** The colors of all photos in the order of the stickers */
+const inStickerOrder = (shots) => FACES.flatMap((face) => shots[SHOTS.findIndex((shot) => shot.face === face)])
+
+function scan({ panel, stage, open }) {
+  const video = el('video', { playsinline: true, autoplay: true })
+  video.muted = true
+  const cells = Array.from({ length: 9 }, () => el('i'))
+  const grid = el('div', { class: 'grid', 'aria-hidden': 'true' }, cells)
+  const layer = el('div', { class: 'camera' }, video, grid)
+  const canvas = el('canvas', { width: PICTURE_SIZE, height: PICTURE_SIZE })
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  const shots = SHOTS.map(() => null)
+  let index = 0
+  let stream = null
+  let stopped = false
+  stage.append(layer)
+
+  const timer = setInterval(() => {
+    const colors = measure(video, grid, context)
+    colors?.forEach((rgb, i) => {
+      cells[i].className = guessColor(rgb)
+    })
+  }, 200)
+
+  const stop = () => {
+    stopped = true
+    clearInterval(timer)
+    stream?.getTracks().forEach((track) => track.stop())
+    layer.remove()
+  }
+
+  function shoot() {
+    const colors = measure(video, grid, context)
+    if (!colors) {
+      return
+    }
+    shots[index] = colors
+    layer.classList.remove('flash')
+    void layer.offsetWidth // restarts the animation
+    layer.classList.add('flash')
+    const next = shots.findIndex((shot) => !shot)
+    if (next < 0) {
+      open(paint, straighten(readColors(inStickerOrder(shots))))
+      return
+    }
+    index = next
+    render()
+  }
+
+  function shotButton(i) {
+    const color = CENTERS[SHOTS[i].face]
+    const shot = shots[i]
+    return el(
+      'button',
+      {
+        type: 'button',
+        class: i === index ? 'now' : '',
+        'aria-label': `Seite ${COLOR_NAMES[color]}${shot ? ', fertig' : ''}`,
+        onclick: () => {
+          index = i
+          render()
+        },
+      },
+      Array.from({ length: 9 }, (_, k) => el('i', { class: k === 4 ? color : shot ? guessColor(shot[k]) : '' })),
+    )
+  }
+
+  function render() {
+    const { moves } = SHOTS[index]
+    panel.replaceChildren(
+      speech(SHOT_TEXTS[CENTERS[SHOTS[index].face]]),
+      moves.length ? strip(moves, () => 'now') : '',
+      el(
+        'p',
+        { class: 'small' },
+        'Halte die Seite genau in das Gitter. Viel Licht hilft. Die Farben sollen aber nicht glänzen.',
+      ),
+      el(
+        'ol',
+        { class: 'shots', 'aria-label': 'Deine Fotos' },
+        SHOTS.map((_, i) => el('li', {}, shotButton(i))),
+      ),
+      toolbar(
+        button('Foto', shoot, { kind: 'main', iconName: 'camera' }),
+        button('Anmalen', () => open(paint), { iconName: 'brush' }),
+      ),
+    )
+  }
+
+  async function startCamera() {
+    try {
+      const wanted = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      stream = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false })
+      if (stopped) {
+        stop()
+        return
+      }
+      video.srcObject = stream
+      await video.play()
+      render()
+    } catch {
+      if (!stopped) {
+        open(noCamera)
+      }
+    }
+  }
+  panel.append(speech(SAY.askForCamera))
+  startCamera()
+  return stop
+}
+
+function noCamera({ cube, panel, open }) {
+  cube.setState(SOLVED)
+  panel.append(
+    speech(SAY.noCamera),
+    buttons(
+      button('Selbst anmalen', () => open(paint), { kind: 'main', iconName: 'brush' }),
+      button('Noch einmal', () => open(scan), { iconName: 'again' }),
+    ),
+  )
+}
+
+/* ---------- painting ---------- */
+
+function paint({ cube, panel, open }, scanned) {
+  let color = 'w'
+  let text = scanned ? SAY.checkScan : SAY.paint
+  cube.setState(scanned ?? BLANK)
+  cube.accepts = null
+  cube.onTap = (index) => {
+    if (index % 9 !== 4) {
+      cube.setState(cube.state.map((c, i) => (i === index ? color : c)))
+      render()
+    }
+  }
+
+  function check() {
+    const problem = findProblem(cube.state)
+    if (problem) {
+      text = problemText(problem)
+      render()
+    } else {
+      open(solveTogether, { state: cube.state })
+    }
+  }
+  async function flip() {
+    if (!cube.isBusy) {
+      await cube.play(['x2'])
+    }
+  }
+  function colorButton(c) {
+    return el(
+      'button',
+      {
+        type: 'button',
+        class: `${c}${c === color ? ' now' : ''}`,
+        'aria-pressed': String(c === color),
+        'aria-label': COLOR_NAMES[c],
+        onclick: () => {
+          color = c
+          render()
+        },
+      },
+      String(cube.state.filter((s) => s === c).length),
+    )
+  }
+  function render() {
+    panel.replaceChildren(
+      speech(text),
+      el('div', { class: 'palette', role: 'group', 'aria-label': 'Farben' }, COLORS.map(colorButton)),
+      el('p', { class: 'small' }, 'Jede Farbe gibt es genau 9 Mal.'),
+      toolbar(
+        button('Umdrehen', flip, { iconName: 'flip' }),
+        button('Fertig', check, { kind: 'main', iconName: 'check' }),
+        button('Kamera', () => open(scan), { iconName: 'camera' }),
+      ),
+    )
+  }
+  render()
+}
+
+/* ---------- solving ---------- */
+
+function solveTogether({ cube, panel, open, go }, { state, guide }) {
+  save('mine', { state, guide })
+  const game = new Game(
+    { cube, panel },
+    {
+      state,
+      saved: guide,
+      always: true,
+      path: true,
+      idleText: () => [],
+      doneText: () => SAY.myCubeDone,
+      onChange: (now, copy) => save('mine', { state: now, guide: copy }),
+      onDone: () => {
+        save('mine', null)
+        confetti()
+      },
+      doneButtons: () => [
+        button('Noch ein Würfel', () => open(welcome), { kind: 'main', iconName: 'camera' }),
+        button('Alles lernen', () => go('/lernen'), { iconName: 'bulb' }),
+      ],
+    },
+  )
+  return () => game.stop()
+}

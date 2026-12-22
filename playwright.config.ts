@@ -1,0 +1,37 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const PORT = 4174
+// scripts/serve.ts serves the app from this sub-path, like GitHub Pages serves a project.
+// Tests open pages with relative URLs, like './', so they stay under it.
+const BASE_URL = `http://127.0.0.1:${PORT}/rubics-trainer/`
+const isCI = !!process.env['CI']
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  reporter: isCI ? 'github' : 'list',
+  projects: [
+    {
+      name: 'chromium',
+      // The full Chromium in new headless mode, which behaves like the real browser
+      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+    },
+  ],
+  use: {
+    baseURL: BASE_URL,
+    locale: 'de-DE',
+    // The app's service worker would keep cached files between reloads, so it is off by default.
+    serviceWorkers: 'block',
+    screenshot: 'only-on-failure',
+    trace: 'on-first-retry',
+  },
+  webServer: {
+    command: 'node scripts/serve.ts',
+    url: BASE_URL,
+    env: { PORT: String(PORT) },
+    reuseExistingServer: !isCI,
+    timeout: 10_000,
+  },
+})

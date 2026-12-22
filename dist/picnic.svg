@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150">
+  <path d="M40 92H168L196 142H8z" fill="#fff"/>
+  <g fill="#e5484d">
+    <path d="M40 92H65.600L58.400 108.700H30.700zM91.200 92H116.800L115.800 108.700H87.100zM142.400 92H168L177.300 108.700H144.600z" opacity=".85"/>
+    <path d="M58.400 108.700H87.100L79.200 125.300H45.700zM115.800 108.700H144.600L151.600 125.300H115.400z" opacity=".85"/>
+    <path d="M21.300 125.300H45.700L45.600 142H8zM79.200 125.300H115.400L120.800 142H83.200zM151.600 125.300H186.700L196 142H158.400z" opacity=".85"/>
+  </g>
+  <path d="M40 92H168L196 142H8z" fill="none" stroke="#c2363b" stroke-width="2.500" stroke-linejoin="round"/>
+  <!-- cheese and apple -->
+  <path d="M40 116l32-12 6 12v12H40z" fill="#ffc933"/>
+  <path d="M40 116h38v12H40z" fill="#f0b31c"/>
+  <g fill="#d79a00"><circle cx="50" cy="122" r="3"/><circle cx="67" cy="123" r="2.500"/><circle cx="65" cy="111" r="2.500"/></g>
+  <path d="M99 120c-4-4-13-2-13 6s6 12 10 11c2-.6 4-.6 6 0 4 1 10-3 10-11s-9-10-13-6z" fill="#8cc63f"/>
+  <path d="M99 120c0-4 1-6 4-8" fill="none" stroke="#7a5230" stroke-width="2.500" stroke-linecap="round"/>
+  <!-- raven with a piece of cheese in its beak -->
+  <path d="M141 108v16m-6 0h10M154 108v16m-6 0h10" fill="none" stroke="#4a4f66" stroke-width="3.500" stroke-linecap="round"/>
+  <path d="M164 84l32 20-10 6-32-8z" fill="#1b2140"/>
+  <path d="M122 46c0-14 10-24 23-24 14 0 21 10 22 24 2 12 12 24 12 42 0 16-12 24-28 24-18 0-30-12-30-30 0-14 3-22 1-36z" fill="#272e52"/>
+  <path d="M146 68c16 0 30 14 36 36-20 4-36-8-36-36z" fill="#3d4775"/>
+  <path d="M126 38l-28 9c8 5 18 7 28 5z" fill="#5b6079"/>
+  <path d="M92 44l18 2-5 14z" fill="#ffc933"/>
+  <circle cx="138" cy="40" r="6" fill="#fff"/><circle cx="136.500" cy="40.500" r="3.200" fill="#11162e"/>
+</svg>

@@ -1,0 +1,217 @@
+// Small building blocks of the page.
+
+import { MOVES, isWholeTurn } from './cube.js'
+import { speak } from './speech.js'
+import { MOVE_TEXTS } from './texts.js'
+
+/** Whether the child's device asks for less movement */
+export const calm = matchMedia('(prefers-reduced-motion: reduce)')
+
+const SVG = 'http://www.w3.org/2000/svg'
+
+function fill(node, props, children) {
+  for (const [name, value] of Object.entries(props ?? {})) {
+    if (value === false || value === null || value === undefined) {
+      continue
+    }
+    if (name.startsWith('on')) {
+      node.addEventListener(name.slice(2), value)
+    } else {
+      node.setAttribute(name, value === true ? '' : value)
+    }
+  }
+  node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false))
+  return node
+}
+export const el = (tag, props, ...children) => fill(document.createElement(tag), props, children)
+const svg = (tag, props, ...children) => fill(document.createElementNS(SVG, tag), props, children)
+
+const ICONS = {
+  back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  speaker: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  mix: 'M3 7h3.5c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.5c1.8 0 3-1.2 4-2.8M13.5 9.8c1-1.6 2.2-2.8 4-2.8H21M18 4l3 3-3 3',
+  bulb: 'M9 18h6M10 21h4M8.5 15c-2-1.4-3-3.3-3-5.4a6.5 6.5 0 0 1 13 0c0 2.1-1 4-3 5.4z',
+  flip: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',
+  camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
+  brush: 'M20 4L10.5 13.5M9 13c-2.5 0-4 1.5-4 4 0 1.5-1 2.5-2 3 3.5 1 8.5.5 8.5-4A3 3 0 0 0 9 13z',
+  check: 'M5 12.5l4.5 4.5L19 7',
+  again: 'M4.5 12a7.5 7.5 0 1 0 2.5-5.6M4.5 4v4.5H9',
+  turn: 'M19.5 12a7.5 7.5 0 1 1-2.5-5.6M19.5 3.5V8H15',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  question: 'M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.300M12 18.500h.01',
+  print: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z',
+  gear: 'M10.5 3h3l.5 2.4 1.7 1 2.3-.8 1.5 2.6-1.8 1.6v4.4l1.8 1.6-1.5 2.6-2.3-.8-1.7 1-.5 2.4h-3l-.5-2.4-1.7-1-2.3.8-1.5-2.6 1.8-1.6V9.8L4.5 8.2 6 5.6l2.3.8 1.7-1zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+}
+export const icon = (name) =>
+  svg('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: ICONS[name] }))
+
+export const star = (won) =>
+  svg(
+    'svg',
+    {
+      class: won ? 'star won' : 'star',
+      viewBox: '0 0 24 24',
+      role: 'img',
+      'aria-label': won ? 'geschafft' : 'noch offen',
+    },
+    svg('path', { d: 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z' }),
+  )
+
+export function button(text, onclick, { kind = 'plain', iconName, disabled } = {}) {
+  return el(
+    'button',
+    { type: 'button', class: `button ${kind}`, onclick, disabled },
+    iconName && icon(iconName),
+    el('span', {}, text),
+  )
+}
+
+/** A link that looks like a button */
+export function linkButton(text, href, { kind = 'plain', iconName, ...props } = {}) {
+  return el('a', { href, class: `button ${kind}`, ...props }, iconName && icon(iconName), el('span', {}, text))
+}
+
+/** The rows of buttons: big ones below each other, or small ones around a main one that always stay in sight */
+export const buttons = (...children) => el('div', { class: 'buttons' }, children)
+export const toolbar = (...children) => el('div', { class: 'toolbar' }, children)
+
+/** The mouse says one text, or several after each other. Each of them has its own recording. */
+export function speech(said) {
+  const texts = [said].flat()
+  return el(
+    'div',
+    { class: 'speech' },
+    el('img', { src: 'mouse.svg', alt: '', class: 'speaker' }),
+    el(
+      'div',
+      { class: 'bubble' },
+      el('p', { 'aria-live': 'polite' }, texts.join(' ')),
+      el(
+        'button',
+        { type: 'button', class: 'aloud', 'aria-label': 'Vorlesen', onclick: () => speak(texts) },
+        icon('speaker'),
+      ),
+    ),
+  )
+}
+
+/* ---------- little pictures of moves ---------- */
+
+const ARROW = 'M-19 -3.5H6V-10L20 0L6 10V3.5H-19Z'
+
+function straightArrow(move) {
+  const { axis, layers, turns } = move
+  const layer = isWholeTurn(move) ? 0 : layers[0]
+  const [x, y, angle] = [
+    [layer * 15, 0, turns > 0 ? 90 : -90],
+    [0, layer * -15, turns > 0 ? 0 : 180],
+    [0, layer * 15, turns > 0 ? 180 : 0],
+  ][axis]
+  return svg('path', { class: 'arrow', d: ARROW, transform: `translate(${24 + x} ${24 + y}) rotate(${angle})` })
+}
+
+const roundArrow = ({ turns }) =>
+  svg(
+    'g',
+    { transform: turns > 0 ? 'translate(48 0) scale(-1 1)' : '' },
+    svg('path', { class: 'round', d: 'M11 29A14 14 0 1 1 35 32' }),
+    svg('path', { class: 'arrow', d: 'M41 27L38.5 41L26.5 34Z' }),
+  )
+
+export function movePicture(move) {
+  const { axis, layers } = MOVES[move]
+  const isRound = axis === 2 && layers.includes(1)
+  const cells = []
+  for (let row = -1; row <= 1; row++) {
+    for (let col = -1; col <= 1; col++) {
+      // The third axis shows the cube from above, with the back row on top.
+      const layer = [col, -row, row][axis]
+      const moves = isRound || layers.includes(layer)
+      cells.push(
+        svg('rect', {
+          x: 24 + col * 15 - 7,
+          y: 24 + row * 15 - 7,
+          width: 14,
+          height: 14,
+          rx: 3,
+          class: moves ? 'cell on' : 'cell',
+        }),
+      )
+    }
+  }
+  const arrow = isRound ? roundArrow(MOVES[move]) : straightArrow(MOVES[move])
+  return svg('svg', { class: 'move', viewBox: '0 0 48 48', role: 'img', 'aria-label': MOVE_TEXTS[move] }, cells, arrow)
+}
+
+const ONE_ROW = 6
+
+/** A row of moves. classOf: the class for each of them, by its place in the row */
+export function strip(moves, classOf) {
+  const row = el(
+    'ol',
+    { class: 'strip' },
+    moves.map((move, i) => el('li', { class: classOf(i) }, movePicture(move))),
+  )
+  row.style.setProperty('--per-row', moves.length > ONE_ROW ? Math.ceil(moves.length / 2) : moves.length)
+  return row
+}
+
+/**
+ * The pictures of a series of moves, and the words for the one that comes next. A trick that is done several times
+ * in a row is shown one round at a time.
+ */
+export function moveStrip(moves, index, round = moves.length) {
+  const count = Math.floor(moves.length / round)
+  const current = Math.min(Math.floor(index / round), count - 1)
+  const from = current * round
+  const shown = count > 1 ? moves.slice(from, from + round) : moves
+  const state = (i) => (i < index ? 'done' : i === index ? 'now' : '')
+  return el(
+    'div',
+    { class: 'moves' },
+    count > 1 && el('p', { class: 'round-count' }, `Runde ${current + 1} von ${count}`),
+    strip(shown, (i) => state(from + i)),
+    el('p', { class: 'move-words' }, moves[index] ? MOVE_TEXTS[moves[index]] : 'Geschafft!'),
+  )
+}
+
+/** The yellow roof from above, with only the given cells in yellow */
+export function roofPicture(cells, text) {
+  const squares = Array.from({ length: 9 }, (_, i) =>
+    svg('rect', {
+      x: 3 + (i % 3) * 14.5,
+      y: 3 + Math.floor(i / 3) * 14.5,
+      width: 13,
+      height: 13,
+      rx: 3,
+      class: cells.includes(i) ? 'cell yellow' : 'cell',
+    }),
+  )
+  return el(
+    'figure',
+    {},
+    svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' }, squares),
+    el('figcaption', {}, text),
+  )
+}
+
+/** On small screens the pictures can be below the edge. Once the child turns, they matter more than the text. */
+export const showMoves = (panel) => panel.querySelector('.moves')?.scrollIntoView({ block: 'end' })
+
+export function confetti() {
+  if (calm.matches) {
+    return
+  }
+  const pieces = Array.from({ length: 70 }, (_, i) => {
+    const piece = el('i', { class: `c${i % 6}` })
+    piece.style.left = `${Math.random() * 100}%`
+    piece.style.animationDelay = `${Math.random() * 0.8}s`
+    piece.style.animationDuration = `${2 + Math.random() * 1.6}s`
+    return piece
+  })
+  const rain = el('div', { class: 'confetti', 'aria-hidden': 'true' }, pieces)
+  document.body.append(rain)
+  setTimeout(() => rain.remove(), 4600)
+}

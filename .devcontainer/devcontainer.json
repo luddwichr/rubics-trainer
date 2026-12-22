@@ -1,0 +1,25 @@
+{
+  "name": "Würfelmaus",
+  "build": { "dockerfile": "Dockerfile" },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "init": true,
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=8192"],
+  "mounts": [
+    { "type": "volume", "source": "wuerfelmaus-devcontainer-state", "target": "/home/developer/.devcontainer-state" },
+    { "type": "volume", "source": "wuerfelmaus-devcontainer-tts", "target": "/home/developer/.tts-cache" }
+  ],
+  "containerEnv": { "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1" },
+  "updateContentCommand": "npm ci && npx playwright install chromium",
+  "postStartCommand": "claude update",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "k--kato.intellij-idea-keybindings",
+        "anthropic.claude-code",
+        "oxc.oxc-vscode",
+        "TypeScriptTeam.native-preview"
+      ]
+    }
+  }
+}

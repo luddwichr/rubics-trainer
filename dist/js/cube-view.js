@@ -1,0 +1,320 @@
+// The cube on the page: shows a state, plays moves, and turns swipes and taps into moves.
+
+import { MOVES, SOLVED, apply, findPiece, inverse, isWholeTurn, moveFor } from './cube.js'
+import { Renderer, cross, project } from './renderer.js'
+import { calm } from './ui.js'
+
+const QUARTER = Math.PI / 2
+export const HOME = { yaw: -0.52, pitch: 0.5 }
+const FROM_BELOW = { yaw: -0.52, pitch: -0.62 }
+const STEEPEST = 1.25
+
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
+
+export class CubeView {
+  constructor(canvas) {
+    this.canvas = canvas
+    this.renderer = new Renderer(canvas)
+    this.renderer.onRestored = () => this.refresh()
+    this.camera = { ...HOME }
+    this.reset()
+    canvas.addEventListener('pointerdown', (e) => this.onDown(e))
+    canvas.addEventListener('pointermove', (e) => this.onDrag(e))
+    canvas.addEventListener('pointerup', (e) => this.onUp(e))
+    canvas.addEventListener('pointercancel', () => this.onCancel())
+    new ResizeObserver(() => this.refresh()).observe(canvas)
+  }
+
+  /** Back to a plain cube, when another view takes over. Whatever is still moving belongs to the old one. */
+  reset() {
+    this.session = (this.session ?? 0) + 1
+    this.state = SOLVED
+    this.turning = null
+    this.drag = null
+    this.isBusy = false
+    this.spinning = false
+    this.canTurn = false
+    this.onMove = null
+    this.onTap = null
+    this.onWrongMove = null
+    // Which moves count. All others swing back. Null: the child turns freely, and every move counts.
+    this.accepts = () => false
+    this.point()
+    this.look()
+  }
+
+  setState(state) {
+    this.state = state
+    this.updateGlow()
+  }
+
+  /** What glows, as the colors of a piece or as single stickers, and the move that the arrow shows */
+  point({ piece = [], stickers = [], arrow = null } = {}) {
+    this.piece = piece
+    this.stickers = stickers
+    this.arrow = arrow
+    this.updateGlow()
+  }
+
+  updateGlow() {
+    this.glow = new Set([...this.stickers, ...findPiece(this.state, this.piece)])
+    this.refresh()
+  }
+
+  look(fromBelow = false) {
+    this.rest = fromBelow ? FROM_BELOW : HOME
+    return this.swingTo(this.rest)
+  }
+
+  refresh() {
+    this.frame ??= requestAnimationFrame((time) => {
+      this.frame = null
+      this.paint(time)
+    })
+  }
+
+  paint(time) {
+    if (this.spinning && !this.drag && !calm.matches) {
+      this.camera.yaw = HOME.yaw + Math.sin(time / 2600) * 0.45
+      this.camera.pitch = HOME.pitch + Math.sin(time / 1900) * 0.12
+    }
+    this.renderer.draw({
+      state: this.state,
+      ...this.camera,
+      turning: this.turning,
+      glow: this.glow,
+      arrow: this.turning ? null : this.arrow,
+      time: calm.matches ? 0 : time,
+    })
+    if ((this.arrow || this.glow.size || this.spinning) && !calm.matches) {
+      this.refresh()
+    }
+  }
+
+  animate(duration, step) {
+    const session = this.session
+    return new Promise((resolve) => {
+      let start
+      const tick = (now) => {
+        start ??= now
+        const t = duration ? Math.min(1, (now - start) / duration) : 1
+        if (session !== this.session) {
+          resolve(false)
+          return
+        }
+        step(ease(t))
+        this.refresh()
+        if (t < 1) {
+          requestAnimationFrame(tick)
+        } else {
+          resolve(true)
+        }
+      }
+      requestAnimationFrame(tick)
+    })
+  }
+
+  swingTo(goal) {
+    const { yaw, pitch } = this.camera
+    if (Math.abs(yaw - goal.yaw) + Math.abs(pitch - goal.pitch) < 0.001) {
+      return Promise.resolve(true)
+    }
+    return this.animate(calm.matches ? 0 : 320, (t) => {
+      this.camera.yaw = yaw + (goal.yaw - yaw) * t
+      this.camera.pitch = pitch + (goal.pitch - pitch) * t
+    })
+  }
+
+  /** Runs an animation during which the child cannot turn anything. Resolves to false when another view took over. */
+  async exclusively(animation) {
+    const { session } = this
+    this.isBusy = true
+    const done = await animation()
+    if (session === this.session) {
+      this.isBusy = false
+    }
+    return done
+  }
+
+  /** Plays moves one after the other. Resolves to false when another view took over meanwhile. */
+  play(moves, duration = 420) {
+    this.onCancel()
+    return this.exclusively(async () => {
+      // Longer series, like mixing, do not need to swing back first.
+      if (moves.length === 1 && !(await this.swingTo(this.rest))) {
+        return false
+      }
+      for (const move of moves) {
+        const { axis, layers, turns } = MOVES[move]
+        const done = await this.animate(duration * (isWholeTurn(MOVES[move]) ? 1.5 : 1), (t) => {
+          this.turning = { axis, layers, angle: turns * QUARTER * t }
+        })
+        if (!done) {
+          return false
+        }
+        this.turning = null
+        this.setState(apply(this.state, [move]))
+      }
+      return true
+    })
+  }
+
+  /** Makes a move for the child, by key for example. It counts or swings back just like a swipe. */
+  async turn(move) {
+    if (await this.play([move], 260)) {
+      this.settle(move)
+    }
+  }
+
+  settle(move) {
+    if (!this.accepts || this.accepts(move)) {
+      this.onMove?.(move)
+    } else {
+      this.onWrongMove?.()
+      this.play([inverse(move)], 300)
+    }
+  }
+
+  /* ---------- fingers and mouse ---------- */
+
+  onDown(e) {
+    if (this.drag || this.isBusy || (e.pointerType === 'mouse' && e.button !== 0)) {
+      return
+    }
+    this.canvas.setPointerCapture(e.pointerId)
+    const { yaw, pitch } = this.camera
+    this.drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      yaw,
+      pitch,
+      hit: this.renderer.pick(e.clientX, e.clientY, this.camera),
+    }
+  }
+
+  onDrag(e) {
+    const { drag } = this
+    if (drag?.id !== e.pointerId) {
+      return
+    }
+    const dx = e.clientX - drag.x
+    const dy = e.clientY - drag.y
+    if (!drag.kind) {
+      if (Math.hypot(dx, dy) < 9) {
+        return
+      }
+      drag.kind = drag.hit && this.canTurn ? 'turn' : 'look'
+      if (drag.kind === 'turn') {
+        this.startTurn(dx, dy)
+      }
+    }
+    if (drag.kind === 'turn') {
+      this.dragSlice(dx, dy)
+    } else {
+      this.dragCamera(dx, dy)
+    }
+    this.refresh()
+  }
+
+  dragSlice(dx, dy) {
+    const { drag } = this
+    const { axis, layer, along, unit } = drag.turn
+    drag.angle = Math.max(-1.7, Math.min(1.7, ((dx * along[0] + dy * along[1]) / unit) * 0.75))
+    this.turning = { axis, layers: [layer], angle: drag.angle }
+  }
+
+  dragCamera(dx, dy) {
+    const { yaw, pitch } = this.drag
+    const speed = 4.2 / Math.min(this.canvas.clientWidth, this.canvas.clientHeight)
+    this.camera.yaw = yaw + dx * speed
+    this.camera.pitch = Math.max(-STEEPEST, Math.min(STEEPEST, pitch + dy * speed))
+  }
+
+  /** Finds the slice that follows the finger. */
+  startTurn(dx, dy) {
+    const { hit } = this.drag
+    const [x0, y0] = project(this.canvas, hit.spot, this.camera)
+    const ways = [0, 1, 2]
+      .filter((axis) => !hit.normal[axis])
+      .map((axis) => {
+        const way = [0, 1, 2].map((i) => (i === axis ? 1 : 0))
+        const [x1, y1] = project(
+          this.canvas,
+          hit.spot.map((v, i) => v + way[i] * 0.2),
+          this.camera,
+        )
+        const length = Math.hypot(x1 - x0, y1 - y0)
+        const along = [(x1 - x0) / length, (y1 - y0) / length]
+        return { way, unit: length / 0.2, along, fit: Math.abs(dx * along[0] + dy * along[1]) }
+      })
+    const { way, unit, along } = ways[0].fit > ways[1].fit ? ways[0] : ways[1]
+    const spin = cross(hit.normal, way)
+    const axis = spin.findIndex((v) => v !== 0)
+    const layer = Math.max(-1, Math.min(1, Math.round(hit.spot[axis])))
+    // The same finger movement, measured around the positive axis
+    this.drag.turn = { axis, layer, unit, along: along.map((v) => v * spin[axis]) }
+  }
+
+  onUp(e) {
+    const { drag } = this
+    if (drag?.id !== e.pointerId) {
+      return
+    }
+    this.drag = null
+    if (!drag.kind) {
+      if (drag.hit) {
+        this.onTap?.(drag.hit.index)
+      }
+    } else if (drag.kind === 'turn') {
+      this.finishTurn(drag)
+    } else {
+      this.finishLook()
+    }
+  }
+
+  onCancel() {
+    if (this.drag?.kind === 'turn') {
+      this.turning = null
+      this.refresh()
+    }
+    this.drag = null
+  }
+
+  async finishTurn({ turn: { axis, layer }, angle }) {
+    const quarters = Math.abs(angle) > 0.38 ? Math.sign(angle) : 0
+    const done = await this.exclusively(() =>
+      this.animate(calm.matches ? 0 : 140, (t) => {
+        this.turning = { axis, layers: [layer], angle: angle + (quarters * QUARTER - angle) * t }
+      }),
+    )
+    if (!done) {
+      return
+    }
+    this.turning = null
+    if (quarters) {
+      const move = moveFor(axis, layer, quarters)
+      this.setState(apply(this.state, [move]))
+      this.settle(move)
+    } else {
+      this.refresh()
+    }
+  }
+
+  /** The side that faces the child is always "front". So after looking around, the state turns along. */
+  finishLook() {
+    const quarters = Math.round((this.camera.yaw - this.rest.yaw) / QUARTER)
+    const move = quarters > 0 ? "y'" : 'y'
+    const isFree = !this.accepts
+    const counts = isFree || (Math.abs(quarters) === 1 && this.accepts(move))
+    const count = counts ? Math.abs(quarters) : 0
+    for (let i = 0; i < count; i++) {
+      this.camera.yaw -= Math.sign(quarters) * QUARTER
+      this.setState(apply(this.state, [move]))
+      this.onMove?.(move)
+    }
+    if (!isFree) {
+      this.swingTo(this.rest)
+    }
+  }
+}
