@@ -1,5 +1,9 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+// @ts-expect-error The app is plain JavaScript without types.
+import { CLIPS } from '../dist/js/clips.js'
+// @ts-expect-error The app is plain JavaScript without types.
+import { SAY } from '../dist/js/texts.js'
+import { expect, listRecordings, test } from './fixtures'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
@@ -74,11 +78,50 @@ for (const [width, height] of [
   })
 }
 
-test('links to the source code on GitHub, in a new tab', async ({ page }) => {
+test('reads by itself until this is turned off, also after a reload', async ({ page }) => {
   await page.goto('./#/einstellungen')
-  const link = page.getByRole('link', { name: 'Quelltext auf GitHub' })
-  await expect(link).toHaveAttribute('href', 'https://github.com/luddwichr/rubics-trainer')
-  await expect(link).toHaveAttribute('target', '_blank')
-  await expect(link).toHaveAttribute('rel', 'noopener')
-  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  const option = page.getByRole('checkbox', { name: 'Pippa liest von allein vor' })
+  await expect(option).toBeChecked()
+  await option.uncheck()
+  await page.reload()
+  await expect(option).not.toBeChecked()
+
+  const recordings = listRecordings(page)
+  await page.getByRole('link', { name: 'Zurück' }).click()
+  await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
+  await page.getByRole('link', { name: 'Lernen' }).click()
+  await expect(page.getByText(SAY.journeyStart)).toBeVisible()
+  // The button still reads.
+  // Its recording is the only one, so the text of the view before was not read.
+  await page.getByRole('button', { name: 'Vorlesen' }).click()
+  await expect.poll(() => recordings.at(-1)).toContain(CLIPS[SAY.journeyStart])
+  expect(recordings).toHaveLength(1)
 })
+
+test('turns the reading off for this visit when the browser stores nothing', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('refused')
+    }
+  })
+  await page.goto('./#/einstellungen')
+  const option = page.getByRole('checkbox', { name: 'Pippa liest von allein vor' })
+  await option.uncheck()
+  await page.getByRole('link', { name: 'Zurück' }).click()
+  await page.getByRole('link', { name: 'Einstellungen' }).click()
+  await expect(option).not.toBeChecked()
+})
+
+for (const [name, address] of [
+  ['Anleitung bei Wikibooks', 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'],
+  ['Quelltext auf GitHub', 'https://github.com/luddwichr/rubics-trainer'],
+] as const) {
+  test(`"${name}" opens in a new tab`, async ({ page }) => {
+    await page.goto('./#/einstellungen')
+    const link = page.getByRole('link', { name })
+    await expect(link).toHaveAttribute('href', address)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener')
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  })
+}

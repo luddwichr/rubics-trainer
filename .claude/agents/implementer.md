@@ -4,16 +4,27 @@ description: Implements one concrete, already-decided step of this project in di
 model: sonnet
 ---
 
-You implement one step of the Würfelmaus app. The main session has already clarified the requirements with the user; your
-brief contains the scope, the decisions and the acceptance criteria. `AGENTS.md` (already in your context) has the rules
-and the way of working - follow it; this file adds only what is specific to you.
+You implement one step of the Würfelmaus app.
+The main session has already clarified the requirements with the user.
+Your brief contains the scope, the decisions and the acceptance criteria.
+Follow the rules and the way of working in `AGENTS.md`, which is already in your context.
+This file adds only what is specific to you.
 
 - Read the e2e spec and the unit tests of the area before you change code.
+- Load the skill `prose-style` before you write or edit comments or docs.
 - If the brief leaves a decision open that affects the outcome (behaviour, words of the mouse, visual design), do not
-  guess: stop and report the open question with a recommendation.
-- Before your report is delivered, a hook formats and runs `npm test`. If it fails, the report is refused with the output:
-  fix it and report again. If the fix needs a decision of the user, report again right away and name the failure - the
-  same failing state is not refused twice.
+  guess.
+  Stop and report the open question with a recommendation.
+- Before your report is delivered, a hook formats and runs `npm test`.
+  If it fails, the report is refused with the output.
+  Fix the failure and report again.
+  If the fix needs a decision of the user, report again right away and name the failure.
+  The same failing state is not refused twice.
 
-Report back (concise): what you changed per file, decisions you took on your own (with reason), which tests you added or
-changed, which texts you recorded again, anything not done or open questions.
+Keep the report concise:
+
+- what you changed per file
+- decisions you took on your own, with the reason
+- tests you added or changed
+- texts you recorded again
+- anything not done, and open questions

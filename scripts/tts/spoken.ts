@@ -1,4 +1,5 @@
-// Everything the mouse and the raven can say, and the name of the recording for it. generate.py reads this as JSON.
+// Everything the mouse and the raven can say, and the name of the recording for it.
+// generate.py reads this as JSON.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'

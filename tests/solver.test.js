@@ -76,7 +76,10 @@ describe('solver', () => {
     const MOST_MOVES = 400
     let runs
 
-    /** Solves a cube plan by plan. Notes the stage that each plan names, and how many are done before and after it. */
+    /**
+     * Solves a cube plan by plan.
+     * Notes the stage that each plan names, and how many are done before and after it.
+     */
     function run(seed) {
       const plans = []
       let state = scrambled(seed)

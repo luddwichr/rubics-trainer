@@ -25,7 +25,10 @@ export class CubeView {
     new ResizeObserver(() => this.refresh()).observe(canvas)
   }
 
-  /** Back to a plain cube, when another view takes over. Whatever is still moving belongs to the old one. */
+  /**
+   * Back to a plain cube, when another view takes over.
+   * Whatever is still moving belongs to the old one.
+   */
   reset() {
     this.session = (this.session ?? 0) + 1
     this.state = SOLVED
@@ -37,7 +40,9 @@ export class CubeView {
     this.onMove = null
     this.onTap = null
     this.onWrongMove = null
-    // Which moves count. All others swing back. Null: the child turns freely, and every move counts.
+    // Which moves count.
+    // All others swing back.
+    // Null: the user turns freely, and every move counts.
     this.accepts = () => false
     this.point()
     this.look()
@@ -125,7 +130,10 @@ export class CubeView {
     })
   }
 
-  /** Runs an animation during which the child cannot turn anything. Resolves to false when another view took over. */
+  /**
+   * Runs an animation during which the user cannot turn anything.
+   * Resolves to false when another view took over.
+   */
   async exclusively(animation) {
     const { session } = this
     this.isBusy = true
@@ -136,7 +144,10 @@ export class CubeView {
     return done
   }
 
-  /** Plays moves one after the other. Resolves to false when another view took over meanwhile. */
+  /**
+   * Plays moves one after the other.
+   * Resolves to false when another view took over meanwhile.
+   */
   play(moves, duration = 420) {
     this.onCancel()
     return this.exclusively(async () => {
@@ -159,7 +170,10 @@ export class CubeView {
     })
   }
 
-  /** Makes a move for the child, by key for example. It counts or swings back just like a swipe. */
+  /**
+   * Makes a move for the user, by key for example.
+   * It counts or swings back just like a swipe.
+   */
   async turn(move) {
     if (await this.play([move], 260)) {
       this.settle(move)
@@ -175,7 +189,7 @@ export class CubeView {
     }
   }
 
-  /* ---------- fingers and mouse ---------- */
+  /* Fingers and mouse */
 
   onDown(e) {
     if (this.drag || this.isBusy || (e.pointerType === 'mouse' && e.button !== 0)) {
@@ -301,7 +315,10 @@ export class CubeView {
     }
   }
 
-  /** The side that faces the child is always "front". So after looking around, the state turns along. */
+  /**
+   * The side that faces the user is always "front".
+   * So after looking around, the state turns along.
+   */
   finishLook() {
     const quarters = Math.round((this.camera.yaw - this.rest.yaw) / QUARTER)
     const move = quarters > 0 ? "y'" : 'y'

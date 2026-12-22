@@ -7,7 +7,10 @@ import { load, save } from '../store.js'
 import { COLOR_NAMES, SAY, SHOT_TEXTS, problemText } from '../texts.js'
 import { button, buttons, confetti, el, speech, strip, toolbar } from '../ui.js'
 
-/** The sides in the order in which the child shows them. Every side is held just as the state expects it. */
+/**
+ * The sides in the order in which the user shows them.
+ * Every side is held just as the state expects it.
+ */
 const SHOTS = [
   { face: F, moves: [] },
   { face: R, moves: ['y'] },
@@ -40,7 +43,7 @@ function welcome({ cube, panel, open }) {
       button('Kamera', () => open(scan), { kind: 'main', iconName: 'camera' }),
       button('Selbst anmalen', () => open(paint), { iconName: 'brush' }),
     ),
-    el('p', { class: 'small' }, 'Die Kamera-Bilder bleiben auf diesem Gerät. Niemand sonst kann sie sehen.'),
+    el('p', { class: 'small' }, 'Die Kamera-Bilder bleiben auf diesem Gerät. Niemand sonst kann die Bilder sehen.'),
   )
 }
 
@@ -55,7 +58,7 @@ function askToGoOn({ cube, panel, open }, saved) {
   )
 }
 
-/* ---------- camera ---------- */
+/* Camera */
 
 /** Measures the nine stickers inside the grid. */
 function measure(video, grid, context) {
@@ -202,7 +205,7 @@ function noCamera({ cube, panel, open }) {
   )
 }
 
-/* ---------- painting ---------- */
+/* Painting */
 
 function paint({ cube, panel, open }, scanned) {
   let color = 'w'
@@ -261,7 +264,7 @@ function paint({ cube, panel, open }, scanned) {
   render()
 }
 
-/* ---------- solving ---------- */
+/* Solving */
 
 function solveTogether({ cube, panel, open, go }, { state, guide }) {
   save('mine', { state, guide })

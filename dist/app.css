@@ -15,24 +15,69 @@
 :root {
   --ink: #1b2547;
   --ink-soft: #55608a;
+  --unseen: #46517a;
+  --ink-faint: rgb(27 37 71 / 0.1);
+  --ink-shadow: rgb(27 37 71 / 0.3);
+  --ink-veil: rgb(27 37 71 / 0.45);
   --paper: #ffffff;
+  --paper-veil: rgb(255 255 255 / 0.8);
   --sky: #bfe4f5;
   --sky-low: #eaf7fc;
   --hill: #8fd07f;
   --hill-far: #b5dfa0;
   --panel: #f3f8fc;
   --line: #cfdcea;
+  --blank: #dbe3ee;
   --cheese: #ffc933;
   --cheese-edge: #d79a00;
   --pink: #ef7f9f;
+  --frame: #d400c8;
   --y: #ffcc05;
   --w: #f8f8f3;
   --g: #0d9e4d;
   --o: #ff780a;
   --b: #0d54d1;
   --r: #d11424;
-  --round: 18px;
-  --safe-bottom: max(16px, env(safe-area-inset-bottom));
+
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-s: 6px;
+  --space-m: 8px;
+  --space-l: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --safe-bottom: max(var(--space-xl), env(safe-area-inset-bottom));
+
+  --radius-s: 4px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --radius-full: 50%;
+
+  --border-thin: 2px;
+  --border-thick: 4px;
+
+  --text-base: 19px;
+  /*
+   * The em sizes are relative to the text around them.
+   * The rem sizes do not grow with --text-base on large screens.
+   */
+  --text-xs: 0.7em;
+  --text-s: 0.86em;
+  --text-m: 1em;
+  --text-l: 1.15em;
+  --text-xl: 1.35em;
+  --text-heading: 1.25rem;
+  --text-title: 2.2rem;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.3;
+  --leading-normal: 1.45;
+
+  /* Smallest sides of what a finger taps */
+  --touch-s: 44px;
+  --touch-m: 48px;
+  --touch-l: 52px;
+  --touch-xl: 60px;
 }
 
 * {
@@ -54,7 +99,7 @@ body {
   background: var(--sky);
   color: var(--ink);
   font:
-    400 19px/1.45 Andika,
+    400 var(--text-base) / var(--leading-normal) Andika,
     'Comic Neue',
     system-ui,
     sans-serif;
@@ -83,8 +128,8 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 4px solid var(--b);
-  outline-offset: 2px;
+  outline: var(--border-thick) solid var(--b);
+  outline-offset: var(--space-2xs);
 }
 .icon {
   flex: none;
@@ -97,25 +142,26 @@ button {
   stroke-linejoin: round;
 }
 
-/* ---------- layout: the cube above, the words below; side by side when wide ---------- */
+/* Layout: the cube above the words, or side by side when wide */
 
 .bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: max(6px, env(safe-area-inset-top)) 12px 6px;
+  gap: var(--space-m);
+  padding: max(var(--space-s), env(safe-area-inset-top)) var(--space-l) var(--space-s);
 }
 .bar a {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  flex: none;
+  width: var(--touch-m);
+  height: var(--touch-m);
+  border-radius: var(--radius-full);
   background: var(--paper);
 }
 .bar h1 {
-  font-size: 1.3rem;
-  line-height: 1.2;
+  font-size: var(--text-heading);
+  line-height: var(--leading-tight);
 }
 main {
   flex: 1;
@@ -132,13 +178,16 @@ main {
     radial-gradient(ellipse 80% 40% at 88% 112%, var(--hill-far) 99%, transparent),
     linear-gradient(var(--sky), var(--sky-low));
 }
-/* The shadow of the cube and the picnic. The cube is as big as the shorter side allows, so they are too. */
+/*
+ * The shadow of the cube and the picnic.
+ * The cube is as big as the shorter side allows, so they are too.
+ */
 .stage::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(closest-side, rgb(27 37 71 / 0.3), transparent) 50% calc(50% + 41.5cqmin) / 76cqmin 17cqmin,
+    radial-gradient(closest-side, var(--ink-shadow), transparent) 50% calc(50% + 41.5cqmin) / 76cqmin 17cqmin,
     url('picnic.svg') right 1cqmin bottom 1cqmin / 36cqmin 27cqmin;
   background-repeat: no-repeat;
 }
@@ -185,7 +234,10 @@ main {
     animation-duration: 0.16s;
   }
 }
-/* Uneven gusts. Every step eases in and out, also where it starts again. */
+/*
+ * Uneven gusts.
+ * Every step eases in and out, also where it starts again.
+ */
 @keyframes breeze {
   18% {
     rotate: 1.2deg;
@@ -222,10 +274,10 @@ main {
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-l);
   min-width: 0;
   overflow-y: auto;
-  padding: 16px 16px var(--safe-bottom);
+  padding: var(--space-xl) var(--space-xl) var(--safe-bottom);
   background: var(--panel);
 }
 .panel > * {
@@ -235,13 +287,13 @@ main {
   margin-inline: auto;
 }
 .panel h1 {
-  font-size: 2.2rem;
-  line-height: 1.1;
+  font-size: var(--text-title);
+  line-height: var(--leading-tight);
 }
 .panel h2 {
   text-align: center;
-  font-size: 1.2rem;
-  line-height: 1.2;
+  font-size: var(--text-heading);
+  line-height: var(--leading-tight);
 }
 [data-view='home'] main,
 [data-view='journey'] main {
@@ -257,14 +309,23 @@ main {
   height: 100%;
 }
 
-@media (min-aspect-ratio: 1/1) {
-  main,
-  [data-view='home'] main,
-  [data-view='journey'] main {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(330px, 1fr);
+/* Narrower than that, for example when zoomed in, there is no room for the cube next to the panel */
+@media (min-aspect-ratio: 1/1) and (min-width: 480px) {
+  /* The bar is only above the cube, so that the panel starts at the top in every view */
+  body:not([data-view='sheet']) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(330px, 1fr);
+  }
+  body:not([data-view='sheet']) main {
+    display: contents;
+  }
+  .stage {
+    grid-area: 2 / 1;
   }
   .panel {
-    padding-inline: 22px max(22px, env(safe-area-inset-right));
+    grid-area: 1 / 2 / span 2;
+    padding-top: max(var(--space-xl), env(safe-area-inset-top));
+    padding-inline: var(--space-2xl) max(var(--space-2xl), env(safe-area-inset-right));
   }
   .panel::before {
     content: '';
@@ -280,17 +341,17 @@ main {
   }
 }
 @media (min-width: 800px) and (min-height: 600px) {
-  body {
-    font-size: 22px;
+  :root {
+    --text-base: 22px;
   }
 }
 
-/* ---------- what the mouse says ---------- */
+/* What the mouse says */
 
 .speech {
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: var(--space-l);
 }
 .speaker {
   width: 68px;
@@ -304,18 +365,18 @@ main {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-m);
   min-width: 0;
   min-height: 68px;
-  padding: 12px 14px;
-  border-radius: var(--round);
+  padding: var(--space-l);
+  border-radius: var(--radius-l);
   background: var(--paper);
 }
 .bubble::before {
   content: '';
   position: absolute;
   left: -11px;
-  bottom: 16px;
+  bottom: var(--space-xl);
   border: solid transparent;
   border-width: 9px 12px 9px 0;
   border-right-color: var(--paper);
@@ -327,19 +388,19 @@ main {
   display: grid;
   place-items: center;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: var(--touch-m);
+  height: var(--touch-m);
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--sky);
 }
 
-/* ---------- the raven of the picnic ---------- */
+/* The raven of the picnic */
 
 /* Over the raven of picnic.svg, as placed by .stage::before, but never too small for a finger */
 .raven {
-  --width: max(44px, 18.72cqmin);
-  --height: max(44px, 18.36cqmin);
+  --width: max(var(--touch-s), 18.72cqmin);
+  --height: max(var(--touch-s), 18.36cqmin);
   position: absolute;
   right: max(0px, 11.08cqmin - var(--width) / 2);
   bottom: max(0px, 14.86cqmin - var(--height) / 2);
@@ -347,35 +408,35 @@ main {
   height: var(--height);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: transparent;
 }
 /* Inside, as the stage cuts off what reaches over its edge */
 .raven:focus-visible {
-  outline-offset: -4px;
+  outline-offset: calc(-1 * var(--border-thick));
 }
 .raven-says {
   position: absolute;
-  right: 8px;
-  bottom: calc(max(24.04cqmin, 14.86cqmin + 22px) + 12px);
+  right: var(--space-m);
+  bottom: calc(max(24.04cqmin, 14.86cqmin + var(--touch-s) / 2) + var(--space-l));
   width: max-content;
-  max-width: min(280px, 100% - 16px);
+  max-width: min(280px, 100% - 2 * var(--space-m));
   pointer-events: none;
 }
 .raven-says p {
   position: relative;
-  padding: 8px 12px;
-  border-radius: var(--round);
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-l);
   background: var(--paper);
-  font-size: 0.9em;
-  line-height: 1.3;
+  font-size: var(--text-s);
+  line-height: var(--leading-snug);
 }
 /* The tip points down to the raven */
 .raven-says p::before {
   content: '';
   position: absolute;
   top: 100%;
-  right: max(14px, 11.08cqmin - 17px);
+  right: max(14px, 11.08cqmin - var(--space-m) - 9px);
   border: solid transparent;
   border-width: 10px 9px 0;
   border-top-color: var(--paper);
@@ -385,66 +446,81 @@ main {
   display: none;
 }
 
-/* ---------- buttons ---------- */
+/* Buttons */
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-m);
 }
 .button {
   --edge: var(--line);
+  --press: 3px;
   position: relative;
   flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 6px 16px;
-  border: 2px solid var(--edge);
-  border-radius: 16px;
+  gap: var(--space-m);
+  min-height: var(--touch-l);
+  padding: var(--space-s) var(--space-xl);
+  border: var(--border-thin) solid var(--edge);
+  border-radius: var(--radius-l);
   /* Not a thicker border: pressing the button must not move what is around it */
-  box-shadow: 0 3px var(--edge);
+  box-shadow: 0 var(--press) var(--edge);
   background: var(--paper);
   font-weight: 700;
 }
 .button:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(var(--press));
   box-shadow: none;
 }
-/* The pressed button has moved down. Without this, a tap on its upper edge would end outside of it and be lost. */
+/*
+ * The pressed button has moved down.
+ * Without this, a tap on its upper edge would end outside of it and be lost.
+ */
 .button:active:not(:disabled)::before {
   content: '';
   position: absolute;
-  inset: -5px 0 0;
+  inset: calc(-1 * (var(--press) + var(--border-thin))) 0 0;
 }
 .button.main {
   flex-basis: 100%;
-  min-height: 60px;
+  min-height: var(--touch-xl);
   --edge: var(--cheese-edge);
   background: var(--cheese);
-  font-size: 1.15em;
+  font-size: var(--text-l);
 }
 /* For grown-ups, so it stays in the background */
 .button.quiet {
   flex-grow: 0;
   margin-inline: auto;
   color: var(--ink-soft);
-  font-size: 0.86em;
+  font-size: var(--text-s);
   font-weight: 400;
 }
 .button:disabled {
   opacity: 0.45;
   cursor: default;
 }
+/* The task is done, and this button leads on */
+@media (prefers-reduced-motion: no-preference) {
+  .button.call {
+    animation: call 0.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes call {
+  to {
+    scale: 1.04;
+  }
+}
 .toolbar {
   position: sticky;
   bottom: calc(-1 * var(--safe-bottom));
   display: flex;
-  gap: 8px;
+  gap: var(--space-m);
   margin-top: auto;
-  padding: 10px 0 var(--safe-bottom);
+  padding: var(--space-m) 0 var(--safe-bottom);
   margin-bottom: calc(-1 * var(--safe-bottom));
   background: var(--panel);
 }
@@ -453,28 +529,28 @@ main {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  min-height: 62px;
-  padding: 4px 6px;
-  font-size: 0.7em;
+  min-height: var(--touch-xl);
+  padding: var(--space-xs) var(--space-s);
+  font-size: var(--text-xs);
 }
 .toolbar .main {
   flex-grow: 5;
   flex-direction: row;
-  gap: 8px;
-  font-size: 1.15em;
+  gap: var(--space-m);
+  font-size: var(--text-l);
 }
 .choices {
   display: grid;
-  gap: 12px;
+  gap: var(--space-l);
 }
 .choice {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 18px;
-  border: 2px solid var(--line);
-  border-bottom-width: 5px;
-  border-radius: var(--round);
+  gap: var(--space-xl);
+  padding: var(--space-l) var(--space-xl);
+  border: var(--border-thin) solid var(--line);
+  border-bottom-width: var(--border-thick);
+  border-radius: var(--radius-l);
   background: var(--paper);
 }
 .choice .icon {
@@ -484,36 +560,53 @@ main {
 .choice strong,
 .choice span span {
   display: block;
-  line-height: 1.3;
+  line-height: var(--leading-snug);
 }
 .choice strong {
-  font-size: 1.2em;
+  font-size: var(--text-l);
 }
 .choice:first-child {
   border-color: var(--cheese-edge);
   background: var(--cheese);
 }
 
-/* ---------- pictures of moves ---------- */
+/* Settings */
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  min-height: var(--touch-l);
+  cursor: pointer;
+}
+.option input {
+  flex: none;
+  width: var(--space-2xl);
+  height: var(--space-2xl);
+  margin: 0;
+}
+
+/* Pictures of moves */
 
 .moves {
   scroll-margin-bottom: 96px;
   display: grid;
-  gap: 6px;
+  gap: var(--space-s);
   justify-items: center;
 }
 .strip {
+  --move: 52px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  max-width: calc(var(--per-row, 99) * 58px);
+  gap: var(--space-s);
+  max-width: calc(var(--per-row, 99) * (var(--move) + var(--space-s)));
 }
 .strip li {
-  width: 52px;
-  padding: 3px;
-  border: 3px solid transparent;
-  border-radius: 12px;
+  width: var(--move);
+  padding: var(--space-2xs);
+  border: var(--border-thick) solid transparent;
+  border-radius: var(--radius-m);
   background: var(--paper);
 }
 .strip .done {
@@ -527,7 +620,7 @@ main {
   width: 100%;
 }
 .cell {
-  fill: #dbe3ee;
+  fill: var(--blank);
 }
 .cell.on {
   fill: var(--cheese);
@@ -544,14 +637,14 @@ main {
   color: var(--ink-soft);
 }
 .move-words {
-  font-size: 1.35em;
+  font-size: var(--text-xl);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--leading-tight);
 }
 .pictures {
   display: flex;
   justify-content: center;
-  gap: 22px;
+  gap: var(--space-2xl);
   text-align: center;
 }
 .pictures svg {
@@ -565,21 +658,21 @@ main {
 }
 .small {
   color: var(--ink-soft);
-  font-size: 0.86em;
+  font-size: var(--text-s);
 }
 
-/* ---------- progress ---------- */
+/* Progress */
 
 .dots,
 .path {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-m);
 }
 .dots li {
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--line);
 }
 .dots .now {
@@ -587,12 +680,12 @@ main {
 }
 .path li {
   flex: 1;
+  padding-block: var(--space-2xs);
   max-width: 44px;
-  border-radius: 10px;
-  background: #dde7f1;
+  border-radius: var(--radius-m);
+  background: var(--blank);
   color: var(--ink-soft);
-  font-size: 0.85em;
-  line-height: 1.7;
+  font-size: var(--text-s);
   text-align: center;
 }
 .path .done {
@@ -605,20 +698,20 @@ main {
 }
 .stations {
   display: grid;
-  gap: 10px;
+  gap: var(--space-m);
 }
 .stations a {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 14px;
-  border: 2px solid var(--line);
-  border-radius: var(--round);
+  gap: var(--space-l);
+  padding: var(--space-m) var(--space-l);
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--radius-l);
   background: var(--paper);
 }
 .stations .next a {
   border-color: var(--cheese-edge);
-  border-bottom-width: 5px;
+  border-bottom-width: var(--border-thick);
   background: var(--cheese);
 }
 .number {
@@ -627,7 +720,7 @@ main {
   flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--ink);
   color: var(--paper);
   font-weight: 700;
@@ -637,12 +730,12 @@ main {
 }
 .station-text > * {
   display: block;
-  line-height: 1.3;
+  line-height: var(--leading-snug);
 }
 .star {
   flex: none;
   width: 36px;
-  fill: rgb(27 37 71 / 0.1);
+  fill: var(--ink-faint);
 }
 .star.won {
   fill: var(--cheese);
@@ -650,7 +743,7 @@ main {
   stroke-width: 1.4;
 }
 
-/* ---------- camera and painting ---------- */
+/* Camera and painting */
 
 .camera,
 .camera video {
@@ -675,13 +768,13 @@ main {
   transform: translate(-50%, -50%);
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  border: 4px solid #fff;
-  border-radius: 14px;
-  box-shadow: 0 0 0 100vmax rgb(27 37 71 / 0.45);
+  border: var(--border-thick) solid var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow: 0 0 0 100vmax var(--ink-veil);
 }
 .grid i {
   position: relative;
-  border: 2px solid rgb(255 255 255 / 0.8);
+  border: var(--border-thin) solid var(--paper-veil);
 }
 .grid i::after {
   content: '';
@@ -690,8 +783,8 @@ main {
   bottom: 8%;
   width: 24%;
   height: 24%;
-  border: 2px solid #fff;
-  border-radius: 50%;
+  border: var(--border-thin) solid var(--paper);
+  border-radius: var(--radius-full);
   background: var(--seen, transparent);
 }
 .camera.flash {
@@ -705,25 +798,25 @@ main {
 .shots {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-m);
 }
 .shots button {
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  gap: 2px;
-  width: 48px;
-  height: 48px;
-  padding: 3px;
-  border: 3px solid transparent;
-  border-radius: 10px;
+  gap: var(--space-2xs);
+  width: var(--touch-m);
+  height: var(--touch-m);
+  padding: var(--space-2xs);
+  border: var(--border-thick) solid transparent;
+  border-radius: var(--radius-m);
   background: var(--ink);
 }
 .shots .now {
   border-color: var(--cheese-edge);
 }
 .shots i {
-  border-radius: 3px;
-  background: var(--seen, #46517a);
+  border-radius: var(--radius-s);
+  background: var(--seen, var(--unseen));
 }
 .y {
   --seen: var(--y);
@@ -746,33 +839,33 @@ main {
 .palette {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-m);
 }
 .palette button {
   flex: 1;
   max-width: 64px;
-  height: 56px;
+  height: var(--touch-l);
   padding: 0;
-  border: 3px solid var(--line);
-  border-radius: 14px;
+  border: var(--border-thick) solid var(--line);
+  border-radius: var(--radius-m);
   background: var(--seen);
   color: var(--ink);
   font-weight: 700;
 }
 .palette .b,
 .palette .r {
-  color: #fff;
+  color: var(--paper);
 }
 .palette .now {
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px var(--paper) inset;
+  box-shadow: 0 0 0 var(--border-thick) var(--paper) inset;
   transform: scale(1.1);
 }
 
-/* ---------- the sheet with all tricks ---------- */
+/* The sheet with all tricks */
 
 .lead {
-  font-size: 1.1em;
+  font-size: var(--text-l);
 }
 .panel .sheet h2 {
   text-align: left;
@@ -782,18 +875,50 @@ main {
 }
 .sheet {
   display: grid;
-  gap: 14px;
+  gap: var(--space-l);
 }
 .sheet > li {
   display: grid;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: var(--round);
+  gap: var(--space-m);
+  padding: var(--space-l) var(--space-xl);
+  border-radius: var(--radius-l);
   background: var(--paper);
   break-inside: avoid;
 }
+.hold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-xl);
+}
+.hold-text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-s);
+  min-width: 140px;
+}
+.cube-picture {
+  flex: none;
+  width: 92px;
+}
+.sticker {
+  fill: var(--seen, var(--blank));
+  stroke: var(--ink);
+  stroke-width: 0.08;
+  stroke-linejoin: round;
+}
+.sticker.framed {
+  stroke: var(--frame);
+  stroke-width: 0.2;
+}
+.sheet .pictures {
+  gap: var(--space-l);
+}
+.sheet .pictures svg {
+  width: 64px;
+}
 .sheet h3 {
-  font-size: 1em;
+  font-size: var(--text-m);
 }
 .strip.labelled {
   justify-content: flex-start;
@@ -801,16 +926,16 @@ main {
 }
 .strip.labelled li {
   width: 74px;
-  font-size: 0.72em;
-  line-height: 1.2;
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
   text-align: center;
 }
 .strip.labelled .move {
-  width: 52px;
-  margin: 0 auto 2px;
+  width: var(--move);
+  margin: 0 auto var(--space-2xs);
 }
 
-/* ---------- party ---------- */
+/* Party */
 
 .confetti {
   position: fixed;
@@ -823,7 +948,7 @@ main {
   top: -20px;
   width: 13px;
   height: 13px;
-  border-radius: 3px;
+  border-radius: var(--radius-s);
   background: var(--y);
   animation: fall 3s ease-in both;
 }
@@ -851,11 +976,11 @@ main {
 /* Phones held sideways and very small phones */
 @media (max-height: 480px) {
   .panel {
-    gap: 10px;
-    padding-top: 8px;
+    gap: var(--space-m);
+    padding-top: var(--space-m);
   }
   .bar {
-    padding-block: 2px;
+    padding-block: var(--space-2xs);
   }
   .speaker {
     width: 48px;
@@ -865,22 +990,22 @@ main {
   }
 }
 @media (max-width: 374px) {
-  body {
-    font-size: 17px;
+  :root {
+    --text-base: 17px;
   }
   .toolbar {
-    gap: 5px;
+    gap: var(--space-xs);
   }
   .toolbar .button {
-    padding-inline: 4px;
+    padding-inline: var(--space-xs);
   }
   .toolbar .main,
   .palette,
   .shots {
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .shots button {
-    width: 44px;
+    width: var(--touch-s);
   }
   .speaker,
   [data-view='home'] .speaker {
@@ -889,6 +1014,10 @@ main {
 }
 
 @media print {
+  :root {
+    --text-base: 14px;
+    font-size: var(--text-base);
+  }
   html,
   body,
   .panel {
@@ -896,34 +1025,48 @@ main {
     height: auto !important;
     overflow: visible;
     background: none;
-    font-size: 14px;
   }
   .bar {
-    padding: 0 2px 6px;
+    padding: 0 var(--space-2xs) var(--space-s);
   }
-  /* No padding at the end, which could add an empty page. The sides keep the borders from being cut off. */
+  /*
+   * No padding at the end, which could add an empty page.
+   * The sides keep the borders from being cut off.
+   */
   .panel {
-    padding: 0 2px;
+    padding: 0 var(--space-2xs);
   }
   .bar a,
   .no-print {
     display: none;
   }
   .panel > * + * {
-    margin-top: 10px;
+    margin-top: var(--space-m);
   }
-  /* Tight enough for two pages, also with wide margins. Stations without pictures share a row. */
+  /*
+   * Tight enough for two pages, also with wide margins.
+   * Stations without pictures share a row.
+   */
   .sheet {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: var(--space-m);
   }
   .sheet > li {
     align-content: start;
-    gap: 3px;
-    padding: 8px 14px;
+    gap: var(--space-2xs);
+    padding: var(--space-m) var(--space-l);
     border: 1px solid var(--line);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  .hold-text {
+    gap: 0;
+  }
+  .cube-picture {
+    width: 60px;
+  }
+  .sheet .pictures svg {
+    width: 44px;
   }
   .sheet > li:has(.strip) {
     grid-column: 1 / -1;
@@ -932,7 +1075,7 @@ main {
   .strip.labelled {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 74px));
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .strip.labelled li {
     width: auto;

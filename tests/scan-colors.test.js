@@ -27,7 +27,10 @@ describe('measuring the stickers in a picture', () => {
   const COLORS = Array.from({ length: 9 }, (_, i) => [i * 20, 250 - i * 20, 100 + i])
   const CELL = PICTURE_SIZE / 3
 
-  /** The pixels of a side. colorAt: another color for some places inside a sticker, or nothing */
+  /**
+   * The pixels of a side.
+   * colorAt: another color for some places inside a sticker, or nothing
+   */
   function picture(colorAt = () => null) {
     return Array.from({ length: PICTURE_SIZE ** 2 }, (_, pixel) => {
       const [x, y] = [pixel % PICTURE_SIZE, Math.floor(pixel / PICTURE_SIZE)]

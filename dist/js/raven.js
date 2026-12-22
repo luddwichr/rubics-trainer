@@ -5,9 +5,12 @@ import { hush, speak } from './speech.js'
 import { RAVEN_TEXTS } from './texts.js'
 import { el } from './ui.js'
 
-const SHOWN_MS = 6000 // long enough for a child to read it
+const SHOWN_MS = 6000 // long enough for the user to read it
 
-/** Puts the raven into the stage. Returns how to make it quiet again. */
+/**
+ * Puts the raven into the stage.
+ * Returns how to make it quiet again.
+ */
 export function addRaven(stage) {
   // Already there before the first words, so that screen readers announce them
   const bubble = el('div', { class: 'raven-says', 'aria-live': 'polite' })

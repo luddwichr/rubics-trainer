@@ -1,9 +1,11 @@
-// Turns 54 measured colors into the six colors of the cube. Light, shadow and camera change every color, so nothing is
-// fixed: the middle of each side shows how its color looks today, and every color appears exactly nine times.
+// Turns 54 measured colors into the six colors of the cube.
+// Light, shadow and camera change every color, so nothing is fixed: the middle of each side shows how its color looks
+// today, and every color appears exactly nine times.
 
 import { CENTERS, COLORS, FACES, findProblem, findWrongPieces } from './cube.js'
 
-// The picture of a side is made small before it is measured. Pixels per sticker, and the spot in its middle that counts:
+// The picture of a side is made small before it is measured.
+// Pixels per sticker, and the spot in its middle that counts:
 const CELL = 30
 const SPOT = 12
 const MARGIN = (CELL - SPOT) / 2
@@ -36,9 +38,12 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
 
 const TYPICAL_LAB = Object.fromEntries(COLORS.map((c) => [c, toLab(TYPICAL[c])]))
 
-const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]
+const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]
 
-/** The colors [r, g, b] of the nine stickers in the small picture of a side. Data: its pixels, four values for each */
+/**
+ * The colors [r, g, b] of the nine stickers in the small picture of a side.
+ * Data: its pixels, four values for each
+ */
 export function measureStickers(data) {
   return Array.from({ length: 9 }, (_, i) => {
     const left = (i % 3) * CELL + MARGIN
@@ -68,8 +73,9 @@ function firstChoice(cost) {
   CENTERS.forEach((color, face) => {
     result[face * 9 + 4] = COLORS.indexOf(color)
   })
-  const pairs = OPEN.flatMap((i) => COLORS.map((_, c) => ({ i, c })))
-  pairs.sort((a, b) => cost[a.i][a.c] - cost[b.i][b.c])
+  const pairs = OPEN.flatMap((i) => COLORS.map((_, c) => ({ i, c }))).toSorted(
+    (a, b) => cost[a.i][a.c] - cost[b.i][b.c],
+  )
   for (const { i, c } of pairs) {
     if (result[i] === undefined && free[c] > 0) {
       result[i] = c
@@ -106,8 +112,8 @@ function assign(labs, references) {
 }
 
 /**
- * Samples: 54 colors [r, g, b] in the order of the stickers. The child shows the sides one after the other, so the
- * color in the middle of each is known.
+ * Samples: 54 colors [r, g, b] in the order of the stickers.
+ * The user shows the sides one after the other, so the color in the middle of each is known.
  */
 export function readColors(samples) {
   const labs = samples.map(toLab)
@@ -138,12 +144,13 @@ const quarterTurned = (side) => TURNED.map((i) => side[i])
 function allTilts() {
   const tilts = Array.from({ length: 4 ** 6 }, (_, n) => FACES.map((face) => Math.floor(n / 4 ** face) % 4))
   const tilted = (tilt) => tilt.filter(Boolean).length
-  return tilts.sort((a, b) => tilted(a) - tilted(b))
+  return tilts.toSorted((a, b) => tilted(a) - tilted(b))
 }
 
 /**
- * Children easily tilt a side by a quarter turn while they show it. If the cube is impossible as it was shown, this
- * finds the way with the fewest tilted sides that makes a real cube. Otherwise it returns the state unchanged.
+ * Users easily tilt a side by a quarter turn while they show it.
+ * If the cube is impossible as it was shown, this finds the way with the fewest tilted sides that makes a real cube.
+ * Otherwise it returns the state unchanged.
  */
 export function straighten(state) {
   const problem = findProblem(state)

@@ -1,39 +1,50 @@
 ---
 name: implement-step
-description: Workflow of the main session for an implementation step (a feature or change the user asks for) - clarify with the user, brief and delegate to the implementer agent, have the reviewer agent review, decide on the findings, report.
+description: Workflow of the main session for an implementation step (a feature or change the user asks for) - clarify with the user, implement it directly or brief the implementer agent, have the reviewer agent review, decide on the findings, report.
 ---
 
 # Implement a step
 
-The main session orchestrates; the `implementer` writes the code, the `reviewer` judges it. A change of a few lines is
-done directly by the main session, without agents.
+The main session writes the code itself when a handful of tool calls are enough.
+It delegates to the `implementer` when the step is big enough to repay a fresh read of the code.
+Examples are a new view or a change across several modules.
+Steps 3 to 5 only apply when it delegates.
+The `reviewer` judges the result either way, except for a change of a few lines.
 
 Rules for every subagent of the session:
 
-- one editor at a time (main session or `implementer`): the verify hook of one would judge the half-done changes of the
-  other. Read-only agents (`reviewer`, Explore) may run in parallel
-- model: opus for judgment, sonnet for mechanical work. Pass it as `model` in the Agent call - without it the model of the
-  agent's frontmatter applies (`implementer`: sonnet, `reviewer`: opus)
+- Only one of main session and `implementer` edits at a time.
+  Otherwise the verify hook of one would judge the half-done changes of the other.
+  Read-only agents (`reviewer`, Explore) may run in parallel.
+- Use opus for judgment and sonnet for mechanical work, and pass it as `model` in the Agent call.
+  Without it, the model of the agent's frontmatter applies (`implementer`: sonnet, `reviewer`: opus).
 
 1. **Understand the step.** Read only as much of the code and the tests of the area as you need to brief it.
 2. **Clarify with the user.** Every decision that affects the outcome (behaviour, words of the mouse, visual design,
-   scope) is the user's: ask with AskUserQuestion, a recommendation first. At most 4 questions per call - ask the rest in
-   another round. Don't delegate while a question is open.
-3. **Brief.** The implementer knows `AGENTS.md`, nothing of this conversation. Write:
+   scope) is the user's.
+   Ask with AskUserQuestion, and put a recommendation first.
+   A call takes at most 4 questions, so ask the rest in another round.
+   Don't delegate while a question is open.
+3. **Brief.** The implementer knows `AGENTS.md`, but nothing of this conversation.
+   Write:
    - the step and its goal
    - scope: what is in, what is explicitly out
    - the decisions taken with the user
    - acceptance criteria as behaviours, i.e. the tests to add or change
    - pointers: spec files, the modules involved
-4. **Size and delegate.** Split a brief with more than about 5 acceptance criteria into several implementer runs, each with
-   a green `npm test` on its own; changes of the cube logic come before the views that need them. Use `model: opus` when a
-   part changes the solver, the guide or the color recognition. Delegate the parts one after another in the background and
-   wait for the notification, don't poll.
-5. **Open questions** of the implementer: ask the user, then continue the same implementer with SendMessage (it keeps its
-   context).
-6. **Review.** Start the `reviewer` agent with the step and the acceptance criteria of the brief - not the implementer's
-   summary, so it judges the code on its own.
-7. **Decide on the findings**: fix, skip (with reason) or ask the user where it touches a decision. Send the fixes to the
-   same implementer with SendMessage; review again only after non-trivial fixes.
+4. **Size and delegate.** Give the whole step to one implementer.
+   Split it only into sizeable parts that each make sense alone and end with a green `npm test`.
+   Changes of the cube logic come before the views that need them.
+   Use `model: opus` when a part changes the solver, the guide or the color recognition.
+   Delegate the parts one after another in the background, and wait for the notification instead of polling.
+5. **Open questions** of the implementer: ask the user, then continue the same implementer with SendMessage.
+   It keeps its context.
+6. **Review.** Start the `reviewer` agent with the step and its acceptance criteria.
+   Leave out the implementer's summary, so that it judges the code on its own.
+7. **Decide on the findings**: fix, skip (with reason) or ask the user where it touches a decision.
+   Send the fixes to the same implementer with SendMessage, or make them yourself if you wrote the code.
+   Review again only after non-trivial fixes.
 8. **Report** to the user: what changed, decisions taken on the way, the findings and what happened to them, new
-   recordings to listen to, anything open. Don't commit unless asked.
+   recordings
+   to listen to, and anything open.
+   Don't commit unless asked.

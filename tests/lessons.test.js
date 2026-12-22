@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MOVES, apply, findPiece, inverse, isSolved, scramble } from '../dist/js/cube.js'
+import { MOVES, STICKERS, apply, findPiece, inverse, isSolved, scramble } from '../dist/js/cube.js'
 import { Guide } from '../dist/js/guide.js'
 import { FIRST_MEETING, LESSONS, exerciseFor } from '../dist/js/lessons.js'
 import { STAGE_COUNT, solve, stagesDone } from '../dist/js/solver.js'
@@ -24,6 +24,16 @@ describe('lessons', () => {
     for (const { cube, piece, text } of pages) {
       if (piece) {
         assert.ok(findPiece(cube, piece).length, text)
+      }
+    }
+  })
+
+  it('a piece that glows on the sheet is on a side that the picture shows', () => {
+    for (const { title, pages: lessonPages, sheetPage } of LESSONS) {
+      const { cube, piece } = lessonPages[sheetPage]
+      if (piece) {
+        const isVisible = findPiece(cube, piece).some((i) => Math.max(...STICKERS[i].n) > 0)
+        assert.ok(isVisible, title)
       }
     }
   })
@@ -68,7 +78,10 @@ describe('texts', () => {
 describe('Guide', () => {
   const start = () => exercise(3)
 
-  /** Follows the guide until the check holds. Returns the cube after that. */
+  /**
+   * Follows the guide until the check holds.
+   * Returns the cube after that.
+   */
   function followUntil(guide, state, isThere) {
     while (!isThere()) {
       const move = guide.expected
@@ -78,7 +91,7 @@ describe('Guide', () => {
     return state
   }
 
-  it('leads to a solved cube when the child follows it', () => {
+  it('leads to a solved cube when the user follows it', () => {
     const state = scrambled(1)
     const guide = new Guide(state)
     assert.ok(isSolved(followUntil(guide, state, () => guide.finished)))

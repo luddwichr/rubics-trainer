@@ -58,7 +58,7 @@ precision mediump float;
 uniform vec4 tint; out vec4 color;
 void main() { color = vec4(tint.rgb * tint.a, tint.a); }`
 
-/* ---------- small matrix helpers, column by column ---------- */
+/* Small matrix helpers, column by column */
 
 const multiply = (a, b, out = new Float32Array(16)) => {
   for (let c = 0; c < 4; c++) {
@@ -83,7 +83,7 @@ const turn3 = (axis, angle) => {
 
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
-/* ---------- camera ---------- */
+/* Camera */
 
 /** Half size of the picture at distance 1, so the cube just fits */
 function pictureScale({ clientWidth: w, clientHeight: h }) {
@@ -114,7 +114,7 @@ export function project(canvas, spot, camera) {
   return [((a / -c / x + 1) / 2) * canvas.clientWidth, ((1 - b / -c / y) / 2) * canvas.clientHeight]
 }
 
-/* ---------- shapes ---------- */
+/* Shapes */
 
 const quad = (a, b, c, d) => [...a, ...b, ...c, ...a, ...c, ...d]
 
@@ -152,7 +152,10 @@ function roundedBox() {
   return new Float32Array(data)
 }
 
-/** An arrow along x. grow makes it a bit bigger, for the outline. */
+/**
+ * An arrow along x.
+ * grow makes it a bit bigger, for the outline.
+ */
 function straightArrow(grow) {
   const w = 0.17 + grow
   const h = 0.42 + grow * 1.7
@@ -210,7 +213,7 @@ function arrowPlacement(move, slide) {
   return { round: false, matrix: [-dir, 0, 0, 0, 0, 0, dir, 0, 0, 1, 0, 0, -s, near, layer, 1] }
 }
 
-/* ---------- the renderer ---------- */
+/* The renderer */
 
 function buildProgram(gl, vertex, fragment) {
   const program = gl.createProgram()
@@ -305,7 +308,10 @@ export class Renderer {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   }
 
-  /** The colors of all cubies for the shader. They only change with a move, not with every picture. */
+  /**
+   * The colors of all cubies for the shader.
+   * They only change with a move, not with every picture.
+   */
   updateLook(state, glow) {
     if (this.look?.state === state && this.look.glow === glow) {
       return

@@ -1,7 +1,7 @@
 import { addButterfly } from './butterfly.js'
 import { CubeView } from './cube-view.js'
 import { addRaven } from './raven.js'
-import { storeClips } from './speech.js'
+import { readOutAfterTaps, storeClips } from './speech.js'
 import { SAY } from './texts.js'
 import { speech } from './ui.js'
 import { showCheatsheet } from './views/cheatsheet.js'
@@ -16,6 +16,7 @@ const panel = $('.panel')
 const stage = $('.stage')
 const quiet = addRaven(stage)
 addButterfly($('.butterfly-path'))
+readOutAfterTaps()
 const go = (path) => {
   location.hash = `#${path}`
 }
@@ -78,7 +79,9 @@ if (cube) {
 }
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js')
+  // Not every browser allows it, for example in a private window.
+  // Then the app only works with a network.
+  navigator.serviceWorker.register('./sw.js').catch(() => {})
   // The recordings come after the app itself, so they never hold up its installation.
   navigator.serviceWorker.ready.then(storeClips)
 }

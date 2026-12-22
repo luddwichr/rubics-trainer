@@ -13,7 +13,7 @@ import {
   icon,
   linkButton,
   moveStrip,
-  roofPicture,
+  roofPictures,
   showMoves,
   speech,
   star,
@@ -61,13 +61,6 @@ const pageDots = (index, count) =>
     'ol',
     { class: 'dots', 'aria-label': `Seite ${index + 1} von ${count}` },
     Array.from({ length: count }, (_, i) => el('li', { class: i === index ? 'now' : '' })),
-  )
-
-const roofPictures = (pictures) =>
-  el(
-    'div',
-    { class: 'pictures' },
-    pictures.map(({ cells, text }) => roofPicture(cells, text)),
   )
 
 export function showStation({ cube, panel, go }, number) {
@@ -129,7 +122,10 @@ export function showStation({ cube, panel, go }, number) {
         button('Zurück', goBack, { iconName: 'back' }),
         isTurning
           ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next()]
-          : [next('main'), moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })],
+          : [
+              next(moves.length ? 'main call' : 'main'),
+              moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' }),
+            ],
       ),
     )
     if (done) {
@@ -156,8 +152,8 @@ export function showExercise(app, number) {
       },
       doneButtons: () => [
         isLast
-          ? button('Zu deinem Würfel', () => go('/mein-wuerfel'), { kind: 'main', iconName: 'camera' })
-          : button('Nächste Station', () => go(`/lernen/${number + 1}`), { kind: 'main', iconName: 'next' }),
+          ? button('Zu deinem Würfel', () => go('/mein-wuerfel'), { kind: 'main call', iconName: 'camera' })
+          : button('Nächste Station', () => go(`/lernen/${number + 1}`), { kind: 'main call', iconName: 'next' }),
         button('Noch einmal', () => game.start(newCube()), { iconName: 'again' }),
       ],
       moreButtons: () => [button('Erklären', () => go(`/lernen/${number}`), { iconName: 'question' })],

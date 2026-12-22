@@ -1,6 +1,9 @@
-// The eight stations of the journey. Each one tells a bit of the story, shows what to do, and ends with an exercise.
-// Every page: text, the cube it shows, and maybe moves to try, a piece or single stickers that glow, a
-// trick name or small pictures. The summary of a lesson is for the sheet with all tricks.
+// The eight stations of the journey.
+// Each one tells a bit of the story, shows what to do, and ends with an exercise.
+// Every page: text, the cube it shows, and maybe moves to try, a piece or single stickers that glow, a trick name or
+// small pictures.
+// The summary of a lesson is for the sheet with all tricks.
+// Next to it, the sheet shows the cube of the page with the index sheetPage: how to hold the cube before the turns.
 
 import {
   BLANK,
@@ -21,7 +24,10 @@ const { lift, slideRight, slideLeft, door, carousel, swap } = TRICKS
 const before = (moves, state = SOLVED) => apply(state, inverseAll(moves))
 const times = (moves, count) => Array(count).fill(moves).flat()
 
-/** Turns all pieces grey that do not matter right now. The middles always stay. */
+/**
+ * Turns all pieces grey that do not matter right now.
+ * The middles always stay.
+ */
 function only(state, matters) {
   const grey = [...state]
   for (const slot of [...EDGES, ...CORNERS]) {
@@ -47,7 +53,8 @@ const allButTopCorners = (colors) => twoFloors(colors) || colors.length === 2
 
 const flower = apply(SOLVED, 'F F R R B B L L')
 
-// The carousel ends with one turn of the top. Find the one that fits.
+// The carousel ends with one turn of the top.
+// Find the one that fits.
 const carouselEnd = [['U'], ["U'"], ['U', 'U']].find((end) => {
   const start = before([...carousel, ...end])
   return slotDone(start, EDGES[0]) && slotDone(start, EDGES[3])
@@ -62,10 +69,10 @@ export const STORM = apply(SOLVED, "R U F' L D' B R' U' F L'")
 
 export const FIRST_MEETING = {
   title: 'Das bunte Haus',
-  short: 'Lern den Würfel kennen',
+  short: 'Lerne den Würfel kennen',
   pages: [
     {
-      text: 'Hallo! Ich bin Pippa, die Würfelmaus. Das hier ist mein buntes Haus. Es hat drei Stockwerke.',
+      text: 'Hallo! Ich bin Pippa, die Würfelmaus. Das hier ist mein buntes Haus. Das Haus hat drei Stockwerke.',
       cube: SOLVED,
     },
     {
@@ -73,27 +80,27 @@ export const FIRST_MEETING = {
       cube: STORM,
     },
     {
-      text: 'Schau auf die Mitte von jeder Seite. Die Mitten bleiben immer da. Ist die Mitte gelb? Dann wird die ganze Seite gelb.',
+      text: 'Schaue auf die Mitte von jeder Seite. Die Mitten bleiben immer da. Ist die Mitte gelb? Dann wird die ganze Seite gelb.',
       cube: BLANK,
       stickers: [4, 13, 22],
     },
     {
-      text: 'Das hier ist eine Kante. Sie hat zwei Farben.',
+      text: 'Das hier ist eine Kante. Eine Kante hat zwei Farben.',
       cube: only(SOLVED, (colors) => colors.length === 2),
       piece: ['y', 'g'],
     },
     {
-      text: 'Und das ist eine Ecke. Sie hat drei Farben.',
+      text: 'Und das ist eine Ecke. Eine Ecke hat drei Farben.',
       cube: only(SOLVED, (colors) => colors.length === 3),
       piece: ['y', 'g', 'o'],
     },
     {
-      text: 'Jetzt drehen wir! Der Pfeil zeigt dir, wohin. Wisch über den Würfel oder tippe auf den gelben Knopf.',
+      text: 'Jetzt drehen wir! Der Pfeil zeigt dir, wohin. Wische über den Würfel oder tippe auf den gelben Knopf.',
       cube: SOLVED,
       moves: parse("R R' U U' F F' L' L"),
     },
     {
-      text: 'Nimm nun deinen eigenen Würfel in die Hand. Halte ihn so: Die gelbe Mitte ist oben. So bleibt er fast bis zum Schluss.',
+      text: 'Nimm nun deinen eigenen Würfel in die Hand. Halte den Würfel so: Die gelbe Mitte ist oben. So bleibt der Würfel fast bis zum Schluss.',
       cube: BLANK,
       stickers: [4],
     },
@@ -104,33 +111,34 @@ export const LESSONS = [
   {
     title: 'Die Blume',
     short: 'Vier weiße Blätter um die gelbe Mitte',
-    goal: 'Mach eine Blume: Rund um die gelbe Mitte sind vier weiße Blätter.',
-    summary: ['Hol vier weiße Blätter nach oben zur gelben Mitte.'],
+    goal: 'Mache eine Blume: Rund um die gelbe Mitte sind vier weiße Blätter.',
+    summary: ['Hole vier weiße Blätter nach oben zur gelben Mitte.'],
+    sheetPage: 0,
     pages: [
       {
         text: 'Zuerst pflanzen wir eine Blume aufs Dach. Die Mitte ist gelb. Rundherum wachsen vier weiße Blätter.',
         cube: only(flower, whiteEdges),
       },
       {
-        text: 'Such eine Kante mit Weiß. Steckt sie im mittleren Stock? Dann dreh sie nach oben.',
+        text: 'Suche eine Kante mit Weiß. Steckt die Kante im mittleren Stock? Dann drehe die Kante nach oben.',
         cube: only(before(['R'], flower), whiteEdges),
         piece: ['w', 'o'],
         moves: ['R'],
       },
       {
-        text: 'Liegt das Weiß ganz unten? Dann dreh die Seite zweimal.',
+        text: 'Liegt das Weiß ganz unten? Dann drehe die Seite zweimal.',
         cube: only(before(['F', 'F'], flower), whiteEdges),
         piece: ['w', 'g'],
         moves: ['F', 'F'],
       },
       {
-        text: 'Hier zeigt das Weiß zur Seite. Dreh die Kante erst in den mittleren Stock. Von da kommt sie nach oben.',
+        text: 'Hier zeigt das Weiß zur Seite. Drehe die Kante erst in den mittleren Stock. Von da kommt die Kante nach oben.',
         cube: only(before(['F', 'R'], flower), oneOf('wo', 'wb', 'wr')),
         piece: ['w', 'o'],
         moves: ['F', 'R'],
       },
       {
-        text: 'Pass auf die fertigen Blätter auf! Ist ein Blatt im Weg? Dann dreh es oben erst zur Seite.',
+        text: 'Passe auf die fertigen Blätter auf! Ist ein Blatt im Weg? Dann drehe das Blatt oben erst zur Seite.',
         cube: only(before(['U', 'R'], flower), oneOf('wo', 'wg')),
         piece: ['w', 'o'],
         moves: ['U', 'R'],
@@ -140,28 +148,29 @@ export const LESSONS = [
   {
     title: 'Das weiße Kreuz',
     short: 'Die Blätter kommen nach unten',
-    goal: 'Bring alle vier weißen Blätter nach unten. Dort wird ein weißes Kreuz daraus.',
-    summary: ['Dreh oben, bis das Blatt vorne zur Mitte passt.', 'Dann dreh vorne zweimal.'],
+    goal: 'Bringe alle vier weißen Blätter nach unten. Dort bilden die Blätter ein weißes Kreuz.',
+    summary: ['Drehe oben, bis das Blatt vorne zur Mitte passt.', 'Dann drehe vorne zweimal.'],
+    sheetPage: 2,
     pages: [
       {
-        text: 'Die Blätter fallen nach unten. Dort liegen sie wie ein weißes Kreuz. Wir schauen von unten auf den Würfel.',
+        text: 'Die Blätter fallen nach unten. Dort liegen die Blätter wie ein weißes Kreuz. Wir schauen von unten auf den Würfel.',
         cube: only(SOLVED, whiteEdges),
         fromBelow: true,
       },
       {
-        text: 'Ein Blatt hat noch eine zweite Farbe. Dreh oben, bis vorne beide Farben gleich sind: das Blatt und die Mitte.',
+        text: 'Ein Blatt hat noch eine zweite Farbe. Drehe oben, bis vorne beide Farben gleich sind: das Blatt und die Mitte.',
         cube: only(before(['U'], flower), whiteEdges),
         piece: ['w', 'g'],
         moves: ['U'],
       },
       {
-        text: 'Grün passt zu Grün! Jetzt dreh vorne zweimal. Schon ist das Blatt unten.',
+        text: 'Grün passt zu Grün! Jetzt drehe vorne zweimal. Schon ist das Blatt unten.',
         cube: only(flower, whiteEdges),
         piece: ['w', 'g'],
         moves: ['F', 'F'],
       },
       {
-        text: 'Dann dreh den ganzen Würfel. Die nächste Seite kommt nach vorne. Hier geht es genauso.',
+        text: 'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Hier geht es genauso.',
         cube: only(apply(flower, 'F F'), whiteEdges),
         piece: ['w', 'o'],
         moves: ['y', 'F', 'F'],
@@ -171,11 +180,12 @@ export const LESSONS = [
   {
     title: 'Der Fahrstuhl',
     short: 'Die weißen Ecken kommen nach unten',
-    goal: 'Bring die vier weißen Ecken nach unten. Dann ist der unterste Stock fertig.',
+    goal: 'Bringe die vier weißen Ecken nach unten. Dann ist der unterste Stock fertig.',
     summary: [
-      'Die Ecke ist oben, vorne rechts. Ihr Platz ist genau darunter.',
-      'Fahr Fahrstuhl, bis sie richtig sitzt.',
+      'Die weiße Ecke ist oben, vorne rechts. Der Platz für die Ecke ist genau darunter.',
+      'Fahre Fahrstuhl, bis die Ecke richtig sitzt.',
     ],
+    sheetPage: 3,
     pages: [
       {
         text: 'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.',
@@ -183,12 +193,12 @@ export const LESSONS = [
         fromBelow: true,
       },
       {
-        text: 'Such oben eine Ecke mit Weiß. Diese hier ist auch noch grün und orange. Also wohnt sie zwischen Grün und Orange.',
+        text: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.',
         cube: only(before(lift), ground),
         piece: ['w', 'g', 'o'],
       },
       {
-        text: 'Dreh oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.',
+        text: 'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.',
         cube: only(before(['U', ...lift]), ground),
         piece: ['w', 'g', 'o'],
         moves: ['U'],
@@ -201,14 +211,14 @@ export const LESSONS = [
         trick: 'lift',
       },
       {
-        text: 'Manchmal sitzt die Ecke noch nicht richtig. Dann fahr einfach weiter. Es kann bis zu fünf Fahrten dauern.',
+        text: 'Manchmal sitzt die Ecke noch nicht richtig. Dann fahre einfach weiter. Es kann bis zu fünf Fahrten dauern.',
         cube: only(before(times(lift, 3)), ground),
         piece: ['w', 'g', 'o'],
         moves: times(lift, 3),
         trick: 'lift',
       },
       {
-        text: 'Oben ist keine weiße Ecke mehr? Dann sitzt eine unten falsch. Halte sie vorne rechts. Eine Fahrt, und sie ist oben.',
+        text: 'Oben ist keine weiße Ecke mehr? Dann sitzt eine weiße Ecke unten falsch. Halte diese Ecke vorne rechts. Nach einer Fahrt ist die Ecke oben.',
         cube: only(before(times(lift, 4)), ground),
         piece: ['w', 'g', 'o'],
         moves: lift,
@@ -219,26 +229,31 @@ export const LESSONS = [
   {
     title: 'Die Rutsche',
     short: 'Der mittlere Stock wird fertig',
-    goal: 'Mach den mittleren Stock fertig. Vier Kanten ohne Gelb müssen dorthin.',
-    summary: ['Such oben eine Kante ohne Gelb.', 'Dreh oben, bis sie vorne zur Mitte passt.'],
+    goal: 'Mache den mittleren Stock fertig. Vier Kanten ohne Gelb müssen dorthin.',
+    summary: [
+      'Suche oben eine Kante ohne Gelb.',
+      'Drehe oben, bis die Kante vorne zur Mitte passt.',
+      'Schaue von oben auf die Kante. Die Farbe oben zeigt dir die Richtung.',
+    ],
+    sheetPage: 3,
     pages: [
       {
-        text: 'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Sie kommen auf die Rutsche.',
+        text: 'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Die Kanten kommen auf die Rutsche.',
         cube: only(SOLVED, twoFloors),
       },
       {
-        text: 'Such oben eine Kante ohne Gelb. Dreh oben, bis sie vorne zur Mitte passt.',
+        text: 'Suche oben eine Kante ohne Gelb. Drehe oben, bis die Kante vorne zur Mitte passt.',
         cube: only(before(['U', ...slideRight]), twoFloors),
         piece: ['g', 'o'],
         moves: ['U'],
       },
       {
-        text: 'Schau jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.',
+        text: 'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.',
         cube: only(before(slideRight), twoFloors),
         piece: ['g', 'o'],
       },
       {
-        text: 'Die Kante nimmt Anlauf. Sie läuft zuerst von der Rutsche weg. Dann saust sie nach rechts hinunter.',
+        text: 'Die Kante nimmt Anlauf. Zuerst läuft die Kante von der Rutsche weg. Dann saust die Kante nach rechts hinunter.',
         cube: only(before(slideRight), twoFloors),
         piece: ['g', 'o'],
         moves: slideRight,
@@ -252,7 +267,7 @@ export const LESSONS = [
         trick: 'slideLeft',
       },
       {
-        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Rutsche einmal, und sie ist wieder oben.',
+        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Rutsche einmal, und die Kante ist wieder oben.',
         cube: only(before([...slideRight, 'U', 'U', ...slideRight]), twoFloors),
         piece: ['g', 'o'],
         moves: slideRight,
@@ -263,18 +278,19 @@ export const LESSONS = [
   {
     title: 'Das gelbe Kreuz',
     short: 'Oben leuchtet ein gelbes Kreuz',
-    goal: 'Mach oben ein gelbes Kreuz.',
+    goal: 'Mache oben ein gelbes Kreuz.',
     summary: [
-      'Punkt: Mach die Haustür. Haken: Er zeigt nach hinten und links. Strich: Er liegt quer.',
-      'Mach die Haustür, bis das Kreuz da ist.',
+      'Der Haken muss nach hinten und nach links zeigen. Der Strich muss quer liegen.',
+      'Mache die Haustür, bis das Kreuz da ist.',
     ],
+    sheetPage: 1,
     pages: [
       {
         text: 'Jetzt fehlt nur noch das Dach. Wir fangen mit einem gelben Kreuz an.',
         cube: only(SOLVED, yellowCross),
       },
       {
-        text: 'Schau von oben auf dein Dach. Die Ecken sind noch egal. Was siehst du?',
+        text: 'Schaue von oben auf dein Dach. Die Ecken sind noch egal. Was siehst du?',
         cube: only(before(door), yellowCross),
         pictures: [
           { cells: [4], text: 'Punkt' },
@@ -283,19 +299,19 @@ export const LESSONS = [
         ],
       },
       {
-        text: 'Beim Strich: Halte ihn quer. Dann geh ins Haus: Tür auf, Fahrstuhl fahren, Tür zu.',
+        text: 'Siehst du den Strich? Halte den Strich quer. Dann gehe ins Haus: Tür auf, Fahrstuhl fahren, Tür zu.',
         cube: only(before(door), yellowCross),
         moves: door,
         trick: 'door',
       },
       {
-        text: 'Beim Haken: Er muss nach hinten und nach links zeigen. Mach die Haustür zweimal.',
+        text: 'Siehst du den Haken? Der Haken muss nach hinten und nach links zeigen. Mache die Haustür zweimal.',
         cube: only(before(times(door, 2)), yellowCross),
         moves: times(door, 2),
         trick: 'door',
       },
       {
-        text: 'Siehst du nur den Punkt? Mach die Haustür einmal. Dann hast du einen Haken. Den Rest kennst du schon.',
+        text: 'Siehst du nur den Punkt? Mache die Haustür einmal. Dann hast du einen Haken. Den Rest kennst du schon.',
         cube: only(before([...times(door, 2), 'U', 'U', ...door]), yellowCross),
         moves: door,
         trick: 'door',
@@ -306,14 +322,15 @@ export const LESSONS = [
     title: 'Das Karussell',
     short: 'Das gelbe Kreuz passt zu den Seiten',
     goal: 'Alle vier gelben Kanten sollen zu ihren Seiten passen.',
-    summary: ['Zwei Kanten passen: eine hinten, eine rechts.', 'Am Ende dreh oben, bis alles passt.'],
+    summary: ['Zwei Kanten passen: eine hinten, eine rechts.', 'Am Ende drehe oben, bis alles passt.'],
+    sheetPage: 3,
     pages: [
       {
-        text: 'Dein Kreuz leuchtet! Jede gelbe Kante hat noch eine zweite Farbe. Die soll auch zur Mitte passen.',
+        text: 'Dein Kreuz leuchtet! Jede gelbe Kante hat noch eine zweite Farbe. Die zweite Farbe soll auch zur Mitte passen.',
         cube: only(SOLVED, allButTopCorners),
       },
       {
-        text: 'Dreh oben, bis zwei Kanten zu ihren Seiten passen.',
+        text: 'Drehe oben, bis zwei Kanten zu ihren Seiten passen.',
         cube: only(before(['U'], carouselStart), allButTopCorners),
         moves: ['U'],
       },
@@ -323,13 +340,13 @@ export const LESSONS = [
         moves: ['y'],
       },
       {
-        text: 'Alle einsteigen, das Karussell fährt los! Am Ende dreh oben, bis alles passt.',
+        text: 'Alle einsteigen, das Karussell fährt los! Am Ende drehe oben, bis alles passt.',
         cube: only(carouselStart, allButTopCorners),
         moves: [...carousel, ...carouselEnd],
         trick: 'carousel',
       },
       {
-        text: 'Liegen die zwei passenden Kanten genau gegenüber? Dann lass das Karussell einmal fahren. Danach such noch einmal.',
+        text: 'Liegen die zwei passenden Kanten genau gegenüber? Dann lasse das Karussell einmal fahren. Danach suche noch einmal.',
         cube: only(SOLVED, allButTopCorners),
       },
     ],
@@ -337,27 +354,28 @@ export const LESSONS = [
   {
     title: 'Bäumchen, wechsle dich',
     short: 'Jede Ecke findet ihren Platz',
-    goal: 'Bring jede Ecke an ihren Platz. Sie darf dort noch verdreht sein.',
+    goal: 'Bringe jede Ecke an ihren Platz. Die Ecken dürfen noch verdreht sein.',
     summary: ['Die richtige Ecke ist vorne rechts.'],
+    sheetPage: 2,
     pages: [
       {
-        text: 'Kennst du das Spiel „Bäumchen, wechsle dich“? Das spielen jetzt die Ecken. Sie tauschen ihre Plätze.',
+        text: 'Kennst du das Spiel „Bäumchen, wechsle dich“? Das spielen jetzt die Ecken. Die Ecken tauschen ihre Plätze.',
         cube: before(swap),
       },
       {
-        text: 'Such eine Ecke, die schon richtig wohnt. Ihre drei Farben gehören zu den drei Seiten neben ihr. Verdreht ist auch gut!',
+        text: 'Suche eine Ecke, die schon richtig wohnt. Die drei Farben der Ecke gehören zu den drei Seiten daneben. Verdreht ist auch gut!',
         cube: before(swap),
         piece: ['y', 'g', 'o'],
       },
       {
-        text: 'Halte diese Ecke vorne rechts. Sie bleibt da. Die drei anderen wechseln jetzt.',
+        text: 'Halte diese Ecke vorne rechts. Diese Ecke bleibt da. Die drei anderen Ecken wechseln jetzt.',
         cube: before(swap),
         piece: ['y', 'g', 'o'],
         moves: swap,
         trick: 'swap',
       },
       {
-        text: 'Passt noch keine Ecke? Dann mach den Trick einmal. Danach passt eine. Manchmal brauchst du den Trick auch zweimal.',
+        text: 'Passt noch keine Ecke? Dann mache den Trick einmal. Danach passt eine Ecke. Manchmal brauchst du den Trick auch zweimal.',
         cube: before(swap),
       },
     ],
@@ -365,12 +383,13 @@ export const LESSONS = [
   {
     title: 'Der Kopfstand',
     short: 'Die letzten Ecken drehen sich um',
-    goal: 'Dreh die letzten Ecken richtig herum. Dann ist der ganze Würfel fertig!',
+    goal: 'Drehe die letzten Ecken richtig herum. Dann ist der ganze Würfel fertig!',
     summary: [
-      'Stell den Würfel auf den Kopf. Die verdrehte Ecke ist unten vorne rechts.',
-      'Fahr Fahrstuhl, bis das Gelb nach unten zeigt.',
-      'Dann dreh nur unten zur nächsten Ecke.',
+      'Stelle den Würfel auf den Kopf. Die verdrehte Ecke ist unten vorne rechts.',
+      'Fahre Fahrstuhl, bis das Gelb nach unten zeigt.',
+      'Dann drehe nur unten zur nächsten Ecke.',
     ],
+    sheetPage: 1,
     pages: [
       {
         text: 'Fast geschafft! Jeder Stein ist zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.',
@@ -378,18 +397,18 @@ export const LESSONS = [
         moves: ['x2'],
       },
       {
-        text: 'Gelb ist jetzt unten. Eine verdrehte Ecke ist vorne rechts. Fahr Fahrstuhl, bis ihr Gelb nach unten zeigt.',
+        text: 'Gelb ist jetzt unten. Eine verdrehte Ecke ist vorne rechts. Fahre Fahrstuhl, bis das Gelb der Ecke nach unten zeigt.',
         cube: headstandStart,
         piece: ['y', 'b', 'o'],
         moves: times(lift, 2),
         trick: 'lift',
       },
       {
-        text: 'Huch, sieht das wild aus! Keine Angst, das muss so sein. Fahr jede Fahrt ganz zu Ende.',
+        text: 'Huch, sieht das wild aus! Keine Angst, das muss so sein. Fahre jede Fahrt ganz zu Ende.',
         cube: apply(headstandStart, times(lift, 2)),
       },
       {
-        text: 'Jetzt aufgepasst: Halte den Würfel still! Dreh nur unten, bis die nächste verdrehte Ecke vorne rechts ist.',
+        text: 'Jetzt aufgepasst: Halte den Würfel still! Drehe nur unten, bis die nächste verdrehte Ecke vorne rechts ist.',
         cube: apply(headstandStart, times(lift, 2)),
         moves: ['D'],
       },
@@ -400,7 +419,7 @@ export const LESSONS = [
         trick: 'lift',
       },
       {
-        text: 'Alle Ecken sind richtig? Dann dreh unten, bis alles passt. Tadaa!',
+        text: 'Alle Ecken sind richtig? Dann drehe unten, bis alles passt. Tadaa!',
         cube: apply(headstandStart, headstandTwists.slice(0, -1)),
         moves: ["D'"],
       },

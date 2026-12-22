@@ -1,4 +1,4 @@
-// Walks along the plan of the solver together with the child: knows the next move, notices a wrong one and how to
+// Walks along the plan of the solver together with the user: knows the next move, notices a wrong one and how to
 // get back, and makes a new plan whenever a piece has found its place.
 
 import { inverse } from './cube.js'
@@ -71,7 +71,7 @@ export class Guide {
     } else if (this.accepts(move)) {
       this.goOn(move, state)
     } else if (stagesDone(state) >= this.stage) {
-      // Nothing is broken, the child just goes its own way.
+      // Nothing is broken, the user just goes their own way.
       this.makePlan(state)
     } else {
       this.wayBack = [...this.wayBack, inverse(move)]
@@ -81,7 +81,7 @@ export class Guide {
     }
   }
 
-  /** The child does a double turn the other way round, so the plan does, too. */
+  /** The user does a double turn the other way round, so the plan does, too. */
   turnTwiceWith(move) {
     const at = this.moveIndex
     const moves = this.step.moves.map((m, i) => (i === at || i === at + 1 ? move : m))

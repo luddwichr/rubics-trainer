@@ -26,6 +26,34 @@ test('the first station teaches all turns with swipes in the direction of the ar
   await expect(words).toHaveText('Geschafft!')
 })
 
+test('"Weiter" keeps calling for a tap once the turns are done', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./#/lernen/1')
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.click()
+  await expect(next).toHaveCSS('animation-name', 'none')
+  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+  await expect(next).toHaveCSS('animation-name', 'call')
+  await expect(next).toHaveCSS('animation-iteration-count', 'infinite')
+})
+
+test('"Weiter" does not move when the device asks for less movement', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.click()
+  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+  await expect(next).toHaveCSS('animation-name', 'none')
+})
+
+test('the way to the next station calls for a tap once the exercise is won', async ({ page }) => {
+  await page.goto('./#/lernen/1/ueben')
+  await turnUntil(page, /Juhu/)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.getByRole('button', { name: 'Nächste Station' })).toHaveCSS('animation-name', 'call')
+})
+
 test('a wrong turn in a lesson swings back', async ({ page }) => {
   await page.goto('./#/lernen/1')
   await page.getByRole('button', { name: 'Weiter' }).click()

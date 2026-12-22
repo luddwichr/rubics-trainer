@@ -1,6 +1,6 @@
 // The cube as 54 stickers, in the order U R F D L B, each face row by row.
-// x points right, y up, z towards the viewer. The middle stickers move too, so
-// the state also knows how the cube is held.
+// x points right, y up, z towards the viewer.
+// The middle stickers move too, so the state also knows how the cube is held.
 
 const AXIS_FACES = [
   { n: [0, 1, 0], at: (r, c) => [c - 1, 1, r - 1] },
@@ -22,7 +22,8 @@ const key = (p, n) => `${p}|${n}`
 const INDEX = new Map(STICKERS.map((s, i) => [key(s.p, s.n), i]))
 const stickerAt = (p, n) => INDEX.get(key(p, n))
 
-// layers: which slices turn. turns: quarter turns around the positive axis (right-hand rule).
+// layers: which slices turn.
+// turns: quarter turns around the positive axis (right-hand rule).
 const slice = (axis, layer, turns) => ({ axis, layers: [layer], turns })
 const whole = (axis, turns) => ({ axis, layers: [-1, 0, 1], turns })
 const BASE = {
@@ -87,7 +88,7 @@ export function apply(state, moves) {
 
 export const parse = (text) => text.split(' ').filter(Boolean)
 export const inverse = (move) => (move.endsWith('2') ? move : move.endsWith("'") ? move[0] : `${move}'`)
-export const inverseAll = (moves) => [...moves].reverse().map(inverse)
+export const inverseAll = (moves) => moves.toReversed().map(inverse)
 
 /** The move that turns one slice by a quarter, as found out by a swipe. */
 export function moveFor(axis, layer, turns) {
@@ -97,7 +98,7 @@ export function moveFor(axis, layer, turns) {
   })
 }
 
-// Yellow on top, green in front: the way the children hold the cube.
+// Yellow on top, green in front: the way the users hold the cube.
 export const SOLVED = [...'yyyyyyyyyooooooooogggggggggwwwwwwwwwrrrrrrrrrbbbbbbbbb']
 export const COLORS = [...'ywgobr']
 
@@ -121,7 +122,7 @@ export const isSolved = (state) => state.every((c, i) => c === homeColor(state, 
 export const BLANK = SOLVED.map((c, i) => (i % 9 === 4 ? c : 'x'))
 
 export const colorsOf = (state, slot) => slot.map((i) => state[i])
-export const sameColors = (a, b) => [...a].sort().join('') === [...b].sort().join('')
+export const sameColors = (a, b) => [...a].toSorted().join('') === [...b].toSorted().join('')
 
 /** The stickers of the piece with exactly these colors, or an empty list. */
 export function findPiece(state, colors) {
@@ -166,7 +167,10 @@ const namesOf = (slots) => slots.map((slot) => slot.map((i) => Math.floor(i / 9)
 const CORNER_NAMES = namesOf(CORNERS)
 const EDGE_NAMES = namesOf(EDGES)
 
-/** Which piece sits in which slot, and how far all of them are twisted. Null if a piece is missing. */
+/**
+ * Which piece sits in which slot, and how far all of them are twisted.
+ * Null if a piece is missing.
+ */
 function readPieces(state, slots, names) {
   const home = Object.fromEntries(FACES.map((face) => [center(state, face), face]))
   const pieces = []
@@ -185,7 +189,10 @@ function readPieces(state, slots, names) {
   return { pieces, twist }
 }
 
-/** Whether the pieces make a real cube. Expects nine stickers of every color. */
+/**
+ * Whether the pieces make a real cube.
+ * Expects nine stickers of every color.
+ */
 export function findWrongPieces(state) {
   const corners = readPieces(state, CORNERS, CORNER_NAMES)
   const edges = readPieces(state, EDGES, EDGE_NAMES)

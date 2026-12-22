@@ -1,10 +1,10 @@
 // Small building blocks of the page.
 
-import { MOVES, isWholeTurn } from './cube.js'
-import { speak } from './speech.js'
+import { MOVES, STICKERS, findPiece, isWholeTurn } from './cube.js'
+import { readOut, speak } from './speech.js'
 import { MOVE_TEXTS } from './texts.js'
 
-/** Whether the child's device asks for less movement */
+/** Whether the user's device asks for less movement */
 export const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 const SVG = 'http://www.w3.org/2000/svg'
@@ -77,9 +77,14 @@ export function linkButton(text, href, { kind = 'plain', iconName, ...props } = 
 export const buttons = (...children) => el('div', { class: 'buttons' }, children)
 export const toolbar = (...children) => el('div', { class: 'toolbar' }, children)
 
-/** The mouse says one text, or several after each other. Each of them has its own recording. */
+/**
+ * The mouse says one text, or several after each other.
+ * Each of them has its own recording.
+ * What is new is read out right away, unless the settings say otherwise.
+ */
 export function speech(said) {
   const texts = [said].flat()
+  readOut(texts)
   return el(
     'div',
     { class: 'speech' },
@@ -97,7 +102,7 @@ export function speech(said) {
   )
 }
 
-/* ---------- little pictures of moves ---------- */
+/* Little pictures of moves */
 
 const ARROW = 'M-19 -3.5H6V-10L20 0L6 10V3.5H-19Z'
 
@@ -147,7 +152,10 @@ export function movePicture(move) {
 
 const ONE_ROW = 6
 
-/** A row of moves. classOf: the class for each of them, by its place in the row */
+/**
+ * A row of moves.
+ * classOf: the class for each of them, by its place in the row
+ */
 export function strip(moves, classOf) {
   const row = el(
     'ol',
@@ -159,8 +167,8 @@ export function strip(moves, classOf) {
 }
 
 /**
- * The pictures of a series of moves, and the words for the one that comes next. A trick that is done several times
- * in a row is shown one round at a time.
+ * The pictures of a series of moves, and the words for the one that comes next.
+ * A trick that is done several times in a row is shown one round at a time.
  */
 export function moveStrip(moves, index, round = moves.length) {
   const count = Math.floor(moves.length / round)
@@ -177,8 +185,40 @@ export function moveStrip(moves, index, round = moves.length) {
   )
 }
 
+/** Where a point of the cube is in the picture, seen from the same side as the cube on the stage */
+const flatten = ([x, y, z]) => [0.87 * x - 0.5 * z, 0.24 * x - 0.88 * y + 0.42 * z]
+
+function stickerCorners({ p, n }) {
+  const [across, down] = [0, 1, 2].filter((axis) => !n[axis])
+  return [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, 0.5],
+    [-0.5, 0.5],
+  ].map(([a, b]) => {
+    const corner = p.map((v, axis) => v + n[axis] / 2)
+    corner[across] += a
+    corner[down] += b
+    return flatten(corner)
+  })
+}
+
+/** A small still cube, seen from the top, the front and the right, with a frame around the stickers of one piece */
+export function cubePicture(state, piece = []) {
+  const framed = findPiece(state, piece)
+  const visible = STICKERS.flatMap(({ n }, i) => (Math.max(...n) > 0 ? i : []))
+  const sticker = (i, kind) => svg('polygon', { class: `${kind} ${state[i]}`, points: stickerCorners(STICKERS[i]) })
+  return svg(
+    'svg',
+    { class: 'cube-picture', viewBox: '-2.2 -2.45 4.4 4.9', 'aria-hidden': 'true' },
+    visible.map((i) => sticker(i, 'sticker')),
+    // On top, so that no neighbor covers the frame
+    visible.filter((i) => framed.includes(i)).map((i) => sticker(i, 'sticker framed')),
+  )
+}
+
 /** The yellow roof from above, with only the given cells in yellow */
-export function roofPicture(cells, text) {
+function roofPicture(cells, text) {
   const squares = Array.from({ length: 9 }, (_, i) =>
     svg('rect', {
       x: 3 + (i % 3) * 14.5,
@@ -197,7 +237,17 @@ export function roofPicture(cells, text) {
   )
 }
 
-/** On small screens the pictures can be below the edge. Once the child turns, they matter more than the text. */
+export const roofPictures = (pictures) =>
+  el(
+    'div',
+    { class: 'pictures' },
+    pictures.map(({ cells, text }) => roofPicture(cells, text)),
+  )
+
+/**
+ * On small screens the pictures can be below the edge.
+ * Once the user turns, they matter more than the text.
+ */
 export const showMoves = (panel) => panel.querySelector('.moves')?.scrollIntoView({ block: 'end' })
 
 export function confetti() {

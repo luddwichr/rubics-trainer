@@ -42,6 +42,17 @@ export async function countPlayed(page: Page) {
   return () => page.evaluate(() => (window as unknown as { played: number }).played)
 }
 
+/** Lists the recordings that the page asks for from now on, also those that never get to play. */
+export function listRecordings(page: Page) {
+  const urls: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/audio/')) {
+      urls.push(request.url())
+    }
+  })
+  return urls
+}
+
 /** Two spots on the right side of the front, in cube coordinates */
 export const RIGHT = { low: [1, -0.8, 1.5], high: [1, 0.8, 1.5] }
 

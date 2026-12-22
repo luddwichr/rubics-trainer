@@ -61,7 +61,8 @@ function gitPart(): string {
     if (line.startsWith('# branch.head ')) {
       branch = line.slice('# branch.head '.length)
     }
-    // Changed entries start with 1, 2 or u, followed by the staged and the unstaged state, where `.` means unchanged
+    // Changed entries start with 1, 2 or u, followed by the staged and the unstaged state.
+    // A `.` means unchanged.
     if (/^[12u] /.test(line)) {
       if (line[2] !== '.') {
         staged++

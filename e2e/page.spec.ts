@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { countPlayed, expect, test } from './fixtures'
+import { countPlayed, expect, listRecordings, test } from './fixtures'
 
 const VIEWS = [
   '',
@@ -82,11 +82,81 @@ for (const format of ['A4', 'Letter']) {
   })
 }
 
+test('shows on the sheet how to hold the cube for each station', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  const stations = page.locator('.sheet > li')
+  await expect(stations).toHaveCount(8)
+  for (const station of await stations.all()) {
+    await expect(station.locator('.cube-picture')).toBeVisible()
+  }
+  await expect(stations.filter({ hasText: 'Das gelbe Kreuz' }).getByRole('figure')).toHaveText([
+    'Punkt',
+    'Haken',
+    'Strich',
+  ])
+})
+
 test('reads aloud what the mouse says, also in two parts', async ({ page }) => {
   await page.goto('./#/lernen/3/ueben')
   const played = await countPlayed(page)
   await page.getByRole('button', { name: 'Vorlesen' }).click()
   await expect.poll(played).toBe(2)
+})
+
+test('reads a new text by itself, but not again when the page is only drawn anew', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  const recordings = listRecordings(page)
+  const played = await countPlayed(page)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect.poll(played).toBe(1)
+  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect.poll(played).toBe(2)
+  expect(recordings, 'no recording twice').toEqual([...new Set(recordings)])
+})
+
+test('reads the first text after the first tap, because browsers allow no sound before', async ({ page }) => {
+  await page.goto('./')
+  const played = await countPlayed(page)
+  await page.getByRole('heading', { name: 'Die Würfelmaus' }).click()
+  await expect.poll(played).toBe(1)
+})
+
+for (const [width, height] of [
+  [1280, 800],
+  [844, 390],
+] as const) {
+  test(`at ${width}x${height} the panel fills the whole height, with and without the bar`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const view of ['', '#/lernen/1']) {
+      await page.goto(`./${view}`)
+      await expect(page.locator('.panel > *').first()).toBeVisible()
+      expect(await page.locator('.panel').boundingBox()).toEqual({ x: width / 2, y: 0, width: width / 2, height })
+    }
+  })
+}
+
+for (const [width, height] of [
+  [320, 200],
+  [568, 320],
+] as const) {
+  test(`at ${width}x${height} the back button is big enough and can be tapped`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./#/lernen/7')
+    const back = page.getByRole('link', { name: 'Zurück' })
+    expect((await back.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+    await back.click()
+    await expect(page.getByRole('heading', { name: 'Lernen' })).toBeVisible()
+  })
+}
+
+test('works in a browser that refuses the service worker', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.serviceWorker.register = () => Promise.reject(new Error('refused'))
+  })
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
 })
 
 test.describe('offline', () => {
@@ -95,13 +165,13 @@ test.describe('offline', () => {
   const storedIn = (page: Page, cacheName: string) =>
     page.evaluate(async (name) => {
       const cache = await caches.open(name)
-      return (await cache.keys()).map(({ url }) => url.slice(document.baseURI.length)).sort()
+      return (await cache.keys()).map(({ url }) => url.slice(document.baseURI.length)).toSorted()
     }, cacheName)
 
   /** The recordings follow in the background, after the app itself. */
   async function expectAllRecordingsStored(page: Page) {
     const recordings = (await readdir('dist/audio')).map((file) => `audio/${file}`)
-    await expect.poll(() => storedIn(page, 'wuerfelmaus-audio')).toEqual(recordings.sort())
+    await expect.poll(() => storedIn(page, 'wuerfelmaus-audio')).toEqual(recordings.toSorted())
   }
 
   test('stores every file of the app and all recordings on the first visit', async ({ page }) => {
@@ -113,7 +183,7 @@ test.describe('offline', () => {
       .map((file) => `${file.parentPath}/${file.name}`.replace('dist/', ''))
       .filter((file) => !file.startsWith('audio/'))
     const stored = await storedIn(page, 'wuerfelmaus-v1')
-    expect(stored.filter(Boolean)).toEqual(expected.sort())
+    expect(stored.filter(Boolean)).toEqual(expected.toSorted())
     await expectAllRecordingsStored(page)
   })
 

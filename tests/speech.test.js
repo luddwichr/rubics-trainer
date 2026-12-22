@@ -11,7 +11,7 @@ describe('recordings', () => {
 
   it('the audio folder holds exactly these recordings', () => {
     const files = readdirSync(new URL('../dist/audio', import.meta.url))
-    assert.deepEqual(files.sort(), Object.values(EXPECTED).sort())
+    assert.deepEqual(files.toSorted(), Object.values(EXPECTED).toSorted())
   })
 
   it('retakes only name texts that exist', () => {

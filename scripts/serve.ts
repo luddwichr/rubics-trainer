@@ -11,7 +11,8 @@ const PORT = Number(process.env['PORT'] ?? 4174)
 // playwright.config.ts uses the same path.
 const BASE_PATH = '/rubics-trainer/'
 
-// Files are served by extension. Anything else, or anything outside the folder, gets a 404.
+// Files are served by extension.
+// Anything else, or anything outside the folder, gets a 404.
 const TYPES = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],

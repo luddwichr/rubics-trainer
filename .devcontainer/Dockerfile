@@ -18,10 +18,9 @@ ARG NODE_VERSION=26.15.1
 # https://github.com/npm/cli/releases
 # Installed over the Node-bundled npm, because Node no longer bumps npm majors within a release line.
 ARG NPM_VERSION=12.2.3
-# https://www.npmjs.com/package/@playwright/cli
-# It brings its own Chromium build. The one for the e2e tests comes with updateContentCommand in devcontainer.json, so the
-# two versions are independent of each other.
-ARG PLAYWRIGHT_CLI_VERSION=0.1.27
+# https://github.com/microsoft/playwright/releases
+# Keep in sync with @playwright/test in package.json.
+ARG PLAYWRIGHT_VERSION=1.66.1
 
 # DEVCONTAINER: signal to processes that they run in the dev container
 # CLAUDE_CONFIG_DIR: Claude Code settings, sessions and the subscription login live on the state volume
@@ -53,7 +52,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libatomic1 \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js, checked against the release's SHASUMS256.txt. Node calls amd64 "x64".
+# Install Node.js, checked against the release's SHASUMS256.txt.
+# Node calls amd64 "x64".
 RUN ARCH="$(dpkg --print-architecture)" \
     && case "${ARCH}" in amd64) ARCH=x64 ;; esac \
     && FILE="node-v${NODE_VERSION}-linux-${ARCH}.tar.xz" \
@@ -72,26 +72,23 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} \
     && touch ${HISTFILE} \
     && chown -R ${USERNAME}:${USERNAME} ${STATE_FOLDER} ${TTS_FOLDER}
 
-# System libraries of the Chromium that playwright-cli drives, which requires root. --with-deps also downloads the
-# browser for root, which is dropped again: the developer user installs its own copy below.
-RUN npx --yes @playwright/cli@${PLAYWRIGHT_CLI_VERSION} install-browser chromium --with-deps \
-    && rm -rf /var/lib/apt/lists/* /root/.npm /root/.cache/ms-playwright
+# System libraries of Chromium, which require root.
+# The browser itself comes with updateContentCommand in devcontainer.json, so it always fits package.json.
+RUN npx --yes playwright@${PLAYWRIGHT_VERSION} install-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /root/.npm
 
 USER ${USERNAME}
 
 # Install pinned npm into NPM_CONFIG_PREFIX, which precedes /usr/local/bin on PATH and thus shadows the Node-bundled npm
 RUN npm install -g npm@${NPM_VERSION}
 
-# playwright-cli and its Chromium build (config: .playwright/cli.config.json)
-RUN npm install -g @playwright/cli@${PLAYWRIGHT_CLI_VERSION} \
-    && playwright-cli install-browser chromium
-
-# Debian's ~/.profile puts ~/.local/bin first on PATH in login shells. PATH is complete from ENV above, so the
-# profile only sources .bashrc.
+# Debian's ~/.profile puts ~/.local/bin first on PATH in login shells.
+# PATH is complete from ENV above, so the profile only sources .bashrc.
 RUN printf '%s\n' 'if [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi' \
         > /home/${USERNAME}/.profile
 
-# Install Claude Code (version not pinned since postStartCommand in devcontainer.json updates it). Log in once with /login (claude.ai subscription).
+# Install Claude Code (version not pinned since postStartCommand in devcontainer.json updates it).
+# Log in once with /login (claude.ai subscription).
 RUN curl -fsSL https://claude.ai/install.sh | bash \
     && claude plugin marketplace add anthropics/claude-plugins-official
 

@@ -1,6 +1,7 @@
 // Where the butterfly flies, in fractions of the room it has: 0 0 is the top left of the stage, 1 1 the bottom right.
 
-// At the sides and above, where the cube does not hide it. The picnic is at the bottom right.
+// At the sides and above, where the cube does not hide it.
+// The picnic is at the bottom right.
 const AREAS = [
   { x: [0, 0.2], y: [0, 0.65] },
   { x: [0.8, 1], y: [0, 0.55] },

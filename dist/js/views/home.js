@@ -14,9 +14,9 @@ export function showHome({ cube, panel }) {
     el(
       'nav',
       { class: 'choices' },
-      choice('#/lernen', 'bulb', 'Lernen', 'Lern Schritt für Schritt, wie es geht.'),
-      choice('#/spielen', 'mix', 'Spielen', 'Misch den Würfel und dreh los.'),
-      choice('#/mein-wuerfel', 'camera', 'Mein Würfel', 'Lös deinen echten Würfel, Zug für Zug.'),
+      choice('#/lernen', 'bulb', 'Lernen', 'Lerne Schritt für Schritt, wie es geht.'),
+      choice('#/spielen', 'mix', 'Spielen', 'Mische den Würfel und drehe los.'),
+      choice('#/mein-wuerfel', 'camera', 'Mein Würfel', 'Löse deinen echten Würfel, Zug für Zug.'),
     ),
     buttons(linkButton('Einstellungen', '#/einstellungen', { kind: 'quiet', iconName: 'gear' })),
   )

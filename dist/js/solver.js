@@ -1,4 +1,4 @@
-// Finds the way home, the way a child does it: eight stages, one simple rule per stage, yellow on top until the end.
+// Finds the way home, the way the user does it: eight stages, one simple rule per stage, yellow on top until the end.
 // The answer is a plan: a list of steps, each with a key for its text (texts.js), the moves, and the piece to look at.
 
 import {
@@ -111,8 +111,9 @@ const firstThat = (state, options, check) => options.find((moves) => check(apply
 
 /** The cheapest pair: turn the whole cube, then turn one layer, until the check holds. */
 function holdAndTurn(state, layerTurns, check) {
-  const options = TURNS.flatMap((hold) => layerTurns.map((turn) => ({ hold, turn })))
-  options.sort((a, b) => a.hold.length + a.turn.length - b.hold.length - b.turn.length)
+  const options = TURNS.flatMap((hold) => layerTurns.map((turn) => ({ hold, turn }))).toSorted(
+    (a, b) => a.hold.length + a.turn.length - b.hold.length - b.turn.length,
+  )
   return options.find(({ hold, turn }) => check(apply(apply(state, hold), turn)))
 }
 
@@ -291,7 +292,10 @@ export function nextPlan(state) {
   return { stage, steps: plan.steps }
 }
 
-/** The whole way to a solved cube. Only for tests and for preparing exercises. */
+/**
+ * The whole way to a solved cube.
+ * Only for tests and for preparing exercises.
+ */
 export function solve(state, untilStage = STAGE_COUNT) {
   const steps = []
   while (stagesDone(state) < untilStage) {

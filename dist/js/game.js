@@ -1,4 +1,5 @@
-// Turning the cube together with the mouse. Used for the exercises, for playing, and for solving a real cube.
+// Turning the cube together with the mouse.
+// Used for the exercises, for playing, and for solving a real cube.
 
 import { apply, inverse } from './cube.js'
 import { Guide } from './guide.js'
@@ -9,9 +10,10 @@ import { button, buttons, el, moveStrip, showMoves, speech, toolbar } from './ui
 const KEYS = 'rludfb'
 
 /**
- * Always: the mouse shows every single move, and a wrong one swings back. Without it the child turns freely and asks
- * for tips. idleText: what the mouse says without a tip, as a list of texts. doneText and doneButtons: what comes after
- * the last move.
+ * Always: the mouse shows every single move, and a wrong one swings back.
+ * Without it the user turns freely and asks for tips.
+ * idleText: what the mouse says without a tip, as a list of texts.
+ * doneText and doneButtons: what comes after the last move.
  */
 export class Game {
   constructor({ cube, panel }, options) {

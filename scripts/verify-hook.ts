@@ -1,14 +1,17 @@
-// Verify hook of Claude Code: formats, then runs `npm test` once per state of the working tree. The gate runs
-// when the main session stops, and for the `implementer` before it hands its report back (.claude/settings.json): in
-// auto mode a subagent delivers its report with the SubagentHandback tool, and a SubagentStop hook fires only
-// afterwards, so its failure would reach nobody. Outside auto mode SubagentStop is the gate. A failure blocks and hands
-// the output back to the agent; the same failing tree does not block twice, so an agent that needs a decision of the
-// user can still stop or report. Changes of Markdown files alone don't rerun a passed verify: no check reads them, and
-// formatting runs before.
+// Verify hook of Claude Code, wired up in .claude/settings.json.
+// It formats, then runs `npm test` once per state of the working tree.
+// It runs when the main session stops, and for the `implementer` before it hands its report back.
+// In auto mode a subagent delivers its report with the SubagentHandback tool.
+// A SubagentStop hook fires only afterwards, so its failure would reach nobody.
+// Outside auto mode SubagentStop is the gate.
+// A failure blocks and hands the output back to the agent.
+// The same failing tree does not block twice, so an agent that needs a decision of the user can still stop or report.
+// Changes of Markdown files alone don't rerun a passed verify, because no check reads them and formatting runs before.
 //
-// The gate only runs after an agent changed files, not for the user's own edits while the session just answered: a
-// PostToolUse hook sets a marker on Edit / Write and on a Bash command that changed the tree since the user's prompt
-// or the previous Bash command; a green verify clears it.
+// The gate only runs after an agent changed files, not for the user's own edits while the session just answered.
+// A PostToolUse hook sets a marker on Edit / Write.
+// It also sets it on a Bash command that changed the tree since the user's prompt or the previous Bash command.
+// A green verify clears the marker.
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -114,7 +117,10 @@ function onlyMarkdownChanged(from: string, to: string): boolean {
   )
 }
 
-/** The main session stops while a background subagent may still be editing; that subagent verifies when it stops */
+/**
+ * The main session stops while a background subagent may still be editing.
+ * That subagent verifies when it stops.
+ */
 function hasBackgroundTasks(input: HookInput): boolean {
   return input.hook_event_name === 'Stop' && Array.isArray(input.background_tasks) && input.background_tasks.length > 0
 }
@@ -133,7 +139,10 @@ function tail(text: string): string {
     .join('\n')
 }
 
-/** Stop / SubagentStop block the stop; PreToolUse denies the tool call, i.e. the report of a background subagent */
+/**
+ * Stop / SubagentStop block the stop.
+ * PreToolUse denies the tool call, which is the report of a background subagent.
+ */
 function block(input: HookInput, output: string): void {
   const reason = `npm test failed (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
   if (input.hook_event_name === 'PreToolUse') {
@@ -151,7 +160,7 @@ function block(input: HookInput, output: string): void {
   }
 }
 
-/** Only the `implementer` edits; the reports of read-only subagents need no verify */
+/** Only the `implementer` edits, so the reports of read-only subagents need no verify */
 function isReportOfReadOnlyAgent(input: HookInput): boolean {
   return input.hook_event_name === 'PreToolUse' && input.agent_type !== 'implementer'
 }

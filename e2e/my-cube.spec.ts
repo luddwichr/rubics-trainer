@@ -7,7 +7,10 @@ const MIXED: (keyof typeof STICKER)[] = apply(SOLVED, parse("R U F' L D' B R' U'
 const SIDES: number[] = [F, R, B, L, U, D] // the order in which the app asks for the sides
 const STICKER = { y: '#e6cd32', w: '#e1e1dc', g: '#23965a', o: '#f07828', b: '#1e55af', r: '#b4232d' }
 
-/** Replaces the camera by one that looks at a side of the mixed cube. window.showSide(n) shows the next one. */
+/**
+ * Replaces the camera by one that looks at a side of the mixed cube.
+ * window.showSide(n) shows the next one.
+ */
 async function fakeCamera(page: Page) {
   const sides = SIDES.map((face) => MIXED.slice(face * 9, face * 9 + 9).map((c) => STICKER[c]))
   await page.addInitScript((colors) => {

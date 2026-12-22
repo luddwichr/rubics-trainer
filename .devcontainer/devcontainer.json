@@ -10,7 +10,7 @@
     { "type": "volume", "source": "wuerfelmaus-devcontainer-tts", "target": "/home/developer/.tts-cache" }
   ],
   "containerEnv": { "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1" },
-  "updateContentCommand": "npm ci && npx playwright install chromium",
+  "updateContentCommand": "npm ci && npx playwright install --no-shell chromium",
   "postStartCommand": "claude update",
   "customizations": {
     "vscode": {
