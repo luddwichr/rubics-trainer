@@ -1052,18 +1052,33 @@ main {
   .panel > * + * {
     margin-top: var(--space-m);
   }
-  /* Stations without pictures share a row. */
+  /*
+   * Tight enough for two pages with the usual margins of a browser.
+   * Stations without pictures share a row.
+   */
   .sheet {
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-m);
+    gap: var(--space-s);
   }
   .sheet > li {
     align-content: start;
-    gap: var(--space-s);
-    padding: var(--space-m) var(--space-l);
+    gap: var(--space-2xs);
+    padding: var(--space-s) var(--space-l);
     border: 1px solid var(--line);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  .hold-text {
+    gap: 0;
+  }
+  .cube-picture {
+    width: 72px;
+  }
+  .sheet .pictures svg {
+    width: 56px;
+  }
+  .help {
+    padding: var(--space-xs) var(--space-l);
   }
   .sheet > li:has(.strip) {
     grid-column: 1 / -1;
@@ -1071,7 +1086,7 @@ main {
   /* The longest trick has eight moves, which stay in one row */
   .strip.labelled {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 74px));
+    grid-template-columns: repeat(8, minmax(0, 80px));
     gap: var(--space-xs);
   }
   .strip.labelled li {
