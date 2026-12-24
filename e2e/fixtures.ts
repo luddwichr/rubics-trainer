@@ -42,6 +42,27 @@ export async function countPlayed(page: Page) {
   return () => page.evaluate(() => (window as unknown as { played: number }).played)
 }
 
+/** Returns how to jump to the end of the recording that plays, once there is one. */
+export async function skipReading(page: Page) {
+  await page.evaluate(() => {
+    const original = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      original.apply(this, args)
+      Object.assign(window, { playing: this })
+    }
+  })
+  return async () => {
+    const playing = await page.waitForFunction(() => (window as unknown as { playing?: AudioBufferSourceNode }).playing)
+    await playing.evaluate(
+      (source) =>
+        new Promise((resolve) => {
+          source!.addEventListener('ended', resolve)
+          source!.stop()
+        }),
+    )
+  }
+}
+
 /** Lists the recordings that the page asks for from now on, also those that never get to play. */
 export function listRecordings(page: Page) {
   const urls: string[] = []

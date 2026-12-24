@@ -58,7 +58,8 @@ export const STEP_TEXTS = {
 
   cornerHold:
     'Die blinkende Ecke soll nach unten. Drehe den ganzen Würfel, bis der Platz für die Ecke vorne rechts ist.',
-  cornerAbove: 'Drehe oben, bis die Ecke genau über ihrem Platz ist.',
+  cornerAbove:
+    'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz ist zwischen den zwei anderen Farben der Ecke.',
   cornerLift: 'Jetzt fährt der Fahrstuhl: hoch, nach links, runter, nach rechts.',
   cornerLiftAgain: 'Die Ecke sitzt noch nicht richtig. Fahre noch einmal Fahrstuhl.',
   cornerStuckHold: 'Diese Ecke sitzt unten falsch. Drehe den ganzen Würfel, bis die Ecke vorne rechts ist.',

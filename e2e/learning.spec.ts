@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { RIGHT, expect, swipe, test, turnUntil } from './fixtures'
+import { RIGHT, countPlayed, expect, skipReading, swipe, test, turnUntil } from './fixtures'
 
 test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
   await page.goto('./#/lernen/0')
@@ -37,6 +37,44 @@ test('"Weiter" keeps calling for a tap once the turns are done', async ({ page }
   await expect(page.locator('.move-words')).toHaveText('Geschafft!')
   await expect(next).toHaveCSS('animation-name', 'call')
   await expect(next).toHaveCSS('animation-iteration-count', 'infinite')
+})
+
+test('"Weiter" calls for a tap once Pippa has read a page without turns', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./#/lernen/0')
+  const endReading = await skipReading(page)
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.click()
+  await expect(page.getByRole('list', { name: 'Seite 2 von' })).toBeVisible()
+  await expect(next).toHaveCSS('animation-name', 'none')
+  await endReading()
+  await expect(next).toHaveCSS('animation-name', 'call')
+})
+
+test('"Weiter" calls for a tap after "Vorlesen" has read to the end, not when it interrupts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./#/lernen/0')
+  const played = await countPlayed(page)
+  const endReading = await skipReading(page)
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.click()
+  await expect.poll(played).toBe(1)
+  await page.getByRole('button', { name: 'Vorlesen' }).click()
+  await expect.poll(played).toBe(2)
+  await expect(next).toHaveCSS('animation-name', 'none')
+  await endReading()
+  await expect(next).toHaveCSS('animation-name', 'call')
+})
+
+test('"Weiter" does not call for a tap after the reading while turns are left', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./#/lernen/1')
+  const endReading = await skipReading(page)
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.click()
+  await endReading()
+  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
+  await expect(next).toHaveCSS('animation-name', 'none')
 })
 
 test('"Weiter" does not move when the device asks for less movement', async ({ page }) => {

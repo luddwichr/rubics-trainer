@@ -81,10 +81,11 @@ export const toolbar = (...children) => el('div', { class: 'toolbar' }, children
  * The mouse says one text, or several after each other.
  * Each of them has its own recording.
  * What is new is read out right away, unless the settings say otherwise.
+ * Calls onRead whenever the mouse has read to the end.
  */
-export function speech(said) {
+export function speech(said, onRead) {
   const texts = [said].flat()
-  readOut(texts)
+  readOut(texts, onRead)
   return el(
     'div',
     { class: 'speech' },
@@ -95,7 +96,7 @@ export function speech(said) {
       el('p', { 'aria-live': 'polite' }, texts.join(' ')),
       el(
         'button',
-        { type: 'button', class: 'aloud', 'aria-label': 'Vorlesen', onclick: () => speak(texts) },
+        { type: 'button', class: 'aloud', 'aria-label': 'Vorlesen', onclick: () => speak(texts, onRead) },
         icon('speaker'),
       ),
     ),

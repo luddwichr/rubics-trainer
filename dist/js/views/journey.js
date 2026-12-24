@@ -110,7 +110,9 @@ export function showStation({ cube, panel, go }, number) {
     const { text, moves = [], piece, stickers, pictures, trick } = pages[index]
     const isTurning = done < moves.length
     const isLast = index === pages.length - 1
-    const next = (kind) => button(isLast && number ? 'Jetzt du!' : 'Weiter', goOn, { kind, iconName: 'next' })
+    const nextKind = isTurning ? 'plain' : moves.length ? 'main call' : 'main'
+    const next = button(isLast && number ? 'Jetzt du!' : 'Weiter', goOn, { kind: nextKind, iconName: 'next' })
+    const words = speech(text, () => !moves.length && next.classList.add('call'))
     const turns = moves.length ? moveStrip(moves, done, TRICKS[trick]?.length) : ''
     cube.canTurn = isTurning
     cube.point({ piece, stickers, arrow: moves[done] })
@@ -118,16 +120,13 @@ export function showStation({ cube, panel, go }, number) {
       pageDots(index, pages.length),
       // The whole trick comes first, so that it is in sight before the first turn.
       ...(trick
-        ? [el('h2', {}, TRICK_NAMES[trick]), turns, speech(text)]
-        : [speech(text), pictures ? roofPictures(pictures) : '', turns]),
+        ? [el('h2', {}, TRICK_NAMES[trick]), turns, words]
+        : [words, pictures ? roofPictures(pictures) : '', turns]),
       toolbar(
         button('Zurück', goBack, { iconName: 'back' }),
         isTurning
-          ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next()]
-          : [
-              next(moves.length ? 'main call' : 'main'),
-              moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' }),
-            ],
+          ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next]
+          : [next, moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })],
       ),
     )
     if (done) {

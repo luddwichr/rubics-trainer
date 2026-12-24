@@ -76,6 +76,21 @@ describe('lessons', () => {
     }
   })
 
+  it('the page about the goal of the cross shows the glowing leaf below its middle', () => {
+    const { cube, piece } = LESSONS[1].pages[1]
+    assert.deepEqual(findPiece(cube, piece), EDGES[5])
+    assert.ok(slotDone(cube, EDGES[5]))
+  })
+
+  it('the page about swapped colors shows the corner above its place, each color on the side of the other', () => {
+    const { cube, piece } = LESSONS[2].pages[3]
+    const [top, right, front] = CORNERS[0]
+    assert.deepEqual(findPiece(cube, piece), CORNERS[0])
+    assert.equal(cube[top], 'w')
+    assert.equal(cube[right], homeColor(cube, front))
+    assert.equal(cube[front], homeColor(cube, right))
+  })
+
   it('the lift and the slide bring the glowing piece home', () => {
     for (const { pages: lessonPages } of [LESSONS[2], LESSONS[3]]) {
       // The last page is about a piece that has to come out first.

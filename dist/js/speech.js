@@ -13,7 +13,7 @@ let context = null
 let sources = []
 let turn = 0
 let shown = [] // the texts of the mouse that are on the page
-let waiting = null // texts to read as soon as the browser allows sound
+let waiting = null // what to read as soon as the browser allows sound
 
 async function load(url) {
   const store = 'caches' in window ? await openStore() : null
@@ -36,8 +36,11 @@ function allowSound() {
   context.resume()
 }
 
-/** Reads the texts one after the other. */
-export async function speak(texts) {
+/**
+ * Reads the texts one after the other.
+ * Calls onEnd after the last one, but not when something else stops the reading.
+ */
+export async function speak(texts, onEnd) {
   stop()
   const mine = turn
   // Right after the tap, so it must not wait for the recordings.
@@ -55,6 +58,8 @@ export async function speak(texts) {
       start += buffer.duration
       return source
     })
+    // A stopped recording reports its end as well.
+    sources.at(-1).addEventListener('ended', () => mine === turn && onEnd?.())
   } catch {
     // Offline, and this recording was not stored yet.
     // The text can still be read.
@@ -78,7 +83,7 @@ export function hush() {
  * Reads the texts by itself, if the settings allow it.
  * Views draw the same text many times, so only what was not there before is read.
  */
-export function readOut(texts) {
+export function readOut(texts, onEnd) {
   if (!readsAloud()) {
     return
   }
@@ -88,9 +93,9 @@ export function readOut(texts) {
     return
   }
   if (navigator.userActivation.hasBeenActive) {
-    speak(added)
+    speak(added, onEnd)
   } else {
-    waiting = added
+    waiting = { texts: added, onEnd }
   }
 }
 
@@ -104,7 +109,7 @@ export function readOutAfterTaps() {
       return
     }
     if (waiting) {
-      speak(waiting)
+      speak(waiting.texts, waiting.onEnd)
     } else {
       allowSound()
     }

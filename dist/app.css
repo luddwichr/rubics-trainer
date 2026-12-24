@@ -507,7 +507,7 @@ main {
   opacity: 0.45;
   cursor: default;
 }
-/* The task is done, and this button leads on */
+/* The task is done or the mouse has read everything, and this button leads on */
 @media (prefers-reduced-motion: no-preference) {
   .button.call {
     animation: call 0.6s ease-in-out infinite alternate;

@@ -150,14 +150,23 @@ export const LESSONS = [
   {
     title: 'Das weiße Kreuz',
     short: 'Die Blätter kommen nach unten',
-    goal: 'Bringe alle vier weißen Blätter nach unten. Dort bilden die Blätter ein weißes Kreuz.',
-    summary: ['Drehe oben, bis das Blatt vorne zur Mitte passt.', 'Dann drehe vorne zweimal.'],
-    sheetPage: 2,
+    goal: 'Bringe alle vier weißen Blätter nach unten. Jedes Blatt muss auch zur Mitte seiner Seite passen.',
+    summary: [
+      'Jedes Blatt muss zur Mitte seiner Seite passen.',
+      'Drehe oben, bis das Blatt vorne zur Mitte passt.',
+      'Dann drehe vorne zweimal.',
+    ],
+    sheetPage: 3,
     pages: [
       {
         text: 'Die Blätter fallen nach unten. Dort liegen die Blätter wie ein weißes Kreuz. Wir schauen von unten auf den Würfel.',
         cube: only(SOLVED, whiteEdges),
         fromBelow: true,
+      },
+      {
+        text: 'Das ist unser Ziel: Jedes Blatt passt auch zu seiner Seite. Das Blatt hier ist weiß und grün. Also gehört das Blatt zur grünen Mitte.',
+        cube: only(SOLVED, whiteEdges),
+        piece: ['w', 'g'],
       },
       {
         text: 'Ein Blatt hat noch eine zweite Farbe. Drehe oben, bis vorne beide Farben gleich sind: das Blatt und die Mitte.',
@@ -182,13 +191,14 @@ export const LESSONS = [
   {
     title: 'Der Fahrstuhl',
     short: 'Die weißen Ecken kommen nach unten',
-    goal: 'Bringe die vier weißen Ecken nach unten. Dann ist der unterste Stock fertig.',
+    goal: 'Bringe die vier weißen Ecken nach unten. Jede Ecke gehört zwischen ihre zwei anderen Farben. Dann ist der unterste Stock fertig.',
     summary: [
       'Die weiße Ecke ist oben, vorne rechts. Der Platz für die Ecke ist genau darunter.',
+      'Der Platz ist zwischen den zwei anderen Farben der Ecke.',
       'Fahre Fahrstuhl, bis die Ecke richtig sitzt.',
     ],
     help: 'Oben ist keine weiße Ecke? Halte die falsche Ecke unten vorne rechts. Fahre einmal Fahrstuhl.',
-    sheetPage: 3,
+    sheetPage: 4,
     pages: [
       {
         text: 'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.',
@@ -205,6 +215,11 @@ export const LESSONS = [
         cube: only(before(['U', ...lift]), ground),
         piece: ['w', 'g', 'o'],
         moves: ['U'],
+      },
+      {
+        text: 'Hier sind Grün und Orange vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Orange. Der Fahrstuhl dreht die Ecke richtig.',
+        cube: only(before(times(lift, 3)), ground),
+        piece: ['w', 'g', 'o'],
       },
       {
         text: 'Einsteigen, bitte! Sprich laut mit: hoch, nach links, runter, nach rechts.',

@@ -49,6 +49,8 @@ export const CLIPS = {
     '9aadab493fd060dc.mp3',
   'Die Blätter fallen nach unten. Dort liegen die Blätter wie ein weißes Kreuz. Wir schauen von unten auf den Würfel.':
     '06bd5370924bf031.mp3',
+  'Das ist unser Ziel: Jedes Blatt passt auch zu seiner Seite. Das Blatt hier ist weiß und grün. Also gehört das Blatt zur grünen Mitte.':
+    '02d4a4d16fb7c18b.mp3',
   'Ein Blatt hat noch eine zweite Farbe. Drehe oben, bis vorne beide Farben gleich sind: das Blatt und die Mitte.':
     '62b15065128a4609.mp3',
   'Grün passt zu Grün! Jetzt drehe vorne zweimal. Schon ist das Blatt unten.': '13088637355df779.mp3',
@@ -57,6 +59,8 @@ export const CLIPS = {
   'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.':
     '5ad5f096a5df33b8.mp3',
   'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.': '1fc8cf5add0678b8.mp3',
+  'Hier sind Grün und Orange vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Orange. Der Fahrstuhl dreht die Ecke richtig.':
+    '12ed8430c03d4a21.mp3',
   'Einsteigen, bitte! Sprich laut mit: hoch, nach links, runter, nach rechts.': 'c0a34c3891bf3cd0.mp3',
   'Manchmal sitzt die Ecke noch nicht richtig. Dann fahre einfach weiter. Es kann bis zu fünf Fahrten dauern.':
     '8ca0f475d445393f.mp3',
@@ -104,8 +108,10 @@ export const CLIPS = {
   'Und wieder Fahrstuhl fahren, bis das Gelb nach unten zeigt. Hier brauchst du vier Fahrten.': '1ce82333c29d4867.mp3',
   'Alle Ecken sind richtig? Dann drehe unten, bis alles passt. Tadaa!': '6a793b17a2aa73d8.mp3',
   'Mache eine Blume: Rund um die gelbe Mitte sind vier weiße Blätter.': '09b3343da6c16b8a.mp3',
-  'Bringe alle vier weißen Blätter nach unten. Dort bilden die Blätter ein weißes Kreuz.': '6ffd65769412c25d.mp3',
-  'Bringe die vier weißen Ecken nach unten. Dann ist der unterste Stock fertig.': 'aac7ee65072ac8f3.mp3',
+  'Bringe alle vier weißen Blätter nach unten. Jedes Blatt muss auch zur Mitte seiner Seite passen.':
+    '77738721319c3b35.mp3',
+  'Bringe die vier weißen Ecken nach unten. Jede Ecke gehört zwischen ihre zwei anderen Farben. Dann ist der unterste Stock fertig.':
+    '97cfa624890d9882.mp3',
   'Mache den mittleren Stock fertig. Vier Kanten ohne Gelb müssen dorthin.': '51855841a9d381f3.mp3',
   'Mache oben ein gelbes Kreuz.': '5aeb2d6f35e0f3aa.mp3',
   'Alle vier gelben Kanten sollen zu ihren Seiten passen.': '38499b2d9558856b.mp3',
@@ -139,7 +145,8 @@ export const CLIPS = {
   'Passt! Drehe vorne zweimal. Dann ist das Blatt unten.': '091404b6cd1e6ac7.mp3',
   'Die blinkende Ecke soll nach unten. Drehe den ganzen Würfel, bis der Platz für die Ecke vorne rechts ist.':
     'fc89370b06331179.mp3',
-  'Drehe oben, bis die Ecke genau über ihrem Platz ist.': '2f26d3836d0e6c51.mp3',
+  'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz ist zwischen den zwei anderen Farben der Ecke.':
+    'aefa1e9d3ba5b05f.mp3',
   'Jetzt fährt der Fahrstuhl: hoch, nach links, runter, nach rechts.': 'bb457cebc19d02a4.mp3',
   'Die Ecke sitzt noch nicht richtig. Fahre noch einmal Fahrstuhl.': 'f4f9c3c077e74446.mp3',
   'Diese Ecke sitzt unten falsch. Drehe den ganzen Würfel, bis die Ecke vorne rechts ist.': '5ddb5f28c68f65f1.mp3',
