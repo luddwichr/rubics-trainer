@@ -93,7 +93,8 @@ The first run downloads several GB for the speech model [Qwen3-TTS](https://gith
 The model runs on the processor, without a graphics card.
 `scripts/tts/voice.json` pins it.
 `voice.wav` and `raven.wav` are the samples whose voices it copies, for the mouse and the raven.
-If a recording sounds wrong, count its text up under `retakes` in `voice.json` and run the command again.
+If the model pronounces a word wrongly, add how to spell it for the model under `pronunciations` in `voice.json`.
+If a recording sounds wrong otherwise, count its text up under `retakes` in `voice.json` and run the command again.
 
 ## License
 

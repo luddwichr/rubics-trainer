@@ -50,7 +50,7 @@ def write_mp3(path: Path, wav: np.ndarray, rate: int) -> None:
     part.rename(path)
 
 
-def record(todo: list[tuple[str, str]], raven_texts: set[str]) -> None:
+def record(todo: list[tuple[str, str]], raven_texts: set[str], pronounced: dict[str, str]) -> None:
     import torch
     from qwen_tts import Qwen3TTSModel
 
@@ -67,10 +67,10 @@ def record(todo: list[tuple[str, str]], raven_texts: set[str]) -> None:
         if not clips:
             continue
         sample = model.create_voice_clone_prompt(ref_audio=str(HERE / file), ref_text=sample_text)
-        record_speaker(model, sample, clips)
+        record_speaker(model, sample, clips, pronounced)
 
 
-def record_speaker(model, sample, todo: list[tuple[str, str]]) -> None:
+def record_speaker(model, sample, todo: list[tuple[str, str]], pronounced: dict[str, str]) -> None:
     import torch
 
     # Clips of about the same length together, because a batch takes as long as its longest clip
@@ -80,7 +80,7 @@ def record_speaker(model, sample, todo: list[tuple[str, str]]) -> None:
         began = time.time()
         torch.manual_seed(int(batch[0][1][:8], 16))
         wavs, rate = model.generate_voice_clone(
-            text=[text.replace('„', '').replace('“', '') for text, _ in batch],
+            text=[pronounced[text].replace('„', '').replace('“', '') for text, _ in batch],
             language=['German'] * len(batch),
             voice_clone_prompt=sample,
             max_new_tokens=int(MAX_SECONDS * TOKENS_PER_SECOND),
@@ -99,7 +99,7 @@ def main() -> None:
     AUDIO.mkdir(exist_ok=True)
     todo = [(text, name) for text, name in clips.items() if not (AUDIO / name).exists()]
     if todo:
-        record(todo, set(spoken['ravenTexts']))
+        record(todo, set(spoken['ravenTexts']), spoken['pronouncedTexts'])
     for file in AUDIO.iterdir():
         if file.name not in clips.values():
             file.unlink()

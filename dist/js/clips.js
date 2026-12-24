@@ -55,7 +55,7 @@ export const CLIPS = {
   'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Hier geht es genauso.': '7390bb8223c0ba54.mp3',
   'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.': '69cf7ae660754eed.mp3',
   'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.':
-    '124d28f4817347c3.mp3',
+    '5ad5f096a5df33b8.mp3',
   'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.': '1fc8cf5add0678b8.mp3',
   'Einsteigen, bitte! Sprich laut mit: hoch, nach links, runter, nach rechts.': 'c0a34c3891bf3cd0.mp3',
   'Manchmal sitzt die Ecke noch nicht richtig. Dann fahre einfach weiter. Es kann bis zu fünf Fahrten dauern.':
@@ -66,7 +66,7 @@ export const CLIPS = {
     'b652a60d33800707.mp3',
   'Suche oben eine Kante ohne Gelb. Drehe oben, bis die Kante vorne zur Mitte passt.': '17d53da0b91ddb5d.mp3',
   'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.':
-    '4932f35ca7e1cac1.mp3',
+    '593710baf02747fa.mp3',
   'Die Kante nimmt Anlauf. Zuerst läuft die Kante von der Rutsche weg. Dann saust die Kante nach rechts hinunter.':
     '86e5781e2b9bf940.mp3',
   'Muss die Kante nach links? Dann geht alles genau andersherum.': '9967fee97938938e.mp3',
@@ -176,7 +176,7 @@ export const CLIPS = {
     '9fd9f901818cbb81.mp3',
   'Alle Ecken sind fertig! Drehe unten, bis alles passt.': 'c91a7c4e465257ea.mp3',
   'Halte deinen Würfel so: Die gelbe Mitte ist oben. Zeige mir die grüne Mitte.': '8c2e3a6557dfdbee.mp3',
-  'Gelb bleibt oben. Drehe den ganzen Würfel nach links. Zeige mir die orange Mitte.': '9e6f8f36c51fed94.mp3',
+  'Gelb bleibt oben. Drehe den ganzen Würfel nach links. Zeige mir die orange Mitte.': '18219a358ad490b1.mp3',
   'Drehe den Würfel wieder nach links. Zeige mir die blaue Mitte.': 'f3174b34de46309a.mp3',
   'Noch einmal nach links. Zeige mir die rote Mitte.': '3b6596855dee7eee.mp3',
   'Drehe weiter bis zu Grün. Dann kippe den Würfel nach vorne. Zeige mir die gelbe Mitte.': '41d1e47bd134f40e.mp3',
@@ -192,8 +192,8 @@ export const CLIPS = {
   'Zu viele Felder sind weiß. Es müssen genau 9 sein. Schaue noch einmal nach.': 'fbccca2b8c9a9249.mp3',
   'Zu wenige Felder sind grün. Es müssen genau 9 sein. Schaue noch einmal nach.': 'bcab3c14ba7b1903.mp3',
   'Zu viele Felder sind grün. Es müssen genau 9 sein. Schaue noch einmal nach.': '07b34bdc01f278d1.mp3',
-  'Zu wenige Felder sind orange. Es müssen genau 9 sein. Schaue noch einmal nach.': '76ddd8e74949f72f.mp3',
-  'Zu viele Felder sind orange. Es müssen genau 9 sein. Schaue noch einmal nach.': 'cbbb42aa2d46329f.mp3',
+  'Zu wenige Felder sind orange. Es müssen genau 9 sein. Schaue noch einmal nach.': '7d0ec90a0359a104.mp3',
+  'Zu viele Felder sind orange. Es müssen genau 9 sein. Schaue noch einmal nach.': 'a74be725839ea89c.mp3',
   'Zu wenige Felder sind blau. Es müssen genau 9 sein. Schaue noch einmal nach.': '7b466d2c6c6338d0.mp3',
   'Zu viele Felder sind blau. Es müssen genau 9 sein. Schaue noch einmal nach.': '22c61aff97208be4.mp3',
   'Zu wenige Felder sind rot. Es müssen genau 9 sein. Schaue noch einmal nach.': '5864d044e1a51b84.mp3',
