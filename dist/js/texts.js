@@ -50,6 +50,7 @@ export const STEP_TEXTS = {
   petalMiddle: 'Das Blatt steckt im mittleren Stock. Drehe das Blatt nach oben zur gelben Mitte.',
   petalBottom: 'Das Blatt liegt ganz unten. Hole das Blatt nach oben zur gelben Mitte.',
   petalSide: 'Hier zeigt das Weiß zur Seite. Drehe das Blatt erst in den mittleren Stock und dann nach oben.',
+  petalRoom: 'Oben ist ein Blatt im Weg. Drehe oben, bis der Platz frei ist.',
 
   crossHold: 'Drehe den ganzen Würfel. Vorne kommt jetzt eine neue Seite dran.',
   crossMatch: 'Drehe oben, bis das Blatt vorne zur Mitte passt. Beide Farben sind dann gleich.',

@@ -20,7 +20,7 @@ export function showCheatsheet({ panel }) {
     el(
       'ol',
       { class: 'sheet' },
-      LESSONS.map(({ title, summary, pages, sheetPage }, i) => {
+      LESSONS.map(({ title, summary, help, pages, sheetPage }, i) => {
         const { cube, piece, pictures } = pages[sheetPage]
         return el(
           'li',
@@ -45,6 +45,7 @@ export function showCheatsheet({ panel }) {
               TRICKS[trick].map((move) => el('li', {}, movePicture(move), el('span', {}, MOVE_TEXTS[move]))),
             ),
           ]),
+          help && el('div', { class: 'help' }, el('h3', {}, 'Klappt es nicht?'), el('p', {}, help)),
         )
       }),
     ),

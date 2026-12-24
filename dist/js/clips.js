@@ -70,8 +70,8 @@ export const CLIPS = {
   'Die Kante nimmt Anlauf. Zuerst läuft die Kante von der Rutsche weg. Dann saust die Kante nach rechts hinunter.':
     '86e5781e2b9bf940.mp3',
   'Muss die Kante nach links? Dann geht alles genau andersherum.': '9967fee97938938e.mp3',
-  'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Rutsche einmal, und die Kante ist wieder oben.':
-    '4b9ef8e83f6e7a1e.mp3',
+  'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Rutsche einmal. Dann ist die Kante wieder oben.':
+    'b0255645d48a15f4.mp3',
   'Jetzt fehlt nur noch das Dach. Wir fangen mit einem gelben Kreuz an.': '38c89081c7a38606.mp3',
   'Schaue von oben auf dein Dach. Die Ecken sind noch egal. Was siehst du?': 'a86cdd6a70302032.mp3',
   'Siehst du den Strich? Halte den Strich quer. Dann gehe ins Haus: Tür auf, Fahrstuhl fahren, Tür zu.':
@@ -133,6 +133,7 @@ export const CLIPS = {
   'Das Blatt liegt ganz unten. Hole das Blatt nach oben zur gelben Mitte.': '83cdb5f72a555cd3.mp3',
   'Hier zeigt das Weiß zur Seite. Drehe das Blatt erst in den mittleren Stock und dann nach oben.':
     'a8fa42dcaa76d7b9.mp3',
+  'Oben ist ein Blatt im Weg. Drehe oben, bis der Platz frei ist.': '741a76932ac20dc5.mp3',
   'Drehe den ganzen Würfel. Vorne kommt jetzt eine neue Seite dran.': 'dde396f2c9d8e1b3.mp3',
   'Drehe oben, bis das Blatt vorne zur Mitte passt. Beide Farben sind dann gleich.': 'b5208601802c8bc3.mp3',
   'Passt! Drehe vorne zweimal. Dann ist das Blatt unten.': '091404b6cd1e6ac7.mp3',

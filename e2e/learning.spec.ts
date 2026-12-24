@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { RIGHT, expect, swipe, test, turnUntil } from './fixtures'
 
 test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
@@ -52,6 +53,64 @@ test('the way to the next station calls for a tap once the exercise is won', asy
   await turnUntil(page, /Juhu/)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.getByRole('button', { name: 'Nächste Station' })).toHaveCSS('animation-name', 'call')
+})
+
+/** Which parts of a lesson page are in the visible part of the panel, above the buttons */
+const partsInSight = (page: Page) =>
+  page.evaluate(() => {
+    const top = document.querySelector('.panel')!.getBoundingClientRect().top
+    const bottom = document.querySelector('.toolbar')!.getBoundingClientRect().top
+    const isInSight = (selector: string) => {
+      const box = document.querySelector(selector)!.getBoundingClientRect()
+      return box.top >= top && box.bottom <= bottom
+    }
+    return {
+      pictures: isInSight('.strip'),
+      words: isInSight('.move-words'),
+      startOfText: document.querySelector('.bubble p')!.getBoundingClientRect().top < bottom,
+    }
+  })
+
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+] as const) {
+  test(`at ${width}x${height} all pictures of a trick are in sight, before and after a turn`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const next = page.getByRole('button', { name: 'Weiter' })
+    let tricks = 0
+    for (let station = 3; station <= 8; station++) {
+      await page.goto(`./#/lernen/${station}`)
+      await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      for (let isLast = false; !isLast;) {
+        if (await page.locator('.panel h2').isVisible()) {
+          tricks++
+          const inSight = { pictures: true, words: true, startOfText: true }
+          const name = `station ${station}, trick page ${tricks}`
+          expect(await partsInSight(page), name).toEqual(inSight)
+          await page.getByRole('button', { name: 'Dreh!' }).click()
+          await expect(page.locator('.strip .done')).toHaveCount(1)
+          expect(await partsInSight(page), `${name} after a turn`).toEqual(inSight)
+        }
+        isLast = !(await next.isVisible())
+        if (!isLast) {
+          await next.click()
+        }
+      }
+    }
+    expect(tricks, 'trick pages').toBe(15)
+  })
+}
+
+test('on a very small phone, a turn without a trick brings its pictures into sight', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  expect((await partsInSight(page)).pictures).toBe(false)
+  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+  expect(await partsInSight(page)).toMatchObject({ pictures: true, words: true })
 })
 
 test('a wrong turn in a lesson swings back', async ({ page }) => {

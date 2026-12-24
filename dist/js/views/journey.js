@@ -111,14 +111,15 @@ export function showStation({ cube, panel, go }, number) {
     const isTurning = done < moves.length
     const isLast = index === pages.length - 1
     const next = (kind) => button(isLast && number ? 'Jetzt du!' : 'Weiter', goOn, { kind, iconName: 'next' })
+    const turns = moves.length ? moveStrip(moves, done, TRICKS[trick]?.length) : ''
     cube.canTurn = isTurning
     cube.point({ piece, stickers, arrow: moves[done] })
     panel.replaceChildren(
       pageDots(index, pages.length),
-      speech(text),
-      pictures ? roofPictures(pictures) : '',
-      trick ? el('h2', {}, TRICK_NAMES[trick]) : '',
-      moves.length ? moveStrip(moves, done, TRICKS[trick]?.length) : '',
+      // The whole trick comes first, so that it is in sight before the first turn.
+      ...(trick
+        ? [el('h2', {}, TRICK_NAMES[trick]), turns, speech(text)]
+        : [speech(text), pictures ? roofPictures(pictures) : '', turns]),
       toolbar(
         button('Zurück', goBack, { iconName: 'back' }),
         isTurning

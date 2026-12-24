@@ -89,16 +89,46 @@ test('pressing a button does not move what is around it', async ({ page }) => {
   expect(await tops()).toEqual(before)
 })
 
-for (const format of ['A4', 'Letter']) {
-  test(`prints the sheet with all tricks on two ${format} pages, also with wide margins`, async ({ page }) => {
+// The room for the content in CSS pixels, with margins of 20 mm
+for (const { format, width, height } of [
+  { format: 'A4', width: 642, height: 971 },
+  { format: 'Letter', width: 664, height: 904 },
+]) {
+  test(`prints the sheet on three ${format} pages with wide margins, and splits no station`, async ({ page }) => {
     await page.goto('./#/merkzettel')
     await expect(page.locator('.sheet')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const margin = '20mm'
     const pdf = await page.pdf({ format, margin: { top: margin, right: margin, bottom: margin, left: margin } })
-    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(3)
+
+    // A station that avoids breaks is only split when it is higher than a page.
+    await page.emulateMedia({ media: 'print' })
+    await page.setViewportSize({ width, height })
+    for (const station of await page.locator('.sheet > li').all()) {
+      await expect(station).toHaveCSS('break-inside', 'avoid')
+      expect((await station.boundingBox())!.height).toBeLessThan(height)
+    }
   })
 }
+
+test('the sheet helps with the stations where no piece may fit', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  const helped = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Klappt es nicht?' }) })
+  await expect(helped.getByRole('heading', { level: 2 })).toHaveText([
+    '3. Der Fahrstuhl',
+    '4. Die Rutsche',
+    '6. Das Karussell',
+    '7. Bäumchen, wechsle dich',
+  ])
+  await expect(helped.first()).toContainText('Oben ist keine weiße Ecke?')
+})
+
+test('the sheet names its stations on a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('./#/merkzettel')
+  await expect(page.getByRole('heading', { name: '1. Die Blume' })).toBeVisible()
+})
 
 test('shows on the sheet how to hold the cube for each station', async ({ page }) => {
   await page.goto('./#/merkzettel')

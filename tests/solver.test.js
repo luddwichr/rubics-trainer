@@ -1,8 +1,28 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
-import { MOVES, SOLVED, apply, findProblem, inverseAll, isSolved, moveFor, parse, scramble } from '../dist/js/cube.js'
+import {
+  EDGES,
+  MOVES,
+  SOLVED,
+  apply,
+  colorsOf,
+  findPiece,
+  findProblem,
+  inverseAll,
+  isSolved,
+  moveFor,
+  parse,
+  scramble,
+  slotDone,
+} from '../dist/js/cube.js'
 import { nextPlan, solve, stagesDone } from '../dist/js/solver.js'
 import { scrambled, seededRandom } from './helpers.js'
+
+const TOP_EDGES = EDGES.slice(0, 4)
+const isLeafOnTop = (state, slot) => TOP_EDGES.includes(slot) && state[slot[0]] === 'w'
+const isLeafPlaced = (state, slot) => isLeafOnTop(state, slot) || slotDone(state, slot)
+/** The slots of the leaves that are on top, or already in their place at the bottom */
+const placedLeaves = (state) => EDGES.filter((slot) => colorsOf(state, slot).includes('w') && isLeafPlaced(state, slot))
 
 const repeat = (moves, count) => Array(count).fill(moves).join(' ')
 
@@ -87,10 +107,11 @@ describe('solver', () => {
       while (!isSolved(state) && count < MOST_MOVES) {
         const doneBefore = stagesDone(state)
         const { steps, stage } = nextPlan(state)
+        const start = state
         const moves = steps.flatMap((step) => step.moves)
         count += moves.length
         state = apply(state, moves)
-        plans.push({ stage, doneBefore, doneAfter: stagesDone(state) })
+        plans.push({ stage, start, steps, doneBefore, doneAfter: stagesDone(state) })
       }
       return { seed, plans, count }
     }
@@ -118,6 +139,63 @@ describe('solver', () => {
       for (const { seed, plans } of runs) {
         for (const { doneBefore, doneAfter } of plans) {
           assert.ok(doneAfter >= doneBefore, `seed ${seed}, stage ${doneBefore}`)
+        }
+      }
+    })
+
+    /** The steps of every plan for a leaf, each with the cube before and after it, and all later moves */
+    function leafPlans() {
+      const plans = runs.flatMap((r) => r.plans.filter(({ stage }) => stage === 0))
+      return plans.map(({ start, steps }) => {
+        let state = start
+        return steps.map((step, i) => {
+          const earlier = state
+          state = apply(state, step.moves)
+          const rest = steps.slice(i + 1).flatMap(({ moves }) => moves)
+          return { ...step, earlier, after: state, rest, name: `${step.text} ${step.moves.join(' ')}` }
+        })
+      })
+    }
+
+    it('a step for a leaf never mixes turns of the top with others, and has its own text for them', () => {
+      for (const { text, moves, name } of leafPlans().flat()) {
+        const topTurns = moves.filter((move) => move.startsWith('U'))
+        assert.equal(topTurns.length, text === 'petalRoom' ? moves.length : 0, name)
+      }
+    })
+
+    it('nothing glows while the top makes room, because the leaf in the way is a different one', () => {
+      for (const { piece, text, name } of leafPlans().flat()) {
+        assert.equal(piece.length, ['petalRoom', 'yellowTop'].includes(text) ? 0 : 2, name)
+      }
+    })
+
+    it('every plan for a leaf adds one', () => {
+      for (const steps of leafPlans()) {
+        const { earlier: upright } = steps.find(({ text }) => text !== 'yellowTop')
+        assert.ok(placedLeaves(steps.at(-1).after).length > placedLeaves(upright).length, steps.at(-1).name)
+      }
+    })
+
+    it('the top only turns when a leaf is in the way', () => {
+      for (const { earlier: state, rest, name } of leafPlans()
+        .flat()
+        .filter(({ text }) => text === 'petalRoom')) {
+        const withoutTurn = apply(state, rest)
+        const leaves = TOP_EDGES.filter((slot) => isLeafOnTop(state, slot)).map((slot) => colorsOf(state, slot))
+        assert.ok(
+          leaves.some((leaf) => !isLeafPlaced(withoutTurn, findPiece(withoutTurn, leaf))),
+          name,
+        )
+      }
+    })
+
+    it('the glowing leaf gets where the text of its step says', () => {
+      for (const { text, piece, after, name } of leafPlans().flat()) {
+        if (['petalMiddle', 'petalBottom', 'petalSide'].includes(text)) {
+          const slot = findPiece(after, piece)
+          const isOnTheWay = text === 'petalSide' && EDGES.slice(8).includes(slot)
+          assert.ok(isLeafPlaced(after, slot) || isOnTheWay, name)
         }
       }
     })

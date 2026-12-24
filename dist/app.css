@@ -924,6 +924,11 @@ main {
 .sheet h3 {
   font-size: var(--text-m);
 }
+.help {
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
 .strip.labelled {
   justify-content: flex-start;
   align-items: flex-start;
@@ -989,7 +994,7 @@ main {
   .speaker {
     width: 48px;
   }
-  .panel h2 {
+  .panel > h2 {
     display: none;
   }
 }
@@ -1019,7 +1024,7 @@ main {
 
 @media print {
   :root {
-    --text-base: 14px;
+    --text-base: 15px;
     font-size: var(--text-base);
   }
   html,
@@ -1047,30 +1052,18 @@ main {
   .panel > * + * {
     margin-top: var(--space-m);
   }
-  /*
-   * Tight enough for two pages, also with wide margins.
-   * Stations without pictures share a row.
-   */
+  /* Stations without pictures share a row. */
   .sheet {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-m);
   }
   .sheet > li {
     align-content: start;
-    gap: var(--space-2xs);
+    gap: var(--space-s);
     padding: var(--space-m) var(--space-l);
     border: 1px solid var(--line);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
-  }
-  .hold-text {
-    gap: 0;
-  }
-  .cube-picture {
-    width: 60px;
-  }
-  .sheet .pictures svg {
-    width: 44px;
   }
   .sheet > li:has(.strip) {
     grid-column: 1 / -1;
@@ -1085,5 +1078,6 @@ main {
     width: auto;
     padding: 0;
     border: 0;
+    font-size: var(--text-s);
   }
 }

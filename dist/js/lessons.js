@@ -3,7 +3,9 @@
 // Every page: text, the cube it shows, and maybe moves to try, a piece or single stickers that glow, a trick name or
 // small pictures.
 // The summary of a lesson is for the sheet with all tricks.
-// Next to it, the sheet shows the cube of the page with the index sheetPage: how to hold the cube before the turns.
+// So is the help, which says what to do when no piece fits.
+// Next to the summary, the sheet shows the cube of the page with the index sheetPage.
+// It says how to hold the cube before the turns.
 
 import {
   BLANK,
@@ -185,6 +187,7 @@ export const LESSONS = [
       'Die weiße Ecke ist oben, vorne rechts. Der Platz für die Ecke ist genau darunter.',
       'Fahre Fahrstuhl, bis die Ecke richtig sitzt.',
     ],
+    help: 'Oben ist keine weiße Ecke? Halte die falsche Ecke unten vorne rechts. Fahre einmal Fahrstuhl.',
     sheetPage: 3,
     pages: [
       {
@@ -235,6 +238,7 @@ export const LESSONS = [
       'Drehe oben, bis die Kante vorne zur Mitte passt.',
       'Schaue von oben auf die Kante. Die Farbe oben zeigt dir die Richtung.',
     ],
+    help: 'Oben hat jede Kante Gelb? Halte die falsche Kante vorne rechts. Rutsche einmal nach rechts.',
     sheetPage: 3,
     pages: [
       {
@@ -267,7 +271,7 @@ export const LESSONS = [
         trick: 'slideLeft',
       },
       {
-        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Rutsche einmal, und die Kante ist wieder oben.',
+        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Rutsche einmal. Dann ist die Kante wieder oben.',
         cube: only(before([...slideRight, 'U', 'U', ...slideRight]), twoFloors),
         piece: ['g', 'o'],
         moves: slideRight,
@@ -322,7 +326,11 @@ export const LESSONS = [
     title: 'Das Karussell',
     short: 'Das gelbe Kreuz passt zu den Seiten',
     goal: 'Alle vier gelben Kanten sollen zu ihren Seiten passen.',
-    summary: ['Zwei Kanten passen: eine hinten, eine rechts.', 'Am Ende drehe oben, bis alles passt.'],
+    summary: [
+      'Drehe oben, bis zwei Kanten passen. Halte eine Kante hinten und eine rechts.',
+      'Am Ende drehe oben, bis alles passt.',
+    ],
+    help: 'Die passenden Kanten liegen gegenüber? Fahre einmal Karussell. Dann suche noch einmal.',
     sheetPage: 3,
     pages: [
       {
@@ -357,7 +365,11 @@ export const LESSONS = [
     title: 'Bäumchen, wechsle dich',
     short: 'Jede Ecke findet ihren Platz',
     goal: 'Bringe jede Ecke an ihren Platz. Die Ecken dürfen noch verdreht sein.',
-    summary: ['Die richtige Ecke ist vorne rechts.'],
+    summary: [
+      'Suche eine Ecke, die schon richtig wohnt. Halte die Ecke vorne rechts.',
+      'Mache den Trick, bis alle Ecken richtig wohnen.',
+    ],
+    help: 'Es passt keine Ecke? Mache den Trick einmal. Dann suche noch einmal.',
     sheetPage: 2,
     pages: [
       {

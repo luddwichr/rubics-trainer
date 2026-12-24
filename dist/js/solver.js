@@ -122,53 +122,126 @@ function holdAndTurn(state, layerTurns, check) {
 // Only turns that are easy to see from the front
 const FLOWER_MOVES = ['F', "F'", 'R', "R'", 'L', "L'", 'U', "U'"]
 
-function searchPetal(state, goal, depth, last = '') {
+/** All ways to one more petal with this number of turns */
+function* petalWays(state, goal, depth, last = '') {
   if (flowerScore(state) >= goal) {
-    return []
+    yield []
+    return
   }
   if (depth === 0) {
-    return null
+    return
   }
   for (const move of FLOWER_MOVES) {
     if (move === inverse(last)) {
       continue
     }
-    const rest = searchPetal(apply(state, [move]), goal, depth - 1, move)
-    if (rest) {
-      return [move, ...rest]
+    for (const rest of petalWays(apply(state, [move]), goal, depth - 1, move)) {
+      yield [move, ...rest]
     }
   }
-  return null
 }
 
-/** The shortest way to one more petal, without losing the others */
+const isTopTurn = (move) => move === 'U' || move === "U'"
+
+/** Splits the moves wherever turns of the top meet other turns. */
+function splitAtTopTurns(moves) {
+  const runs = []
+  moves.forEach((move, i) => {
+    if (i > 0 && isTopTurn(move) === isTopTurn(moves[i - 1])) {
+      runs.at(-1).push(move)
+    } else {
+      runs.push([move])
+    }
+  })
+  return runs
+}
+
+const isPetalOnTop = (state, slot) => TOP_EDGES.includes(slot) && isPetal(state, slot)
+const isLeafPlaced = (state, leaf) => {
+  const slot = findPiece(state, leaf)
+  return isPetalOnTop(state, slot) || slotDone(state, slot)
+}
+
+function leafText(state, leaf) {
+  const slot = findPiece(state, leaf)
+  if (MIDDLE_EDGES.includes(slot)) {
+    return 'petalMiddle'
+  }
+  return isPetal(state, slot) ? 'petalBottom' : 'petalSide'
+}
+
+/** Whether the turns take the leaf where its text says */
+function isLeafTextTrue({ text, moves, piece }, state) {
+  const after = apply(state, moves)
+  const slot = findPiece(after, piece)
+  return isPetalOnTop(after, slot) || (text === 'petalSide' && MIDDLE_EDGES.includes(slot))
+}
+
+/** Whether a petal gets lost when the next moves come without turning the top first */
+function isPetalInTheWay(state, nextMoves) {
+  const after = apply(state, nextMoves)
+  return TOP_EDGES.filter((slot) => isPetal(state, slot)).some((slot) => !isLeafPlaced(after, colorsOf(state, slot)))
+}
+
+/**
+ * The steps of a way to one more petal, and whether all of their texts are true.
+ * The same leaf glows until it is in place.
+ * Sometimes it pushes another one down, which then glows until it is back.
+ * Nothing glows while the top makes room, because the leaf in the way is a different one.
+ */
+function petalSteps(start, moves) {
+  const end = apply(start, moves)
+  const leaves = BOTTOM_EDGES.map((slot) => homeColors(start, slot))
+  const steps = []
+  let state = start
+  let piece = null
+  let isTrue = true
+  const runs = splitAtTopTurns(moves)
+  for (const [i, run] of runs.entries()) {
+    if (!piece || isLeafPlaced(state, piece)) {
+      const missing = leaves.filter((leaf) => !isLeafPlaced(state, leaf))
+      piece = missing.find((leaf) => isLeafPlaced(end, leaf))
+    }
+    const makesRoom = isTopTurn(run[0])
+    const step = { text: makesRoom ? 'petalRoom' : leafText(state, piece), moves: run, piece: makesRoom ? [] : piece }
+    isTrue &&= makesRoom ? isPetalInTheWay(state, runs.slice(i + 1).flat()) : isLeafTextTrue(step, state)
+    steps.push(step)
+    state = apply(state, run)
+  }
+  return { steps, isTrue }
+}
+
+/**
+ * The shortest way to one more petal, without losing the others.
+ * Among equally short ways, the first with true texts wins.
+ */
 function findPetal(state) {
   const goal = flowerScore(state) + 1
   for (let depth = 1; depth <= 7; depth++) {
+    let shortest = null
     for (const hold of TURNS.filter((turns) => turns.length < depth)) {
-      const moves = searchPetal(apply(state, hold), goal, depth - hold.length)
-      if (moves) {
-        return { hold, moves }
+      const start = apply(state, hold)
+      for (const moves of petalWays(start, goal, depth - hold.length)) {
+        const { steps, isTrue } = petalSteps(start, moves)
+        if (isTrue) {
+          return { hold, steps }
+        }
+        shortest ??= { hold, steps }
       }
+    }
+    if (shortest) {
+      return shortest
     }
   }
   throw new Error('No petal found')
 }
 
 function addPetal(plan) {
-  const { hold, moves } = findPetal(plan.state)
-  const start = apply(plan.state, hold)
-  const end = apply(start, moves)
-  const isPlaced = (state, colors) => {
-    const slot = findPiece(state, colors)
-    return (TOP_EDGES.includes(slot) && isPetal(state, slot)) || slotDone(state, slot)
+  const { hold, steps } = findPetal(plan.state)
+  plan.add('holdPetal', hold, steps.find(({ piece }) => piece.length).piece)
+  for (const { text, moves, piece } of steps) {
+    plan.add(text, moves, piece)
   }
-  const whiteEdges = EDGES.map((slot) => colorsOf(start, slot)).filter((colors) => colors.includes('w'))
-  const piece = whiteEdges.find((colors) => isPlaced(end, colors) && !isPlaced(start, colors))
-  const slot = findPiece(start, piece)
-  const text = MIDDLE_EDGES.includes(slot) ? 'petalMiddle' : isPetal(start, slot) ? 'petalBottom' : 'petalSide'
-  plan.add('holdPetal', hold, piece)
-  plan.add(text, moves, piece)
 }
 
 function addCross(plan) {

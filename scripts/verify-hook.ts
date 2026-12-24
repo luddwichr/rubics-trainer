@@ -15,13 +15,19 @@
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
+
+interface BackgroundTask {
+  type?: string
+  status?: string
+  agent_type?: string
+}
 
 interface HookInput {
   hook_event_name?: string
   agent_type?: string
   tool_name?: string
-  background_tasks?: unknown
+  background_tasks?: BackgroundTask[]
 }
 
 interface VerifiedTree {
@@ -118,11 +124,17 @@ function onlyMarkdownChanged(from: string, to: string): boolean {
 }
 
 /**
- * The main session stops while a background subagent may still be editing.
- * That subagent verifies when it stops.
+ * The main session stops while a background `implementer` may still be editing.
+ * The `implementer` verifies its own work before it reports.
+ * Other background tasks don't edit files, like `npm run serve` or a read-only subagent.
  */
-function hasBackgroundTasks(input: HookInput): boolean {
-  return input.hook_event_name === 'Stop' && Array.isArray(input.background_tasks) && input.background_tasks.length > 0
+function isImplementerRunning(input: HookInput): boolean {
+  return (
+    input.hook_event_name === 'Stop' &&
+    !!input.background_tasks?.some(
+      (task) => task.type === 'subagent' && task.agent_type === 'implementer' && task.status === 'running',
+    )
+  )
 }
 
 /** Playwright sets FORCE_COLOR for its workers, so each worker warns about NO_COLOR. */
@@ -172,7 +184,8 @@ function verifyTree(input: HookInput): void {
   if (last?.tree === tree) {
     remember(last)
     if (!last.ok) {
-      console.log(JSON.stringify({ systemMessage: 'npm test still fails for the current changes.' }))
+      const systemMessage = `npm test failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`
+      console.log(JSON.stringify({ systemMessage }))
     }
   } else if (last?.ok && onlyMarkdownChanged(last.tree, tree)) {
     remember({ tree, ok: true })
@@ -186,7 +199,7 @@ function verifyTree(input: HookInput): void {
 }
 
 function isGate(input: HookInput): boolean {
-  return !hasBackgroundTasks(input) && !isReportOfReadOnlyAgent(input) && isEdited()
+  return !isImplementerRunning(input) && !isReportOfReadOnlyAgent(input) && isEdited()
 }
 
 const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput

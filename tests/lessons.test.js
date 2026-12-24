@@ -54,7 +54,7 @@ describe('lessons', () => {
 
   it('sentences stay short enough for first readers', () => {
     const spoken = Object.keys(CLIPS)
-    const onlyRead = LESSONS.flatMap((lesson) => lesson.summary)
+    const onlyRead = LESSONS.flatMap(({ summary, help = [] }) => [summary, help].flat())
     for (const text of [...spoken, ...onlyRead]) {
       for (const sentence of text.split(/(?<=[.!?:])\s/)) {
         assert.ok(sentence.split(' ').length <= 13, sentence)
@@ -84,6 +84,12 @@ describe('lessons', () => {
         assert.ok(slotDone(state, findPiece(state, piece)), text)
       }
     }
+  })
+
+  it('the page about a stuck edge shows it at the front right, and on top after the trick', () => {
+    const { cube, piece, moves } = LESSONS[3].pages.at(-1)
+    assert.deepEqual(findPiece(cube, piece), EDGES[8])
+    assert.ok(EDGES.slice(0, 4).includes(findPiece(apply(cube, moves), piece)))
   })
 
   const [CROSS, CAROUSEL, SWAP] = [4, 5, 6].map((index) => LESSONS[index].pages.at(-1))
@@ -180,6 +186,17 @@ describe('Guide', () => {
     assert.ok(guide.accepts("F'"))
     guide.follow("F'", apply(state, ["F'"]))
     assert.equal(guide.expected, "F'")
+  })
+
+  it('brings the leaf up after making room, also when it was stored in between', () => {
+    const mixed = scrambled(0)
+    const guide = new Guide(mixed)
+    const state = followUntil(guide, mixed, () => guide.step.text === 'petalRoom')
+    const restored = Guide.restore(JSON.parse(JSON.stringify(guide)))
+    const { planNumber } = restored
+    followUntil(restored, state, () => restored.step.text !== 'petalRoom')
+    assert.equal(restored.planNumber, planNumber)
+    assert.equal(restored.step.text, 'petalMiddle')
   })
 
   it('stops at the goal of an exercise', () => {

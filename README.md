@@ -13,6 +13,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
   An unfinished cube is kept.
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
+  It also says what to do when no piece fits.
 - **Einstellungen:** for grown-ups, to turn off the automatic reading or delete the stars.
   It also links to a [guide for beginners](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner)
   on Wikibooks and to the source code.
