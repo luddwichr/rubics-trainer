@@ -1,16 +1,12 @@
-// For grown-ups: turn off the automatic reading, delete the stars, and links to another guide and the source code.
+// For grown-ups: turn off the automatic reading and delete the stars.
 // The mouse does not speak here.
 
 import { SOLVED } from '../cube.js'
 import { LESSONS } from '../lessons.js'
 import { clearStars, readsAloud, setReadsAloud, starsWon } from '../store.js'
-import { button, buttons, el, linkButton } from '../ui.js'
+import { button, buttons, el } from '../ui.js'
 
-const GUIDE = 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'
-const REPOSITORY = 'https://github.com/luddwichr/rubics-trainer'
 const STARS = LESSONS.length + 1 // the first meeting with the mouse wins one, too
-
-const linkOut = (text, href) => linkButton(text, href, { target: '_blank', rel: 'noopener' })
 
 export function showSettings({ cube, panel }) {
   cube.setState(SOLVED)
@@ -50,10 +46,5 @@ export function showSettings({ cube, panel }) {
   }
 
   showStars()
-  panel.append(
-    el('label', { class: 'option' }, reading, 'Pippa liest von allein vor'),
-    status,
-    actions,
-    buttons(linkOut('Anleitung bei Wikibooks', GUIDE), linkOut('Quelltext auf GitHub', REPOSITORY)),
-  )
+  panel.append(el('label', { class: 'option' }, reading, 'Pippa liest von allein vor'), status, actions)
 }

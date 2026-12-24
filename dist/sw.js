@@ -31,6 +31,7 @@ const ASSETS = [
   './js/store.js',
   './js/texts.js',
   './js/ui.js',
+  './js/views/about.js',
   './js/views/cheatsheet.js',
   './js/views/home.js',
   './js/views/journey.js',

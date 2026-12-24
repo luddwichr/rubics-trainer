@@ -33,6 +33,7 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
   },
   { view: '#/merkzettel' },
   { view: '#/einstellungen' },
+  { view: '#/ueber' },
 ]
 
 for (const { view, screen, prepare } of VIEWS) {

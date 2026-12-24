@@ -18,6 +18,9 @@ export function showHome({ cube, panel }) {
       choice('#/spielen', 'mix', 'Spielen', 'Mische den Würfel und drehe los.'),
       choice('#/mein-wuerfel', 'camera', 'Mein Würfel', 'Löse deinen echten Würfel, Zug für Zug.'),
     ),
-    buttons(linkButton('Einstellungen', '#/einstellungen', { kind: 'quiet', iconName: 'gear' })),
+    buttons(
+      linkButton('Einstellungen', '#/einstellungen', { kind: 'quiet', iconName: 'gear' }),
+      linkButton('Über die App', '#/ueber', { kind: 'quiet', iconName: 'info' }),
+    ),
   )
 }

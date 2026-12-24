@@ -16,7 +16,7 @@ From another directory, the CLI looks for Chrome and fails.
    The narrowest supported width is 320.
 3. Views by address: `#/lernen`, `#/lernen/<0-8>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
    `#/merkzettel`,
-   `#/einstellungen`.
+   `#/einstellungen`, `#/ueber`.
    `npx playwright cli --raw eval "() => { location.hash = '/spielen' }"` changes the view.
 4. Stars and unfinished cubes are in `localStorage` under `wuerfelmaus`, e.g. `{"stars":[0,1,2]}`.
    Set it with `eval`, then reload.

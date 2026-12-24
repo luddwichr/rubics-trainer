@@ -4,6 +4,7 @@ import { addRaven } from './raven.js'
 import { readOutAfterTaps, storeClips } from './speech.js'
 import { SAY } from './texts.js'
 import { speech } from './ui.js'
+import { showAbout } from './views/about.js'
 import { showCheatsheet } from './views/cheatsheet.js'
 import { showHome } from './views/home.js'
 import { isStation, showExercise, showJourney, showStation, stationTitle } from './views/journey.js'
@@ -46,6 +47,7 @@ function route(path) {
     spielen: { name: 'game', show: showPlay, title: 'Spielen', back: '/' },
     'mein-wuerfel': { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' },
     einstellungen: { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' },
+    ueber: { name: 'about', show: showAbout, title: 'Über die App', back: '/' },
   }
   return views[part] ?? { name: 'home', show: showHome, title: 'Die Würfelmaus' }
 }

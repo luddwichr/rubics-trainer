@@ -15,6 +15,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
   It also says what to do when no piece fits.
 - **Einstellungen:** for grown-ups, to turn off the automatic reading or delete the stars.
+- **Über die App:** for grown-ups, about offline use, installation and the use of AI.
   It also links to a [guide for beginners](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner)
   on Wikibooks and to the source code.
 - **Reads aloud** everything Pippa says, with recordings that sound the same on every device.

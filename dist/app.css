@@ -590,6 +590,17 @@ main {
   margin: 0;
 }
 
+/* About the app */
+
+.about {
+  display: grid;
+  gap: var(--space-m);
+}
+.panel .about h2 {
+  margin-top: var(--space-m);
+  text-align: left;
+}
+
 /* Pictures of moves */
 
 .moves {

@@ -111,17 +111,3 @@ test('turns the reading off for this visit when the browser stores nothing', asy
   await page.getByRole('link', { name: 'Einstellungen' }).click()
   await expect(option).not.toBeChecked()
 })
-
-for (const [name, address] of [
-  ['Anleitung bei Wikibooks', 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'],
-  ['Quelltext auf GitHub', 'https://github.com/luddwichr/rubics-trainer'],
-] as const) {
-  test(`"${name}" opens in a new tab`, async ({ page }) => {
-    await page.goto('./#/einstellungen')
-    const link = page.getByRole('link', { name })
-    await expect(link).toHaveAttribute('href', address)
-    await expect(link).toHaveAttribute('target', '_blank')
-    await expect(link).toHaveAttribute('rel', 'noopener')
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  })
-}
