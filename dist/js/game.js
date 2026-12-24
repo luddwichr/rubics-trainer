@@ -134,6 +134,8 @@ export class Game {
     )
     if (hint?.index) {
       showMoves(this.panel)
+    } else {
+      this.panel.scrollTop = 0
     }
   }
 

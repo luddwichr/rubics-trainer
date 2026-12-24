@@ -82,6 +82,7 @@ export function showStation({ cube, panel, go }, number) {
     index = page
     done = 0
     panel.scrollTop = 0
+    cube.halt()
     cube.setState(pages[index].cube)
     cube.look(pages[index].fromBelow)
     render()

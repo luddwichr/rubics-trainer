@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MOVES, STICKERS, apply, findPiece, inverse, isSolved, scramble } from '../dist/js/cube.js'
+import {
+  CORNERS,
+  EDGES,
+  MOVES,
+  STICKERS,
+  apply,
+  colorsOf,
+  findPiece,
+  homeColor,
+  inverse,
+  isSolved,
+  sameColors,
+  scramble,
+  slotDone,
+} from '../dist/js/cube.js'
 import { Guide } from '../dist/js/guide.js'
 import { FIRST_MEETING, LESSONS, exerciseFor } from '../dist/js/lessons.js'
 import { STAGE_COUNT, solve, stagesDone } from '../dist/js/solver.js'
@@ -53,6 +67,51 @@ describe('lessons', () => {
     const last = headstand.at(-1)
     assert.equal(stagesDone(headstand[0].cube), 7)
     assert.ok(isSolved(apply(last.cube, last.moves)))
+  })
+
+  it('the turns about the flower bring the glowing leaf to the top', () => {
+    for (const { cube, piece, moves, text } of LESSONS[0].pages.filter((page) => page.moves)) {
+      const [top] = findPiece(apply(cube, moves), piece)
+      assert.ok(top < 9 && apply(cube, moves)[top] === 'w', text)
+    }
+  })
+
+  it('the lift and the slide bring the glowing piece home', () => {
+    for (const { pages: lessonPages } of [LESSONS[2], LESSONS[3]]) {
+      // The last page is about a piece that has to come out first.
+      for (const { cube, piece, moves, text } of lessonPages.slice(0, -1).filter((page) => page.trick)) {
+        const state = apply(cube, moves)
+        assert.ok(slotDone(state, findPiece(state, piece)), text)
+      }
+    }
+  })
+
+  const [CROSS, CAROUSEL, SWAP] = [4, 5, 6].map((index) => LESSONS[index].pages.at(-1))
+  const yellowOnTop = (state) => [1, 3, 4, 5, 7].filter((i) => state[i] === 'y')
+  const doneTopEdges = (state) => EDGES.slice(0, 4).map((slot) => slotDone(state, slot))
+  const isAtHome = (state, slot) => {
+    const sides = slot.map((i) => homeColor(state, i))
+    return sameColors(colorsOf(state, slot), sides)
+  }
+  const cornersAtHome = (state) => CORNERS.slice(0, 4).filter((slot) => isAtHome(state, slot)).length
+
+  it('the page about the yellow dot shows only the dot, and a hook after the trick', () => {
+    assert.deepEqual(yellowOnTop(CROSS.cube), [4])
+    assert.equal(yellowOnTop(apply(CROSS.cube, CROSS.moves)).length, 3)
+  })
+
+  it('the page about two opposite edges shows them, and two neighbors after the trick', () => {
+    const [right, front, left, back] = doneTopEdges(CAROUSEL.cube)
+    assert.deepEqual([right, front], [left, back])
+    assert.notEqual(right, front)
+    const after = doneTopEdges(apply(CAROUSEL.cube, CAROUSEL.moves))
+    assert.equal(after.filter(Boolean).length, 2)
+    assert.notEqual(after[0], after[2])
+  })
+
+  it('the page about no fitting corner shows none, and one after the trick', () => {
+    assert.equal(cornersAtHome(SWAP.cube), 0)
+    assert.equal(cornersAtHome(apply(SWAP.cube, SWAP.moves)), 1)
   })
 
   it('an exercise starts right before its stage', () => {

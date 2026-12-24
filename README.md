@@ -62,6 +62,11 @@ The rules for coding agents are in `AGENTS.md`.
 
 Other modules work on the page:
 
+- `main.js` starts the app and opens the view that belongs to the address
+- `ui.js` holds the building blocks of the page
+- `game.js` runs exercises, free play and the solving of a real cube
+- `speech.js` plays the recordings
+- `store.js` remembers settings, stars and unfinished cubes
 - `renderer.js` draws the cube with WebGL
 - `cube-view.js` turns swipes into moves
 - `raven.js` lets the raven talk

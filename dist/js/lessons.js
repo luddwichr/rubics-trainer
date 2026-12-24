@@ -312,7 +312,7 @@ export const LESSONS = [
       },
       {
         text: 'Siehst du nur den Punkt? Mache die Haustür einmal. Dann hast du einen Haken. Den Rest kennst du schon.',
-        cube: only(before([...times(door, 2), 'U', 'U', ...door]), yellowCross),
+        cube: only(before([...door, 'U', 'U', ...times(door, 2)]), yellowCross),
         moves: door,
         trick: 'door',
       },
@@ -347,7 +347,9 @@ export const LESSONS = [
       },
       {
         text: 'Liegen die zwei passenden Kanten genau gegenüber? Dann lasse das Karussell einmal fahren. Danach suche noch einmal.',
-        cube: only(SOLVED, allButTopCorners),
+        cube: only(before([...carousel, "y'", ...carousel, 'U']), allButTopCorners),
+        moves: carousel,
+        trick: 'carousel',
       },
     ],
   },
@@ -376,7 +378,9 @@ export const LESSONS = [
       },
       {
         text: 'Passt noch keine Ecke? Dann mache den Trick einmal. Danach passt eine Ecke. Manchmal brauchst du den Trick auch zweimal.',
-        cube: before(swap),
+        cube: before([...swap, "y'", ...swap]),
+        moves: swap,
+        trick: 'swap',
       },
     ],
   },

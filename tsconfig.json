@@ -25,5 +25,5 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false
   },
-  "include": ["e2e/**/*.ts", "scripts/**/*.ts", "*.config.ts"]
+  "include": ["e2e/**/*.ts", "scripts/**/*.ts", ".claude/*.ts", "*.config.ts"]
 }

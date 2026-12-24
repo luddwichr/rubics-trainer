@@ -1,6 +1,6 @@
 // A real cube comes into the app: show it to the camera or paint it, check it, then solve it together.
 
-import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem } from '../cube.js'
+import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem, isSolved } from '../cube.js'
 import { Game } from '../game.js'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.js'
 import { load, save } from '../store.js'
@@ -27,6 +27,7 @@ export function showMyCube(app) {
     app.quiet()
     app.cube.reset()
     app.panel.replaceChildren()
+    app.panel.scrollTop = 0
     stopPart = part({ ...app, open }, ...args) ?? null
   }
   const saved = load('mine')
@@ -234,19 +235,20 @@ function paint({ cube, panel, open }, scanned) {
     }
   }
   function colorButton(c) {
+    const count = cube.state.filter((s) => s === c).length
     return el(
       'button',
       {
         type: 'button',
         class: `${c}${c === color ? ' now' : ''}`,
         'aria-pressed': String(c === color),
-        'aria-label': COLOR_NAMES[c],
+        'aria-label': `${COLOR_NAMES[c]}, ${count}`,
         onclick: () => {
           color = c
           render()
         },
       },
-      String(cube.state.filter((s) => s === c).length),
+      String(count),
     )
   }
   function render() {
@@ -267,7 +269,7 @@ function paint({ cube, panel, open }, scanned) {
 /* Solving */
 
 function solveTogether({ cube, panel, open, go }, { state, guide }) {
-  save('mine', { state, guide })
+  save('mine', isSolved(state) ? null : { state, guide })
   const game = new Game(
     { cube, panel },
     {

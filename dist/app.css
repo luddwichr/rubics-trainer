@@ -148,7 +148,8 @@ button {
   display: flex;
   align-items: center;
   gap: var(--space-m);
-  padding: max(var(--space-s), env(safe-area-inset-top)) var(--space-l) var(--space-s);
+  padding: max(var(--space-s), env(safe-area-inset-top)) var(--space-l) var(--space-s)
+    max(var(--space-l), env(safe-area-inset-left));
 }
 .bar a {
   display: grid;
@@ -326,6 +327,9 @@ main {
     grid-area: 1 / 2 / span 2;
     padding-top: max(var(--space-xl), env(safe-area-inset-top));
     padding-inline: var(--space-2xl) max(var(--space-2xl), env(safe-area-inset-right));
+  }
+  [data-view='sheet'] .panel {
+    padding-left: max(var(--space-2xl), env(safe-area-inset-left));
   }
   .panel::before {
     content: '';

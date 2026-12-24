@@ -87,7 +87,7 @@ def record_speaker(model, sample, todo: list[tuple[str, str]]) -> None:
         )
         for (text, name), wav in zip(batch, wavs, strict=True):
             if len(wav) / rate > MAX_SECONDS - 1:
-                raise SystemExit(f'This recording did not come to an end. Run again, or add a retake: {text}')
+                raise SystemExit(f'This recording did not come to an end. Add a retake for its text: {text}')
             write_mp3(AUDIO / name, finish(wav, rate), rate)
             print(f'{name}  {text}')
         print(f'{start + len(batch)} of {len(todo)}, {time.time() - began:.0f} s', flush=True)

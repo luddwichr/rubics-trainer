@@ -21,20 +21,26 @@ export class CubeView {
     canvas.addEventListener('pointerdown', (e) => this.onDown(e))
     canvas.addEventListener('pointermove', (e) => this.onDrag(e))
     canvas.addEventListener('pointerup', (e) => this.onUp(e))
-    canvas.addEventListener('pointercancel', () => this.onCancel())
+    canvas.addEventListener('pointercancel', (e) => {
+      if (this.drag?.id === e.pointerId) {
+        this.onCancel()
+      }
+    })
     new ResizeObserver(() => this.refresh()).observe(canvas)
   }
 
-  /**
-   * Back to a plain cube, when another view takes over.
-   * Whatever is still moving belongs to the old one.
-   */
-  reset() {
+  /** Ends whatever is still moving, without counting it as a move. */
+  halt() {
     this.session = (this.session ?? 0) + 1
-    this.state = SOLVED
     this.turning = null
     this.drag = null
     this.isBusy = false
+  }
+
+  /** Back to a plain cube, when another view takes over. */
+  reset() {
+    this.halt()
+    this.state = SOLVED
     this.spinning = false
     this.canTurn = false
     this.onMove = null

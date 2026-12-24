@@ -3,31 +3,49 @@ import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { countPlayed, expect, listRecordings, test } from './fixtures'
 
-const VIEWS = [
-  '',
-  '#/lernen',
-  '#/lernen/0',
-  '#/lernen/4',
-  '#/lernen/3/ueben',
-  '#/spielen',
-  '#/mein-wuerfel',
-  '#/merkzettel',
-  '#/einstellungen',
+const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+
+/** Every view, and what leads to its other screens */
+const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<void> }[] = [
+  { view: '' },
+  { view: '#/lernen' },
+  { view: '#/lernen/0' },
+  { view: '#/lernen/4' },
+  { view: '#/lernen/4', screen: 'with moves', prepare: (page) => tap(page, 'Weiter') },
+  { view: '#/lernen/3/ueben' },
+  { view: '#/lernen/3/ueben', screen: 'with a tip', prepare: (page) => tap(page, 'Tipp') },
+  {
+    view: '#/spielen',
+    screen: 'with a mixed cube',
+    prepare: async (page) => {
+      await page.keyboard.press('r')
+      await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+    },
+  },
+  { view: '#/mein-wuerfel' },
+  {
+    view: '#/mein-wuerfel',
+    screen: 'painting with a problem',
+    prepare: async (page) => {
+      await tap(page, 'Selbst anmalen')
+      await tap(page, 'Fertig')
+    },
+  },
+  { view: '#/merkzettel' },
+  { view: '#/einstellungen' },
 ]
 
-async function openOnSmallPhone(page: Page, view: string) {
-  await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto(`./${view}`)
-  await expect(page.locator('.panel > *').first()).toBeVisible()
-  if (view === '#/spielen') {
-    await page.keyboard.press('r') // all buttons show up once the cube is mixed
-    await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+for (const { view, screen, prepare } of VIEWS) {
+  const name = `view "${view}"${screen ? ` ${screen}` : ''}`
+  const openOnSmallPhone = async (page: Page) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(`./${view}`)
+    await expect(page.locator('.panel > *').first()).toBeVisible()
+    await prepare?.(page)
   }
-}
 
-for (const view of VIEWS) {
-  test(`view "${view}" fits small phones`, async ({ page }) => {
-    await openOnSmallPhone(page, view)
+  test(`${name} fits small phones`, async ({ page }) => {
+    await openOnSmallPhone(page)
     const tooWide = await page.evaluate(() =>
       [...document.querySelectorAll('.panel, .panel *')]
         .filter(
@@ -41,8 +59,8 @@ for (const view of VIEWS) {
     expect(tooWide).toEqual([])
   })
 
-  test(`view "${view}" passes the accessibility check on small phones`, async ({ page }) => {
-    await openOnSmallPhone(page, view)
+  test(`${name} passes the accessibility check on small phones`, async ({ page }) => {
+    await openOnSmallPhone(page)
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.html.slice(0, 100)).join(' | ')}`)).toEqual(
       [],

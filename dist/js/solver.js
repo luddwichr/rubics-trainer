@@ -55,6 +55,8 @@ function toYellowTop(state) {
   return { [U]: [], [R]: ["z'"], [F]: ['x'], [D]: ['x2'], [L]: ['z'], [B]: ["x'"] }[face]
 }
 
+const isUpsideDown = (state) => center(state, D) === 'y'
+
 const isPetal = (state, slot) => state[slot[0]] === 'w'
 /** White edges that are petals, or already further along in their place at the bottom */
 const flowerScore = (state) =>
@@ -260,7 +262,10 @@ function addSwap(plan) {
 }
 
 function addHeadstand(plan) {
-  plan.add('headstand', ['x2'])
+  if (!isUpsideDown(plan.state)) {
+    plan.add('yellowTop', toYellowTop(plan.state))
+    plan.add('headstand', ['x2'])
+  }
   const hold = firstThat(plan.state, TURNS, (s) => s[CORNER_DFR[0]] !== 'y')
   plan.add('twistHold', hold, colorsOf(apply(plan.state, hold), CORNER_DFR))
   for (let corner = 0; corner < 4; corner++) {
@@ -287,7 +292,9 @@ export function nextPlan(state) {
     return null
   }
   const plan = new Plan(state)
-  plan.add('yellowTop', toYellowTop(state))
+  if (stage < STAGE_COUNT - 1) {
+    plan.add('yellowTop', toYellowTop(state))
+  }
   STAGE_PLANS[stage](plan)
   return { stage, steps: plan.steps }
 }

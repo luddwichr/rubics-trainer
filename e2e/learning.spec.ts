@@ -94,3 +94,22 @@ for (let station = 1; station <= 8; station++) {
     await expect(page.getByRole('listitem').nth(station).getByRole('img', { name: 'geschafft' })).toBeVisible()
   })
 }
+
+test('a turn that is still running does not count on the next page', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.locator('.move-words')).toHaveText('rechts hoch')
+  await page.evaluate(async () => {
+    const click = (text: string) =>
+      [...document.querySelectorAll<HTMLElement>('.toolbar button')].find((b) => b.textContent === text)!.click()
+    click('Dreh!')
+    await new Promise(requestAnimationFrame)
+    click('Weiter')
+    // Long enough for the turn of the page before to end
+    for (let frame = 0; frame < 20; frame++) {
+      await new Promise(requestAnimationFrame)
+    }
+  })
+  await expect(page.locator('.move-words')).toHaveText('vorne rechts herum')
+  await expect(page.locator('.strip .done')).toHaveCount(0)
+})

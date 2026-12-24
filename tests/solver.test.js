@@ -129,6 +129,13 @@ describe('solver', () => {
     }
   })
 
+  it('leaves a cube on its head for the last corners', () => {
+    const upsideDown = apply(solve(scrambled(1), 7).state, 'x2 y')
+    const texts = nextPlan(upsideDown).steps.map((step) => step.text)
+    assert.ok(!texts.includes('yellowTop') && !texts.includes('headstand'), texts.join())
+    assert.ok(isSolved(solve(upsideDown).state))
+  })
+
   it('makes the yellow cross in three, two or one rounds, as the lesson says', () => {
     for (let seed = 0; seed < 100; seed++) {
       const { state } = solve(scrambled(seed), 4)
