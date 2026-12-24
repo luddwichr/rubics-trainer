@@ -21,6 +21,7 @@ interface BackgroundTask {
   type?: string
   status?: string
   agent_type?: string
+  command?: string
 }
 
 interface HookInput {
@@ -123,17 +124,24 @@ function onlyMarkdownChanged(from: string, to: string): boolean {
   )
 }
 
+/** The `implementer` verifies its own work before it reports. */
+function isImplementer(task: BackgroundTask): boolean {
+  return task.type === 'subagent' && task.agent_type === 'implementer'
+}
+
+/** Tests fail until all recordings are there, and the end of the task wakes the session, which then stops again. */
+function isRecording(task: BackgroundTask): boolean {
+  return task.type === 'shell' && /\bnpm run tts\b/.test(task.command ?? '')
+}
+
 /**
- * The main session stops while a background `implementer` may still be editing.
- * The `implementer` verifies its own work before it reports.
- * Other background tasks don't edit files, like `npm run serve` or a read-only subagent.
+ * The main session stops while a background task may still be changing files.
+ * Tasks that change no files must not skip the gate, like `npm run serve` or a read-only subagent.
  */
-function isImplementerRunning(input: HookInput): boolean {
+function isChangeRunning(input: HookInput): boolean {
   return (
     input.hook_event_name === 'Stop' &&
-    !!input.background_tasks?.some(
-      (task) => task.type === 'subagent' && task.agent_type === 'implementer' && task.status === 'running',
-    )
+    !!input.background_tasks?.some((task) => task.status === 'running' && (isImplementer(task) || isRecording(task)))
   )
 }
 
@@ -199,7 +207,7 @@ function verifyTree(input: HookInput): void {
 }
 
 function isGate(input: HookInput): boolean {
-  return !isImplementerRunning(input) && !isReportOfReadOnlyAgent(input) && isEdited()
+  return !isChangeRunning(input) && !isReportOfReadOnlyAgent(input) && isEdited()
 }
 
 const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput

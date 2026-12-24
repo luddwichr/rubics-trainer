@@ -88,6 +88,7 @@ A trainer for early-reader children who want to solve the magic cube.
 - Don't run the whole e2e suite yourself, because the hook `scripts/verify-hook.ts` does.
   After an agent changed files, it formats and runs `npm test`, and hands failures back.
   It runs when the main session stops or the `implementer` reports back.
+  While `npm run tts` runs in the background, it waits for the next stop after that.
 - Explore the running app with the skill `explore-app`.
 - Follow the skill `implement-step` for implementation steps.
 - Tell the user when a rule in `AGENTS.md`, a skill or an agent definition hinders efficient work.
