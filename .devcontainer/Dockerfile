@@ -5,7 +5,8 @@ FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada
 FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 ARG USERNAME=developer
-# Single volume (see devcontainer.json mounts) holding shell history and the Claude Code config and login
+# Single volume (see devcontainer.json mounts) holding shell history, the Claude Code config and login,
+# and the Playwright browsers
 ARG STATE_FOLDER=/home/${USERNAME}/.devcontainer-state
 # Volume for npm run tts: the speech model, its Python and packages
 ARG TTS_FOLDER=/home/${USERNAME}/.tts-cache
@@ -24,6 +25,7 @@ ARG PLAYWRIGHT_VERSION=1.66.1
 
 # DEVCONTAINER: signal to processes that they run in the dev container
 # CLAUDE_CONFIG_DIR: Claude Code settings, sessions and the subscription login live on the state volume
+# PLAYWRIGHT_BROWSERS_PATH: the browser lives on the state volume, so a new container does not download it again
 # HF_HOME, UV_*: what npm run tts downloads lives on the TTS volume.
 ENV TZ=${TZ} \
     EDITOR=nano \
@@ -31,6 +33,7 @@ ENV TZ=${TZ} \
     DEVCONTAINER=true \
     HISTFILE=${STATE_FOLDER}/bash_history \
     CLAUDE_CONFIG_DIR=${STATE_FOLDER}/claude \
+    PLAYWRIGHT_BROWSERS_PATH=${STATE_FOLDER}/ms-playwright \
     HF_HOME=${TTS_FOLDER}/huggingface \
     UV_CACHE_DIR=${TTS_FOLDER}/uv \
     UV_PYTHON_INSTALL_DIR=${TTS_FOLDER}/python \
