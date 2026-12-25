@@ -12,8 +12,11 @@
 // A PostToolUse hook sets a marker on Edit / Write.
 // It also sets it on a Bash command that changed the tree since the user's prompt or the previous Bash command.
 // A green verify clears the marker.
+//
+// The hook also shows a notification of the operating system when Claude waits for the user.
+// All hooks of an event run in parallel, so only this one knows when the verify is over and whether it blocked.
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 
@@ -28,7 +31,20 @@ interface HookInput {
   hook_event_name?: string
   agent_type?: string
   tool_name?: string
+  message?: string
   background_tasks?: BackgroundTask[]
+}
+
+/** What the hook hands to Claude Code as JSON */
+interface HookOutput {
+  systemMessage?: string
+  decision?: 'block'
+  reason?: string
+  hookSpecificOutput?: {
+    hookEventName: 'PreToolUse'
+    permissionDecision: 'deny'
+    permissionDecisionReason: string
+  }
 }
 
 interface VerifiedTree {
@@ -42,6 +58,8 @@ const VERIFIED_FILE = join(STATE_DIR, 'verified.json')
 // Separate files, so that parallel hooks setting the marker don't overwrite each other
 const EDITED_MARKER = join(STATE_DIR, 'edited')
 const BASELINE_FILE = join(STATE_DIR, 'baseline')
+// scripts/notify.sh on the host shows each new line
+const NOTIFICATIONS_FILE = join(STATE_DIR, 'notifications')
 const OUTPUT_LINES = 120
 
 function run(command: string, args: string[], env: NodeJS.ProcessEnv = process.env): { ok: boolean; output: string } {
@@ -163,21 +181,18 @@ function tail(text: string): string {
  * Stop / SubagentStop block the stop.
  * PreToolUse denies the tool call, which is the report of a background subagent.
  */
-function block(input: HookInput, output: string, duration: string): void {
+function block(input: HookInput, output: string, duration: string): HookOutput {
   const reason = `npm run test:all failed after ${duration} (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
   if (input.hook_event_name === 'PreToolUse') {
-    console.log(
-      JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: 'PreToolUse',
-          permissionDecision: 'deny',
-          permissionDecisionReason: reason,
-        },
-      }),
-    )
-  } else {
-    console.log(JSON.stringify({ decision: 'block', reason }))
+    return {
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'deny',
+        permissionDecisionReason: reason,
+      },
+    }
   }
+  return { decision: 'block', reason }
 }
 
 /** Only the `implementer` edits, so the reports of read-only subagents need no verify */
@@ -185,33 +200,73 @@ function isReportOfReadOnlyAgent(input: HookInput): boolean {
   return input.hook_event_name === 'PreToolUse' && input.agent_type !== 'implementer'
 }
 
-function verifyTree(input: HookInput): void {
+function verifyTree(input: HookInput): HookOutput {
   run('npm', ['run', 'format'])
   const tree = treeHash()
   const last = lastVerified()
   if (last?.tree === tree) {
     remember(last)
     if (!last.ok) {
-      const systemMessage = `npm run test:all failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`
-      console.log(JSON.stringify({ systemMessage }))
+      return {
+        systemMessage: `npm run test:all failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`,
+      }
     }
-  } else if (last?.ok && onlyMarkdownChanged(last.tree, tree)) {
-    remember({ tree, ok: true })
-  } else {
-    const start = performance.now()
-    const verify = run('npm', ['run', 'test:all'])
-    const duration = `${Math.round((performance.now() - start) / 1000)} s`
-    remember({ tree, ok: verify.ok })
-    if (verify.ok) {
-      console.log(JSON.stringify({ systemMessage: `npm run test:all passed in ${duration} (verify hook).` }))
-    } else {
-      block(input, verify.output, duration)
-    }
+    return {}
   }
+  if (last?.ok && onlyMarkdownChanged(last.tree, tree)) {
+    remember({ tree, ok: true })
+    return {}
+  }
+  const start = performance.now()
+  const verify = run('npm', ['run', 'test:all'])
+  const duration = `${Math.round((performance.now() - start) / 1000)} s`
+  remember({ tree, ok: verify.ok })
+  return verify.ok
+    ? { systemMessage: `npm run test:all passed in ${duration} (verify hook).` }
+    : block(input, verify.output, duration)
 }
 
 function isGate(input: HookInput): boolean {
   return !isChangeRunning(input) && !isReportOfReadOnlyAgent(input) && isEdited()
+}
+
+function notify(text: string): void {
+  mkdirSync(STATE_DIR, { recursive: true })
+  appendFileSync(NOTIFICATIONS_FILE, `${text.replaceAll(/\s+/g, ' ')}\n`)
+}
+
+/** These tasks wake the session when they end, so the user is not needed yet. */
+function isAgentWorking(input: HookInput): boolean {
+  return !!input.background_tasks?.some(
+    (task) => task.status === 'running' && (task.type === 'subagent' || isRecording(task)),
+  )
+}
+
+function stop(input: HookInput): HookOutput {
+  const output = isGate(input) ? verifyTree(input) : {}
+  if (output.decision !== 'block' && !isAgentWorking(input)) {
+    notify('Claude is done and waits for you')
+  }
+  return output
+}
+
+function respond(input: HookInput): HookOutput {
+  switch (input.hook_event_name) {
+    case 'Stop':
+      return stop(input)
+    case 'StopFailure':
+      notify('Claude stopped with an error')
+      return {}
+    case 'Notification':
+      notify(input.message ?? 'Claude needs your permission')
+      return {}
+    default:
+      if (input.tool_name === 'AskUserQuestion' || input.tool_name === 'ExitPlanMode') {
+        notify('Claude has a question')
+        return {}
+      }
+      return isGate(input) ? verifyTree(input) : {}
+  }
 }
 
 const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput
@@ -223,6 +278,6 @@ if (input.hook_event_name === 'UserPromptSubmit') {
   } else {
     markEdited()
   }
-} else if (isGate(input)) {
-  verifyTree(input)
+} else {
+  console.log(JSON.stringify(respond(input)))
 }

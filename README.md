@@ -47,6 +47,9 @@ npm run format
 Or open the folder in the dev container (`.devcontainer/`).
 It brings all tools, also for the voice, and Claude Code.
 Log in there once with `/login`.
+Claude Code can show a notification of the operating system when it waits for you.
+For that, keep `scripts/notify.sh` running on the host, outside the container.
+It needs Linux with `notify-send`.
 The rules for coding agents are in `AGENTS.md`.
 
 ## Code
