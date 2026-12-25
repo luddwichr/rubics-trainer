@@ -66,16 +66,18 @@ export const CLIPS = {
     '8ca0f475d445393f.mp3',
   'Oben ist keine weiße Ecke mehr? Dann sitzt eine weiße Ecke unten falsch. Halte diese Ecke vorne rechts. Nach einer Fahrt ist die Ecke oben.':
     '91550a10dbeb97ea.mp3',
-  'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Die Kanten kommen auf die Rutsche.':
-    'b652a60d33800707.mp3',
+  'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Dafür brauchen wir zwei Fahrstühle.':
+    'a65dac1036427722.mp3',
+  'Den rechten Fahrstuhl kennst du schon. Links ist auch ein Fahrstuhl. Sprich laut mit: hoch, nach rechts, runter, nach links.':
+    '17d1c3e77b9a708b.mp3',
   'Suche oben eine Kante ohne Gelb. Drehe oben, bis die Kante vorne zur Mitte passt.': '17d53da0b91ddb5d.mp3',
   'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.':
     '593710baf02747fa.mp3',
-  'Die Kante nimmt Anlauf. Zuerst läuft die Kante von der Rutsche weg. Dann saust die Kante nach rechts hinunter.':
-    '86e5781e2b9bf940.mp3',
+  'Zuerst nimmt die Kante Anlauf nach links. Dann fahre mit dem rechten Fahrstuhl. Drehe den ganzen Würfel nach links. Nun fahre mit dem linken Fahrstuhl.':
+    '918d365c46e854cb.mp3',
   'Muss die Kante nach links? Dann geht alles genau andersherum.': '9967fee97938938e.mp3',
-  'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Rutsche einmal. Dann ist die Kante wieder oben.':
-    'b0255645d48a15f4.mp3',
+  'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Steige einmal nach rechts um. Dann ist die Kante wieder oben.':
+    '80fe3954c2dafe3f.mp3',
   'Jetzt fehlt nur noch das Dach. Wir fangen mit einem gelben Kreuz an.': '38c89081c7a38606.mp3',
   'Schaue von oben auf dein Dach. Die Ecken sind noch egal. Was siehst du?': 'a86cdd6a70302032.mp3',
   'Siehst du den Strich? Halte den Strich quer. Dann gehe ins Haus: Tür auf, Fahrstuhl fahren, Tür zu.':
@@ -120,7 +122,7 @@ export const CLIPS = {
   'Als Nächstes kommt: Die Blume.': '2ab9ff306f07ce04.mp3',
   'Als Nächstes kommt: Das weiße Kreuz.': '74e028d5397aac01.mp3',
   'Als Nächstes kommt: Der Fahrstuhl.': '2dda8cbf1a4898aa.mp3',
-  'Als Nächstes kommt: Die Rutsche.': 'a9d0499c41a9e4c8.mp3',
+  'Als Nächstes kommt: Zwei Fahrstühle.': '83c0c7a1a3cb5759.mp3',
   'Als Nächstes kommt: Das gelbe Kreuz.': '6f66837f4b14cf75.mp3',
   'Als Nächstes kommt: Das Karussell.': '4f08a55d730d07b7.mp3',
   'Als Nächstes kommt: Bäumchen, wechsle dich.': '75d55fab5643a22b.mp3',
@@ -128,7 +130,7 @@ export const CLIPS = {
   'Super! Fertig: Die Blume.': 'ffc2840e7973b8c9.mp3',
   'Super! Fertig: Das weiße Kreuz.': '400a4bd196c1c104.mp3',
   'Super! Fertig: Der Fahrstuhl.': '2cbacf4717dd5a1e.mp3',
-  'Super! Fertig: Die Rutsche.': '2668e56a8e8fbcae.mp3',
+  'Super! Fertig: Zwei Fahrstühle.': '4b29ccbb00ab8d23.mp3',
   'Super! Fertig: Das gelbe Kreuz.': 'a43a0c02b8f5e6fb.mp3',
   'Super! Fertig: Das Karussell.': '1163334685b0e2c1.mp3',
   'Super! Fertig: Bäumchen, wechsle dich.': '72398f0337b5a21a.mp3',
@@ -154,12 +156,19 @@ export const CLIPS = {
   'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe zuerst den ganzen Würfel.':
     'c832fef547d347e9.mp3',
   'Drehe oben, bis die Kante vorne zur Mitte passt.': '6fea424b2294f960.mp3',
-  'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Also rutscht die Kante nach rechts.':
-    '78f38fabdd2801d1.mp3',
-  'Schaue von oben auf die Kante. Diese Farbe gehört nach links. Also rutscht die Kante nach links.':
-    '1ff57667143bfe70.mp3',
+  'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Zuerst nimmt die Kante Anlauf nach links.':
+    '4c0e2b45ce1c2e2a.mp3',
+  'Schaue von oben auf die Kante. Diese Farbe gehört nach links. Zuerst nimmt die Kante Anlauf nach rechts.':
+    '28a4b96560679d7b.mp3',
+  'Jetzt fährt der rechte Fahrstuhl: hoch, nach links, runter, nach rechts.': 'af1941ce7acc084b.mp3',
+  'Jetzt fährt der linke Fahrstuhl: hoch, nach rechts, runter, nach links.': '7c8ea9e4d14a37b6.mp3',
+  'Unten fehlt jetzt eine Ecke. Das muss so sein! Umsteigen, bitte! Drehe den ganzen Würfel nach links.':
+    '48386a22dad865a0.mp3',
+  'Unten fehlt jetzt eine Ecke. Das muss so sein! Umsteigen, bitte! Drehe den ganzen Würfel nach rechts.':
+    'c2d8e7773817fb4c.mp3',
   'Diese Kante sitzt falsch. Drehe den ganzen Würfel, bis die Kante vorne rechts ist.': 'a978ab9ffd388a42.mp3',
-  'Mache die Rutsche nach rechts. Dann kommt die Kante wieder nach oben.': '57fcf9102c6c6563.mp3',
+  'Steige einmal nach rechts um. So kommt die Kante wieder nach oben. Drehe zuerst oben nach links.':
+    '94ae3cf36f115eec.mp3',
   'Oben siehst du nur einen gelben Punkt. Mache die Haustür. Dann siehst du einen Haken.': '50da343413f02141.mp3',
   'Oben siehst du einen gelben Haken. Drehe oben, bis der Haken nach hinten und nach links zeigt.':
     'a3c81daf9dfcc2fc.mp3',

@@ -34,8 +34,8 @@ export const COLOR_NAMES = { y: 'Gelb', w: 'Weiß', g: 'Grün', o: 'Orange', b: 
 
 export const TRICK_NAMES = {
   lift: 'Der Fahrstuhl',
-  slideRight: 'Die Rutsche nach rechts',
-  slideLeft: 'Die Rutsche nach links',
+  changeRight: 'Umsteigen nach rechts',
+  changeLeft: 'Umsteigen nach links',
   door: 'Die Haustür',
   carousel: 'Das Karussell',
   swap: 'Bäumchen, wechsle dich',
@@ -68,10 +68,16 @@ export const STEP_TEXTS = {
   edgeHold:
     'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe zuerst den ganzen Würfel.',
   edgeMatch: 'Drehe oben, bis die Kante vorne zur Mitte passt.',
-  slideRight: 'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Also rutscht die Kante nach rechts.',
-  slideLeft: 'Schaue von oben auf die Kante. Diese Farbe gehört nach links. Also rutscht die Kante nach links.',
+  runUpLeft: 'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Zuerst nimmt die Kante Anlauf nach links.',
+  runUpRight:
+    'Schaue von oben auf die Kante. Diese Farbe gehört nach links. Zuerst nimmt die Kante Anlauf nach rechts.',
+  rideRight: 'Jetzt fährt der rechte Fahrstuhl: hoch, nach links, runter, nach rechts.',
+  rideLeft: 'Jetzt fährt der linke Fahrstuhl: hoch, nach rechts, runter, nach links.',
+  changeToLeft: 'Unten fehlt jetzt eine Ecke. Das muss so sein! Umsteigen, bitte! Drehe den ganzen Würfel nach links.',
+  changeToRight:
+    'Unten fehlt jetzt eine Ecke. Das muss so sein! Umsteigen, bitte! Drehe den ganzen Würfel nach rechts.',
   edgeStuckHold: 'Diese Kante sitzt falsch. Drehe den ganzen Würfel, bis die Kante vorne rechts ist.',
-  edgeStuck: 'Mache die Rutsche nach rechts. Dann kommt die Kante wieder nach oben.',
+  edgeStuck: 'Steige einmal nach rechts um. So kommt die Kante wieder nach oben. Drehe zuerst oben nach links.',
 
   doorDot: 'Oben siehst du nur einen gelben Punkt. Mache die Haustür. Dann siehst du einen Haken.',
   hookTurn: 'Oben siehst du einen gelben Haken. Drehe oben, bis der Haken nach hinten und nach links zeigt.',

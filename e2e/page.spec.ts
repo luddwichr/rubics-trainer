@@ -12,6 +12,16 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
   { view: '#/lernen/0' },
   { view: '#/lernen/4' },
   { view: '#/lernen/4', screen: 'with moves', prepare: (page) => tap(page, 'Weiter') },
+  {
+    view: '#/lernen/4',
+    screen: 'with the longest trick',
+    prepare: async (page) => {
+      for (let i = 0; i < 4; i++) {
+        await tap(page, 'Weiter')
+      }
+      await expect(page.getByRole('heading', { name: 'Umsteigen nach rechts' })).toBeVisible()
+    },
+  },
   { view: '#/lernen/3/ueben' },
   { view: '#/lernen/3/ueben', screen: 'with a tip', prepare: (page) => tap(page, 'Tipp') },
   {
@@ -35,7 +45,7 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
   {
     view: '#/merkzettel',
     screen: 'while trying a trick',
-    prepare: (page) => tap(page, 'Ausprobieren: Die Rutsche, Die Rutsche nach rechts'),
+    prepare: (page) => tap(page, 'Ausprobieren: Zwei Fahrstühle, Umsteigen nach rechts'),
   },
   { view: '#/einstellungen' },
   { view: '#/ueber' },
@@ -106,7 +116,7 @@ for (const { format, width, height } of [
     await page.goto('./#/merkzettel')
     await expect(page.locator('.sheet')).toBeVisible()
     // What the user tries right now does not belong on the paper.
-    await tap(page, 'Ausprobieren: Die Rutsche, Die Rutsche nach rechts')
+    await tap(page, 'Ausprobieren: Zwei Fahrstühle, Umsteigen nach rechts')
     await page.evaluate(() => document.fonts.ready)
     const margin = '10mm'
     const pdf = await page.pdf({ format, margin: { top: margin, right: margin, bottom: margin, left: margin } })
@@ -131,7 +141,7 @@ test('the sheet helps with the stations where no piece may fit', async ({ page }
   const helped = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Klappt es nicht?' }) })
   await expect(helped.getByRole('heading', { level: 2 })).toHaveText([
     '3. Der Fahrstuhl',
-    '4. Die Rutsche',
+    '4. Zwei Fahrstühle',
     '6. Das Karussell',
     '7. Bäumchen, wechsle dich',
   ])
@@ -157,6 +167,28 @@ test('shows on the sheet how to hold the cube for each station', async ({ page }
     'Strich',
   ])
 })
+
+for (const width of [320, 390]) {
+  test(`at ${width} px the sheet shows a trick of two lifts in two rows, one for each lift`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('./#/merkzettel')
+    const station = page.locator('.sheet > li').filter({ hasText: '4. Zwei Fahrstühle' })
+    const pictures = station.getByRole('list').first().getByRole('img')
+    await expect(pictures).toHaveCount(10)
+    const boxes = await pictures.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { left, right, top } = node.getBoundingClientRect()
+        return { left, right, top: Math.round(top) }
+      }),
+    )
+    for (const row of [boxes.slice(0, 5), boxes.slice(5)]) {
+      expect(new Set(row.map(({ top }) => top)).size).toBe(1)
+      const gaps = row.slice(1).map(({ left }, i) => left - row[i]!.right)
+      expect(gaps[0]!).toBeGreaterThan(Math.max(...gaps.slice(1)) + 5)
+    }
+    expect(boxes[5]!.top).toBeGreaterThan(boxes[4]!.top)
+  })
+}
 
 test('the sheet lets the user try every trick and every help', async ({ page }) => {
   await page.goto('./#/merkzettel')

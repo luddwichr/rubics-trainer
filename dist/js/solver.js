@@ -23,13 +23,25 @@ import {
   slotDone,
 } from './cube.js'
 
-export const TRICKS = {
-  lift: parse("R U R' U'"),
-  slideRight: parse("U R U' R' U' F' U F"),
-  slideLeft: parse("U' L' U L U F U' F'"),
-  door: parse("F R U R' U' F'"),
-  carousel: parse("R U R' U R U U R'"),
-  swap: parse("U R U' L' U R' U' L"),
+const LIFT_RIGHT = parse("R U R' U'")
+const LIFT_LEFT = parse("L' U' L U")
+
+/** The parts of each trick, which the pictures of its moves keep apart */
+export const TRICK_PARTS = {
+  lift: [LIFT_RIGHT],
+  liftLeft: [LIFT_LEFT],
+  changeRight: [['U'], LIFT_RIGHT, ['y'], LIFT_LEFT],
+  changeLeft: [["U'"], LIFT_LEFT, ["y'"], LIFT_RIGHT],
+  door: [parse("F R U R' U' F'")],
+  carousel: [parse("R U R' U R U U R'")],
+  swap: [parse("U R U' L' U R' U' L")],
+}
+export const TRICKS = Object.fromEntries(Object.entries(TRICK_PARTS).map(([trick, parts]) => [trick, parts.flat()]))
+
+/** What the mouse says for the parts of a change after the first one */
+const CHANGE_TEXTS = {
+  changeRight: ['rideRight', 'changeToLeft', 'rideLeft'],
+  changeLeft: ['rideLeft', 'changeToRight', 'rideRight'],
 }
 
 const TURNS = [[], ['y'], ["y'"], ['y', 'y']]
@@ -105,6 +117,11 @@ class Plan {
       }
     }
     throw new Error('The lift does not lead there')
+  }
+  /** Rides both lifts, with a step for each part. */
+  addChange(text, trick, piece) {
+    const texts = [text, ...CHANGE_TEXTS[trick]]
+    TRICK_PARTS[trick].forEach((moves, i) => this.add(texts[i], moves, piece))
   }
 }
 
@@ -282,15 +299,18 @@ function addMiddle(plan) {
     const hold = firstThat(plan.state, TURNS, (s) => !slotDone(s, EDGE_FR) && !colorsOf(s, EDGE_FR).includes('y'))
     const piece = colorsOf(apply(plan.state, hold), EDGE_FR)
     plan.add('edgeStuckHold', hold, piece)
-    plan.add('edgeStuck', TRICKS.slideRight, piece)
+    plan.addChange('edgeStuck', 'changeRight', piece)
     return
   }
   const start = apply(plan.state, [...found.hold, ...found.turn])
   const piece = colorsOf(start, EDGE_UF)
   plan.add('edgeHold', found.hold, piece)
   plan.add('edgeMatch', found.turn, piece)
-  const side = start[EDGE_UF[0]] === center(start, R) ? 'slideRight' : 'slideLeft'
-  plan.add(side, TRICKS[side], piece)
+  if (start[EDGE_UF[0]] === center(start, R)) {
+    plan.addChange('runUpLeft', 'changeRight', piece)
+  } else {
+    plan.addChange('runUpRight', 'changeLeft', piece)
+  }
 }
 
 function addYellowCross(plan) {

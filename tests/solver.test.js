@@ -15,7 +15,7 @@ import {
   scramble,
   slotDone,
 } from '../dist/js/cube.js'
-import { nextPlan, solve, stagesDone } from '../dist/js/solver.js'
+import { TRICKS, nextPlan, solve, stagesDone } from '../dist/js/solver.js'
 import { scrambled, seededRandom } from './helpers.js'
 
 const TOP_EDGES = EDGES.slice(0, 4)
@@ -205,6 +205,29 @@ describe('solver', () => {
     for (const hold of ['x', "x'", 'z', "z'", 'x2', "x y z'"]) {
       assert.ok(isSolved(solve(apply(scrambled(7), hold)).state), hold)
     }
+  })
+
+  for (const [side, texts] of [
+    ['right', ['runUpLeft', 'rideRight', 'changeToLeft', 'rideLeft']],
+    ['left', ['runUpRight', 'rideLeft', 'changeToRight', 'rideRight']],
+  ]) {
+    it(`brings an edge to the ${side} in four steps: run-up, lift, turn of the whole cube, other lift`, () => {
+      const trick = side === 'right' ? TRICKS.changeRight : TRICKS.changeLeft
+      const { steps } = nextPlan(apply(SOLVED, inverseAll(trick)))
+      assert.deepEqual(
+        steps.map(({ text }) => text),
+        texts,
+      )
+    })
+  }
+
+  it('gets a stuck edge out with the four steps of a change', () => {
+    const { changeRight } = TRICKS
+    const { steps } = nextPlan(apply(SOLVED, inverseAll([...changeRight, "y'", 'U', ...changeRight])))
+    assert.deepEqual(
+      steps.map(({ text }) => text).filter((text) => text !== 'edgeStuckHold'),
+      ['edgeStuck', 'rideRight', 'changeToLeft', 'rideLeft'],
+    )
   })
 
   it('leaves a cube on its head for the last corners', () => {

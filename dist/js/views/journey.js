@@ -2,7 +2,7 @@
 
 import { Game } from '../game.js'
 import { FIRST_MEETING, LESSONS, exerciseFor } from '../lessons.js'
-import { TRICKS } from '../solver.js'
+import { TRICK_PARTS } from '../solver.js'
 import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
 import { button, confetti, el, icon, moveStrip, roofPictures, showMoves, speech, star, toolbar } from '../ui.js'
@@ -106,7 +106,7 @@ export function showStation({ cube, panel, go }, number) {
     const nextKind = isTurning ? 'plain' : moves.length ? 'main call' : 'main'
     const next = button(isLast && number ? 'Jetzt du!' : 'Weiter', goOn, { kind: nextKind, iconName: 'next' })
     const words = speech(text, () => !moves.length && next.classList.add('call'))
-    const turns = moves.length ? moveStrip(moves, done, TRICKS[trick]?.length) : ''
+    const turns = moves.length ? moveStrip(moves, done, TRICK_PARTS[trick]) : ''
     cube.canTurn = isTurning
     cube.point({ piece, stickers, arrow: moves[done] })
     panel.replaceChildren(

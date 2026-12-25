@@ -185,6 +185,10 @@ export function movePicture(move) {
 
 const ONE_ROW = 6
 
+/** The class of each move of a trick: a move that is a part of its own stands apart from the others. */
+export const partClassesOf = (parts) =>
+  parts.flatMap((part) => part.map(() => (parts.length > 1 && part.length === 1 ? 'alone' : '')))
+
 /**
  * A row of moves.
  * classOf: the class for each of them, by its place in the row
@@ -202,8 +206,11 @@ export function strip(moves, classOf) {
 /**
  * The pictures of a series of moves, and the words for the one that comes next.
  * A trick that is done several times in a row is shown one round at a time.
+ * parts: the moves of one round, divided into parts
  */
-export function moveStrip(moves, index, round = moves.length) {
+export function moveStrip(moves, index, parts = [moves]) {
+  const round = parts.flat().length
+  const partClasses = partClassesOf(parts)
   const count = Math.floor(moves.length / round)
   const current = Math.min(Math.floor(index / round), count - 1)
   const from = current * round
@@ -213,7 +220,7 @@ export function moveStrip(moves, index, round = moves.length) {
     'div',
     { class: 'moves' },
     count > 1 && el('p', { class: 'round-count' }, `Runde ${current + 1} von ${count}`),
-    strip(shown, (i) => state(from + i)),
+    strip(shown, (i) => `${state(from + i)} ${partClasses[i] ?? ''}`),
     el('p', { class: 'move-words' }, moves[index] ? MOVE_TEXTS[moves[index]] : 'Geschafft!'),
   )
 }

@@ -676,6 +676,23 @@ main {
   gap: var(--space-s);
   max-width: calc(var(--per-row, 99) * (var(--move) + var(--space-s)));
 }
+/* A trick of two lifts: each row has a turn on its own, a gap, and the four turns of a lift. */
+.strip:has(.alone) {
+  --column: var(--move);
+  --gap: var(--space-s);
+  --extra: calc(4 * var(--gap) + var(--space-m));
+  display: grid;
+  grid-template-columns: calc((100% - var(--extra)) / 5 + var(--space-m)) repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  width: 100%;
+  max-width: calc(5 * var(--column) + var(--extra));
+}
+.strip:has(.alone) li {
+  width: auto;
+}
+.strip .alone {
+  margin-inline-end: var(--space-m);
+}
 .strip li {
   width: var(--move);
   padding: var(--space-2xs);
@@ -1013,8 +1030,17 @@ main {
   line-height: var(--leading-tight);
   text-align: center;
 }
+.strip.labelled:has(.alone) {
+  --column: 74px;
+  --gap: var(--space-2xs);
+}
+.strip.labelled:has(.alone) li {
+  width: auto;
+  padding-inline: 0;
+}
 .strip.labelled .move {
-  width: var(--move);
+  width: 100%;
+  max-width: var(--move);
   margin: 0 auto var(--space-2xs);
 }
 
@@ -1223,7 +1249,7 @@ main {
   .sheet > li:has(.strip) {
     grid-column: 1 / -1;
   }
-  /* The longest trick has eight moves, which stay in one row */
+  /* All moves of a trick stay in one row */
   .strip.labelled {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 80px));
@@ -1234,5 +1260,17 @@ main {
     padding: 0;
     border: 0;
     font-size: var(--text-s);
+  }
+  .strip.labelled:has(.alone) {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr));
+  }
+  .strip.labelled .alone {
+    margin: 0;
+    border-inline-end: 1px solid var(--ink);
+    border-radius: 0;
+  }
+  .strip.labelled .alone:not(:first-child) {
+    border-inline-start: 1px solid var(--ink);
   }
 }

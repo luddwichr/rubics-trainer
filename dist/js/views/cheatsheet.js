@@ -1,16 +1,20 @@
 // All tricks on one page, to look at next to a real cube, to try on the cube of the app, or to print.
 
 import { LESSONS, helpPage, trickPages } from '../lessons.js'
-import { TRICKS } from '../solver.js'
+import { TRICK_PARTS, TRICKS } from '../solver.js'
 import { MOVE_TEXTS, TRICK_NAMES } from '../texts.js'
-import { button, buttons, cubePicture, el, movePicture, moveStrip, roofPictures } from '../ui.js'
+import { button, buttons, cubePicture, el, movePicture, moveStrip, partClassesOf, roofPictures } from '../ui.js'
 
-const trickStrip = (trick) =>
-  el(
+function trickStrip(trick) {
+  const partClasses = partClassesOf(TRICK_PARTS[trick])
+  return el(
     'ol',
     { class: 'strip labelled' },
-    TRICKS[trick].map((move) => el('li', {}, movePicture(move), el('span', {}, MOVE_TEXTS[move]))),
+    TRICKS[trick].map((move, i) =>
+      el('li', { class: partClasses[i] }, movePicture(move), el('span', {}, MOVE_TEXTS[move])),
+    ),
   )
+}
 
 /** How long after the last turn a tap still belongs to the button "Dreh!", in milliseconds */
 const LATE_TAP = 700
@@ -51,7 +55,7 @@ function trials(cube) {
       cube.canTurn = isTurning
       cube.point({ piece, arrow: moves[done] })
       show(
-        moveStrip(moves, done, TRICKS[trick]?.length),
+        moveStrip(moves, done, TRICK_PARTS[trick]),
         buttons(
           isTurning
             ? button('Dreh!', turn, { kind: 'main', iconName: 'turn' })

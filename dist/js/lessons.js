@@ -12,10 +12,12 @@ import {
   BLANK,
   CORNERS,
   EDGES,
+  MOVES,
   SOLVED,
   apply,
   colorsOf,
   inverseAll,
+  isWholeTurn,
   parse,
   sameColors,
   scramble,
@@ -23,8 +25,17 @@ import {
 } from './cube.js'
 import { TRICKS, solve, stagesDone } from './solver.js'
 
-const { lift, slideRight, slideLeft, door, carousel, swap } = TRICKS
+const { lift, liftLeft, changeRight, changeLeft, door, carousel, swap } = TRICKS
 const before = (moves, state = SOLVED) => apply(state, inverseAll(moves))
+/** A change turns the whole cube, so the finished cube is turned as well to have green in front at the start. */
+const beforeChange = (moves) =>
+  before(
+    moves,
+    apply(
+      SOLVED,
+      moves.filter((move) => isWholeTurn(MOVES[move])),
+    ),
+  )
 const times = (moves, count) => Array(count).fill(moves).flat()
 
 /**
@@ -248,7 +259,7 @@ export const LESSONS = [
     ],
   },
   {
-    title: 'Die Rutsche',
+    title: 'Zwei Fahrstühle',
     short: 'Der mittlere Stock wird fertig',
     goal: 'Mache den mittleren Stock fertig. Vier Kanten ohne Gelb müssen dorthin.',
     summary: [
@@ -256,44 +267,50 @@ export const LESSONS = [
       'Drehe oben, bis die Kante vorne zur Mitte passt.',
       'Schaue von oben auf die Kante. Die Farbe oben zeigt dir die Richtung.',
     ],
-    help: 'Oben hat jede Kante Gelb? Halte die falsche Kante vorne rechts. Rutsche einmal nach rechts.',
-    sheetPage: 3,
+    help: 'Oben hat jede Kante Gelb? Halte die falsche Kante vorne rechts. Steige einmal nach rechts um.',
+    sheetPage: 4,
     pages: [
       {
-        text: 'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Die Kanten kommen auf die Rutsche.',
+        text: 'Der unterste Stock ist fertig. Prima! Im mittleren Stock fehlen noch vier Kanten. Dafür brauchen wir zwei Fahrstühle.',
         cube: only(SOLVED, twoFloors),
       },
       {
+        text: 'Den rechten Fahrstuhl kennst du schon. Links ist auch ein Fahrstuhl. Sprich laut mit: hoch, nach rechts, runter, nach links.',
+        cube: only(before(liftLeft), ground),
+        piece: ['w', 'g', 'r'],
+        moves: liftLeft,
+      },
+      {
         text: 'Suche oben eine Kante ohne Gelb. Drehe oben, bis die Kante vorne zur Mitte passt.',
-        cube: only(before(['U', ...slideRight]), twoFloors),
+        cube: only(beforeChange(['U', ...changeRight]), twoFloors),
         piece: ['g', 'o'],
         moves: ['U'],
       },
       {
         text: 'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.',
-        cube: only(before(slideRight), twoFloors),
+        cube: only(beforeChange(changeRight), twoFloors),
         piece: ['g', 'o'],
       },
       {
-        text: 'Die Kante nimmt Anlauf. Zuerst läuft die Kante von der Rutsche weg. Dann saust die Kante nach rechts hinunter.',
-        cube: only(before(slideRight), twoFloors),
+        text: 'Zuerst nimmt die Kante Anlauf nach links. Dann fahre mit dem rechten Fahrstuhl. Drehe den ganzen Würfel nach links. Nun fahre mit dem linken Fahrstuhl.',
+        cube: only(beforeChange(changeRight), twoFloors),
         piece: ['g', 'o'],
-        moves: slideRight,
-        trick: 'slideRight',
+        moves: changeRight,
+        trick: 'changeRight',
       },
       {
         text: 'Muss die Kante nach links? Dann geht alles genau andersherum.',
-        cube: only(before(slideLeft), twoFloors),
+        cube: only(beforeChange(changeLeft), twoFloors),
         piece: ['g', 'r'],
-        moves: slideLeft,
-        trick: 'slideLeft',
+        moves: changeLeft,
+        trick: 'changeLeft',
       },
       {
-        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Rutsche einmal. Dann ist die Kante wieder oben.',
-        cube: only(before([...slideRight, 'U', 'U', ...slideRight]), twoFloors),
+        text: 'Oben hat jede Kante Gelb? Dann sitzt eine Kante im mittleren Stock falsch. Halte diese Kante vorne rechts. Steige einmal nach rechts um. Dann ist die Kante wieder oben.',
+        cube: only(beforeChange([...changeRight, "y'", 'U', ...changeRight]), twoFloors),
         piece: ['g', 'o'],
-        moves: slideRight,
-        trick: 'slideRight',
+        moves: changeRight,
+        trick: 'changeRight',
       },
     ],
   },

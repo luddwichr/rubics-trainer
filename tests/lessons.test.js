@@ -3,9 +3,11 @@ import { describe, it } from 'node:test'
 import {
   CORNERS,
   EDGES,
+  F,
   MOVES,
   STICKERS,
   apply,
+  center,
   colorsOf,
   findPiece,
   homeColor,
@@ -61,7 +63,7 @@ describe('lessons', () => {
               .map(({ trick }) => trick)
               .join(),
       ),
-      ['own', 'own', 'lift', 'slideRight,slideLeft', 'door', 'carousel', 'swap', 'lift'],
+      ['own', 'own', 'lift', 'changeRight,changeLeft', 'door', 'carousel', 'swap', 'lift'],
     )
   })
 
@@ -123,13 +125,26 @@ describe('lessons', () => {
     assert.equal(cube[front], homeColor(cube, right))
   })
 
-  it('the lift and the slide bring the glowing piece home', () => {
+  it('the lift and the change bring the glowing piece home', () => {
     for (const { pages: lessonPages } of [LESSONS[2], LESSONS[3]]) {
       // The last page is about a piece that has to come out first.
       for (const { cube, piece, moves, text } of lessonPages.slice(0, -1).filter((page) => page.trick)) {
         const state = apply(cube, moves)
         assert.ok(slotDone(state, findPiece(state, piece)), text)
       }
+    }
+  })
+
+  it('the page about the lift on the left brings the glowing corner home at the front left', () => {
+    const { cube, piece, moves } = LESSONS[3].pages[1]
+    const after = apply(cube, moves)
+    assert.deepEqual(findPiece(after, piece), CORNERS[5])
+    assert.ok(slotDone(after, CORNERS[5]))
+  })
+
+  it('the pages about the change start with green in front', () => {
+    for (const { cube, text } of LESSONS[3].pages) {
+      assert.equal(center(cube, F), 'g', text)
     }
   })
 
@@ -216,7 +231,7 @@ describe('Guide', () => {
       state = apply(state, [move])
       guide.follow(move, state)
     }
-    state = followUntil(guide, state, () => guide.step.text.startsWith('slide') && guide.hint.index === 3)
+    state = followUntil(guide, state, () => guide.step.text.startsWith('ride') && guide.hint.index === 3)
     const next = guide.expected
     go('F')
     assert.ok(guide.isLost)
