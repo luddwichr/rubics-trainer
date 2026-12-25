@@ -1,4 +1,8 @@
 import type { Page } from '@playwright/test'
+// @ts-expect-error The app is plain JavaScript without types.
+import { apply } from '../dist/js/cube.js'
+// @ts-expect-error The app is plain JavaScript without types.
+import { exerciseFor } from '../dist/js/lessons.js'
 import { RIGHT, countPlayed, expect, skipReading, swipe, test, turnUntil } from './fixtures'
 
 test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
@@ -209,4 +213,121 @@ test('a turn that is still running does not count on the next page', async ({ pa
   })
   await expect(page.locator('.move-words')).toHaveText('vorne rechts herum')
   await expect(page.locator('.strip .done')).toHaveCount(0)
+})
+
+/** Opens a station the way a child does, from the list of all stations. */
+async function openStation(page: Page, station: number) {
+  await page.goto('./#/lernen')
+  await page.getByRole('listitem').nth(station).getByRole('link').click()
+}
+
+/** The cube of the exercise that the app has kept */
+const keptCube = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('wuerfelmaus')!).place.exercise.state.join('') as string)
+
+/** Makes the first turn of an exercise and returns the cube after it. */
+async function startExercise(page: Page) {
+  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeEnabled()
+  return keptCube(page)
+}
+
+test('a station opens on the page where the user stopped, also after a reload', async ({ page }) => {
+  await openStation(page, 2)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByRole('list', { name: 'Seite 2 von' })).toBeVisible()
+  await page.goto('./#/')
+  await page.reload()
+  await openStation(page, 2)
+  await expect(page.getByRole('list', { name: 'Seite 2 von' })).toBeVisible()
+})
+
+test('a station opens its unfinished exercise with the same cube, also after a reload', async ({ page }) => {
+  await page.goto('./#/lernen/1/ueben')
+  const cube = await startExercise(page)
+  await page.goto('./#/')
+  await page.reload()
+  await openStation(page, 1)
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+  expect(await keptCube(page)).toBe(cube)
+  await turnUntil(page, /Juhu/)
+})
+
+test('"Erklären" starts on the first page and keeps the cube of the exercise', async ({ page }) => {
+  await page.goto('./#/lernen/1/ueben')
+  const cube = await startExercise(page)
+  await page.getByRole('button', { name: 'Erklären' }).click()
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+  const next = page.getByRole('button', { name: 'Weiter' })
+  while (await next.isVisible()) {
+    await next.click()
+  }
+  await page.getByRole('button', { name: 'Jetzt du!' }).click()
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+  expect(await keptCube(page)).toBe(cube)
+})
+
+test('opening another station forgets the place in the one before', async ({ page }) => {
+  await page.goto('./#/lernen/3/ueben')
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+  await openStation(page, 2)
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+  await openStation(page, 3)
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+})
+
+test('a station starts from the front again once its exercise is won', async ({ page }) => {
+  await page.goto('./#/lernen/1/ueben')
+  await turnUntil(page, /Juhu/)
+  await openStation(page, 1)
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+})
+
+test('"Neu anfangen" brings a new cube into the exercise', async ({ page }) => {
+  await page.goto('./#/lernen/3/ueben')
+  const cube = await startExercise(page)
+  await page.getByRole('button', { name: 'Neu anfangen' }).click()
+  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Tipp', exact: true })).toBeVisible()
+  expect(await keptCube(page)).not.toBe(cube)
+})
+
+test('a turn that is still running does not count after "Neu anfangen"', async ({ page }) => {
+  await page.goto('./#/lernen/3/ueben')
+  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
+  const [before, after] = await page.evaluate(async () => {
+    const click = (text: string) =>
+      [...document.querySelectorAll<HTMLElement>('.toolbar button')].find((b) => b.textContent === text)!.click()
+    const kept = () => JSON.parse(localStorage.getItem('wuerfelmaus')!).place.exercise.state.join('') as string
+    click('Dreh!')
+    await new Promise(requestAnimationFrame)
+    click('Neu anfangen')
+    const newCube = kept()
+    // Long enough for the turn of the old cube to end
+    for (let frame = 0; frame < 20; frame++) {
+      await new Promise(requestAnimationFrame)
+    }
+    return [newCube, kept()]
+  })
+  expect(after).toBe(before)
+  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeDisabled()
+})
+
+test('Pippa does not praise the new cube after "Neu anfangen"', async ({ page }) => {
+  await page.goto('./#/lernen')
+  const flowerOneTurnAway = apply(
+    exerciseFor(1, () => ['R', 'U', 'F']),
+    'R',
+  )
+  await page.evaluate((state) => {
+    localStorage.setItem('wuerfelmaus', JSON.stringify({ place: { station: 2, exercise: { state } } }))
+  }, flowerOneTurnAway)
+  await page.goto('./#/lernen/2/ueben')
+  await page.keyboard.press('Shift+R')
+  await expect(page.getByText('Fertig: Die Blume')).toBeVisible()
+  await page.getByRole('button', { name: 'Neu anfangen' }).click()
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+  await expect(page.getByText('Fertig: Die Blume')).toBeHidden()
 })

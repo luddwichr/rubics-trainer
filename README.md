@@ -8,6 +8,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 
 - **Lernen:** eight stations, each with a short story, moves to try and an exercise that wins a star.
   Yellow stays on top until the last station, and one short trick (the "Fahrstuhl") does most of the work.
+  The station opened last goes on where the user stopped, with the same page or the same cube.
 - **Spielen:** mix the cube, swipe to turn it, and ask for a tip at any time.
   After a wrong turn, the tips lead back.
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
@@ -71,7 +72,7 @@ Other modules work on the page:
 - `ui.js` holds the building blocks of the page
 - `game.js` runs exercises, free play and the solving of a real cube
 - `speech.js` plays the recordings
-- `store.js` remembers settings, stars and unfinished cubes
+- `store.js` remembers settings, stars, unfinished cubes and the place in the lessons
 - `renderer.js` draws the cube with WebGL
 - `cube-view.js` turns swipes into moves
 - `raven.js` lets the raven talk

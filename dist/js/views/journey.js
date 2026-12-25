@@ -3,7 +3,7 @@
 import { Game } from '../game.js'
 import { FIRST_MEETING, LESSONS, exerciseFor } from '../lessons.js'
 import { TRICKS } from '../solver.js'
-import { starsWon, winStar } from '../store.js'
+import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
 import {
   button,
@@ -23,15 +23,17 @@ import {
 const STATIONS = [FIRST_MEETING, ...LESSONS]
 export const isStation = (number) => Number.isInteger(number) && number >= 0 && number < STATIONS.length
 export const stationTitle = (number) => STATIONS[number].title
+const exercisePath = (number) => `/lernen/${number}/ueben`
 
 function stationEntry(number, { isNext, isWon }) {
   const { title, short } = STATIONS[number]
+  const path = placeIn(number).exercise ? exercisePath(number) : `/lernen/${number}`
   return el(
     'li',
     { class: isNext ? 'next' : '' },
     el(
       'a',
-      { href: `#/lernen/${number}` },
+      { href: `#${path}` },
       el('span', { class: 'number', 'aria-hidden': 'true' }, number === 0 ? icon('next') : String(number)),
       el('span', { class: 'station-text' }, el('strong', {}, title), el('span', {}, short)),
       star(isWon),
@@ -65,6 +67,7 @@ const pageDots = (index, count) =>
 
 export function showStation({ cube, panel, go }, number) {
   const { pages } = STATIONS[number]
+  const { exercise, page: lastPage = 0 } = placeIn(number)
   let index = 0
   let done = 0
   cube.accepts = (move) => pages[index].moves?.[done] === move
@@ -81,6 +84,9 @@ export function showStation({ cube, panel, go }, number) {
   function open(page) {
     index = page
     done = 0
+    if (!exercise) {
+      keepPage(number, page)
+    }
     panel.scrollTop = 0
     cube.halt()
     cube.setState(pages[index].cube)
@@ -102,7 +108,7 @@ export function showStation({ cube, panel, go }, number) {
       confetti()
       go('/lernen/1')
     } else {
-      go(`/lernen/${number}/ueben`)
+      go(exercisePath(number))
     }
   }
 
@@ -133,20 +139,33 @@ export function showStation({ cube, panel, go }, number) {
       showMoves(panel)
     }
   }
-  open(0)
+  // A new version of the app can have fewer pages.
+  open(Math.min(lastPage, pages.length - 1))
 }
 
 export function showExercise(app, number) {
   const { cube, panel, go } = app
-  const newCube = () => exerciseFor(number - 1)
+  const newExercise = () => {
+    const exercise = { state: exerciseFor(number - 1) }
+    keepExercise(number, exercise)
+    return exercise
+  }
+  const restart = () => {
+    cube.halt()
+    cube.look()
+    game.start(newExercise().state)
+  }
+  const { state, guide } = placeIn(number).exercise ?? newExercise()
   const isLast = number === LESSONS.length
   const game = new Game(
     { cube, panel },
     {
-      state: newCube(),
+      state,
+      saved: guide,
       goal: number,
       idleText: () => [SAY.yourTurn, LESSONS[number - 1].goal],
       doneText: () => (isLast ? SAY.lastStarWon : SAY.starWon),
+      onChange: (now, copy) => (copy.finished ? forgetPlace() : keepExercise(number, { state: now, guide: copy })),
       onDone: () => {
         winStar(number)
         confetti()
@@ -155,9 +174,12 @@ export function showExercise(app, number) {
         isLast
           ? button('Zu deinem Würfel', () => go('/mein-wuerfel'), { kind: 'main call', iconName: 'camera' })
           : button('Nächste Station', () => go(`/lernen/${number + 1}`), { kind: 'main call', iconName: 'next' }),
-        button('Noch einmal', () => game.start(newCube()), { iconName: 'again' }),
+        button('Noch einmal', restart, { iconName: 'again' }),
       ],
-      moreButtons: () => [button('Erklären', () => go(`/lernen/${number}`), { iconName: 'question' })],
+      moreButtons: () => [
+        button('Erklären', () => go(`/lernen/${number}`), { iconName: 'question' }),
+        button('Neu anfangen', restart, { iconName: 'again' }),
+      ],
     },
   )
   return () => game.stop()

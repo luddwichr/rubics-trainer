@@ -20,7 +20,6 @@ export class Game {
     this.cube = cube
     this.panel = panel
     this.options = options
-    this.praise = []
     this.start(options.state, options.saved)
     cube.canTurn = true
     cube.accepts = options.always ? (move) => this.guide.accepts(move) : null
@@ -39,6 +38,7 @@ export class Game {
 
   start(state, saved) {
     this.history = []
+    this.praise = []
     this.showsTip = Boolean(this.options.always)
     this.slipped = false
     this.guide = saved ? Guide.restore(saved) : new Guide(state, this.options.goal)

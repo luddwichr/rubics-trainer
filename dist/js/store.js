@@ -1,4 +1,4 @@
-// Remembers settings, stars and unfinished cubes in the browser.
+// Remembers settings, stars, unfinished cubes and the place in the lessons in the browser.
 // Without storage, for example in a private window, the app still works, but forgets everything on a reload.
 
 const KEY = 'wuerfelmaus'
@@ -38,3 +38,12 @@ export function winStar(number) {
     save('stars', [...starsWon(), number])
   }
 }
+
+/** Where the user stopped in a station: on a page or in the exercise. Only the station opened last has a place. */
+export function placeIn(station) {
+  const place = load('place')
+  return place?.station === station ? place : {}
+}
+export const keepPage = (station, page) => save('place', { station, page })
+export const keepExercise = (station, exercise) => save('place', { station, exercise })
+export const forgetPlace = () => save('place', null)
