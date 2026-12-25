@@ -29,7 +29,7 @@ export function showSettings({ cube, panel }) {
   cube.setState(SOLVED)
   cube.spinning = true
 
-  const status = el('p', { 'aria-live': 'polite', tabindex: '-1' })
+  const status = el('p', { tabindex: '-1' })
   const actions = buttons()
   const remove = button('Sterne löschen', ask)
   const letKeep = () => {

@@ -122,7 +122,7 @@ export function speech(said, onRead) {
     el(
       'div',
       { class: 'bubble' },
-      el('p', { 'aria-live': 'polite' }, texts.join(' ')),
+      el('p', {}, texts.join(' ')),
       el(
         'button',
         { type: 'button', class: 'aloud', 'aria-label': 'Vorlesen', onclick: () => speak(texts, onRead) },

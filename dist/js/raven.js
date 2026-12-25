@@ -12,8 +12,7 @@ const SHOWN_MS = 6000 // long enough for the user to read it
  * Returns how to make it quiet again.
  */
 export function addRaven(stage) {
-  // Already there before the first words, so that screen readers announce them
-  const bubble = el('div', { class: 'raven-says', 'aria-live': 'polite' })
+  const bubble = el('div', { class: 'raven-says' })
   let last = null
   let timer
   const clear = () => {
