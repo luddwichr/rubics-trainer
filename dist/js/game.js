@@ -144,7 +144,7 @@ export class Game {
       ? button('Dreh!', () => this.make(this.guide.expected), { kind: 'main', iconName: 'turn' })
       : button('Tipp', () => this.showTip(), { kind: 'main', iconName: 'bulb' })
     return [
-      button('Zurück', () => this.undo(), { iconName: 'undo', disabled: !this.history.length }),
+      button('Zug zurück', () => this.undo(), { iconName: 'undo', disabled: !this.history.length }),
       main,
       this.options.moreButtons?.(),
     ]

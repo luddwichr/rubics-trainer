@@ -251,3 +251,23 @@ test.describe('offline', () => {
     await expect.poll(played).toBe(1)
   })
 })
+
+for (const view of ['#/lernen/3/ueben', '#/spielen']) {
+  test(`the four buttons of "${view}" fit next to each other on every phone`, async ({ page }) => {
+    await page.goto(`./${view}`)
+    if (view === '#/spielen') {
+      await page.keyboard.press('r')
+    }
+    await tap(page, 'Tipp')
+    await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
+    await expect(page.locator('.toolbar .button')).toHaveCount(4)
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 360, 374, 375, 389, 390, 412]) {
+      await page.setViewportSize({ width, height: 740 })
+      const tooWide = await page
+        .locator('.toolbar, .toolbar .button')
+        .evaluateAll((nodes) => nodes.filter((n) => n.scrollWidth > n.clientWidth).map((n) => n.textContent))
+      expect(tooWide, `at ${width} px`).toEqual([])
+    }
+  })
+}

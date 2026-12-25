@@ -13,7 +13,7 @@ test('takes back a turn', async ({ page }) => {
   await page.goto('./#/spielen')
   await swipe(page, RIGHT.low, RIGHT.high)
   await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await page.getByRole('button', { name: 'Zurück', exact: true }).click()
+  await page.getByRole('button', { name: 'Zug zurück' }).click()
   await expect(page.getByText('Hier ist alles ordentlich')).toBeVisible()
 })
 
@@ -40,7 +40,7 @@ test('shows the start of a new text on small phones', async ({ page }) => {
   await page.keyboard.press('u')
   const panel = page.locator('.panel')
   await panel.evaluate((node) => node.scrollTo(0, node.scrollHeight))
-  await page.getByRole('button', { name: 'Zurück', exact: true }).click()
+  await page.getByRole('button', { name: 'Zug zurück' }).click()
   await expect.poll(() => panel.evaluate((node) => node.scrollTop)).toBe(0)
 })
 

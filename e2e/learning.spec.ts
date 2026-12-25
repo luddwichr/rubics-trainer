@@ -229,7 +229,7 @@ const keptCube = (page: Page) =>
 async function startExercise(page: Page) {
   await page.getByRole('button', { name: 'Tipp', exact: true }).click()
   await page.getByRole('button', { name: 'Dreh!' }).click()
-  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Zug zurück' })).toBeEnabled()
   return keptCube(page)
 }
 
@@ -288,7 +288,7 @@ test('"Neu anfangen" brings a new cube into the exercise', async ({ page }) => {
   await page.goto('./#/lernen/3/ueben')
   const cube = await startExercise(page)
   await page.getByRole('button', { name: 'Neu anfangen' }).click()
-  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Zug zurück' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Tipp', exact: true })).toBeVisible()
   expect(await keptCube(page)).not.toBe(cube)
 })
@@ -312,7 +312,7 @@ test('a turn that is still running does not count after "Neu anfangen"', async (
     return [newCube, kept()]
   })
   expect(after).toBe(before)
-  await expect(page.getByRole('button', { name: 'Zurück', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Zug zurück' })).toBeDisabled()
 })
 
 test('Pippa does not praise the new cube after "Neu anfangen"', async ({ page }) => {

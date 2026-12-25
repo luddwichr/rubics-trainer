@@ -539,7 +539,7 @@ main {
   flex: 1 1 auto;
   flex-direction: column;
   gap: 0;
-  min-width: 0;
+  min-width: min-content;
   --height: var(--touch-xl);
   padding: var(--space-xs) var(--space-s);
   font-size: var(--text-xs);
@@ -1016,15 +1016,17 @@ main {
     display: none;
   }
 }
+@media (max-width: 389px) {
+  .toolbar {
+    gap: var(--space-xs);
+  }
+}
 @media (max-width: 374px) {
   :root {
     --text-base: 17px;
   }
-  .toolbar {
-    gap: var(--space-xs);
-  }
   .toolbar .button {
-    padding-inline: var(--space-xs);
+    padding-inline: var(--space-2xs);
   }
   .toolbar .main,
   .palette,
