@@ -343,6 +343,14 @@ test('the title is larger on a desktop than on a phone, and still fits in one li
   }
 })
 
+test('the entries of the menu on the start page are in line', async ({ page }) => {
+  await page.goto('./')
+  const titles = page.getByRole('navigation').locator('strong')
+  await expect(titles).toHaveText(['Lernen', 'Spielen', 'Mein Würfel', 'Merkzettel'])
+  const lefts = await titles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left))
+  expect(new Set(lefts).size).toBe(1)
+})
+
 test('the whole start page fits on a phone without scrolling', async ({ page }) => {
   // A Pixel 9 with the address bar of the browser
   await page.setViewportSize({ width: 412, height: 780 })
