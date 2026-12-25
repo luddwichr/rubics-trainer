@@ -5,7 +5,19 @@ import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor } from '../lessons.js'
 import { TRICK_PARTS } from '../solver.js'
 import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
-import { button, confetti, el, icon, moveStrip, roofPictures, showMoves, speech, star, toolbar } from '../ui.js'
+import {
+  button,
+  confetti,
+  el,
+  icon,
+  keepFocus,
+  moveStrip,
+  roofPictures,
+  showMoves,
+  speech,
+  star,
+  toolbar,
+} from '../ui.js'
 
 const WITH_STAR = [FIRST_MEETING, ...LESSONS]
 const STATIONS = [...WITH_STAR, SHORTCUT]
@@ -119,17 +131,19 @@ export function showStation({ cube, panel, go }, number) {
     const turns = moves.length ? moveStrip(moves, done, TRICK_PARTS[trick]) : ''
     cube.canTurn = isTurning
     cube.point({ piece, stickers, arrow: moves[done] })
-    panel.replaceChildren(
-      pageDots(index, pages.length),
-      // The whole trick comes first, so that it is in sight before the first turn.
-      ...(trick
-        ? [el('h2', {}, TRICK_NAMES[trick]), turns, words]
-        : [words, pictures ? roofPictures(pictures) : '', turns]),
-      toolbar(
-        button('Zurück', goBack, { iconName: 'back' }),
-        isTurning
-          ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next]
-          : [next, moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })],
+    keepFocus(panel, () =>
+      panel.replaceChildren(
+        pageDots(index, pages.length),
+        // The whole trick comes first, so that it is in sight before the first turn.
+        ...(trick
+          ? [el('h2', {}, TRICK_NAMES[trick]), turns, words]
+          : [words, pictures ? roofPictures(pictures) : '', turns]),
+        toolbar(
+          button('Zurück', goBack, { iconName: 'back' }),
+          isTurning
+            ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next]
+            : [next, moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })],
+        ),
       ),
     )
     if (done) {

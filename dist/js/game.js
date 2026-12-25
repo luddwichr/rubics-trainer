@@ -5,7 +5,7 @@ import { apply, inverse } from './cube.js'
 import { Guide } from './guide.js'
 import { LESSONS } from './lessons.js'
 import { SAY, STEP_TEXTS, praiseText } from './texts.js'
-import { button, buttons, el, moveStrip, showMoves, speech, toolbar } from './ui.js'
+import { button, buttons, el, keepFocus, moveStrip, showMoves, speech, toolbar } from './ui.js'
 
 const KEYS = 'rludfb'
 
@@ -126,11 +126,13 @@ export class Game {
     const { guide } = this
     const hint = this.showsTip && !guide.finished ? guide.hint : null
     this.cube.point(hint ? { piece: hint.piece, arrow: guide.expected } : {})
-    this.panel.replaceChildren(
-      this.options.path ? stagePath(guide.stage) : '',
-      speech(this.text),
-      hint ? moveStrip(hint.moves, hint.index) : '',
-      guide.finished ? buttons(this.options.doneButtons()) : toolbar(this.turnButtons(hint)),
+    keepFocus(this.panel, () =>
+      this.panel.replaceChildren(
+        this.options.path ? stagePath(guide.stage) : '',
+        speech(this.text),
+        hint ? moveStrip(hint.moves, hint.index) : '',
+        guide.finished ? buttons(this.options.doneButtons()) : toolbar(this.turnButtons(hint)),
+      ),
     )
     if (hint?.index) {
       showMoves(this.panel)

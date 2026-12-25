@@ -5,7 +5,7 @@ import { Game } from '../game.js'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.js'
 import { load, save } from '../store.js'
 import { COLOR_NAMES, SAY, SHOT_TEXTS, problemText } from '../texts.js'
-import { button, buttons, confetti, el, speech, strip, toolbar } from '../ui.js'
+import { button, buttons, confetti, el, focusMain, keepFocus, speech, strip, toolbar } from '../ui.js'
 
 /**
  * The sides in the order in which the user shows them.
@@ -26,9 +26,11 @@ export function showMyCube(app) {
     stopPart?.()
     app.quiet()
     app.cube.reset()
-    app.panel.replaceChildren()
-    app.panel.scrollTop = 0
-    stopPart = part({ ...app, open }, ...args) ?? null
+    keepFocus(app.panel, () => {
+      app.panel.replaceChildren()
+      app.panel.scrollTop = 0
+      stopPart = part({ ...app, open }, ...args) ?? null
+    })
   }
   const saved = load('mine')
   open(saved ? askToGoOn : welcome, saved)
@@ -153,22 +155,24 @@ function scan({ panel, stage, open }) {
 
   function render() {
     const { moves } = SHOTS[index]
-    panel.replaceChildren(
-      speech(SHOT_TEXTS[CENTERS[SHOTS[index].face]]),
-      moves.length ? strip(moves, () => 'now') : '',
-      el(
-        'p',
-        { class: 'small' },
-        'Halte die Seite genau in das Gitter. Viel Licht hilft. Die Farben sollen aber nicht glänzen.',
-      ),
-      el(
-        'ol',
-        { class: 'shots', 'aria-label': 'Deine Fotos' },
-        SHOTS.map((_, i) => el('li', {}, shotButton(i))),
-      ),
-      toolbar(
-        button('Foto', shoot, { kind: 'main', iconName: 'camera' }),
-        button('Anmalen', () => open(paint), { iconName: 'brush' }),
+    keepFocus(panel, () =>
+      panel.replaceChildren(
+        speech(SHOT_TEXTS[CENTERS[SHOTS[index].face]]),
+        moves.length ? strip(moves, () => 'now') : '',
+        el(
+          'p',
+          { class: 'small' },
+          'Halte die Seite genau in das Gitter. Viel Licht hilft. Die Farben sollen aber nicht glänzen.',
+        ),
+        el(
+          'ol',
+          { class: 'shots', 'aria-label': 'Deine Fotos' },
+          SHOTS.map((_, i) => el('li', {}, shotButton(i))),
+        ),
+        toolbar(
+          button('Foto', shoot, { kind: 'main', iconName: 'camera' }),
+          button('Anmalen', () => open(paint), { iconName: 'brush' }),
+        ),
       ),
     )
   }
@@ -185,10 +189,13 @@ function scan({ panel, stage, open }) {
       await video.play()
       render()
     } catch {
-      if (!stopped) {
-        open(noCamera)
+      if (stopped) {
+        return
       }
+      open(noCamera)
     }
+    // While the app asked for the camera, "Vorlesen" was the only button that could have the focus.
+    focusMain(panel)
   }
   panel.append(speech(SAY.askForCamera))
   startCamera()
@@ -252,14 +259,16 @@ function paint({ cube, panel, open }, scanned) {
     )
   }
   function render() {
-    panel.replaceChildren(
-      speech(text),
-      el('div', { class: 'palette', role: 'group', 'aria-label': 'Farben' }, COLORS.map(colorButton)),
-      el('p', { class: 'small' }, 'Jede Farbe gibt es genau 9 Mal.'),
-      toolbar(
-        button('Umdrehen', flip, { iconName: 'flip' }),
-        button('Fertig', check, { kind: 'main', iconName: 'check' }),
-        button('Kamera', () => open(scan), { iconName: 'camera' }),
+    keepFocus(panel, () =>
+      panel.replaceChildren(
+        speech(text),
+        el('div', { class: 'palette', role: 'group', 'aria-label': 'Farben' }, COLORS.map(colorButton)),
+        el('p', { class: 'small' }, 'Jede Farbe gibt es genau 9 Mal.'),
+        toolbar(
+          button('Umdrehen', flip, { iconName: 'flip' }),
+          button('Fertig', check, { kind: 'main', iconName: 'check' }),
+          button('Kamera', () => open(scan), { iconName: 'camera' }),
+        ),
       ),
     )
   }

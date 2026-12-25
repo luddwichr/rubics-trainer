@@ -537,3 +537,23 @@ test('a hidden cube takes no work, and turns again once there is room for it', a
   await page.setViewportSize({ width: 768, height: 1024 })
   await expect.poll(drawn).toBeGreaterThan(5)
 })
+
+test('the keyboard focus goes to where the user goes on in the next view', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Lernen' }).press('Enter')
+  await expect(page.locator('.next a')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.toolbar .main')).toBeFocused()
+})
+
+test('the keyboard focus goes to the title of a view without a main button', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Merkzettel' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Merkzettel', level: 1 })).toBeFocused()
+})
+
+test('the keyboard focus goes to the first entry when the back button leads to the start page', async ({ page }) => {
+  await page.goto('./#/spielen')
+  await page.getByRole('link', { name: 'Zurück' }).press('Enter')
+  await expect(page.getByRole('link', { name: 'Lernen' })).toBeFocused()
+})

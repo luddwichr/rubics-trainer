@@ -59,8 +59,12 @@ try {
   panel.append(speech(SAY.cannotDraw))
 }
 
+/** Where the user most likely goes on: the main button, the next station, or the first entry of the start page */
+const WAY_ON = '.main, .next a, .choice'
+
 let leave = null
 function open() {
+  const focused = document.activeElement
   leave?.()
   quiet()
   const { name, show, title, back } = route(location.hash.slice(1))
@@ -73,6 +77,11 @@ function open() {
   panel.scrollTop = 0
   cube.reset()
   leave = show({ cube, panel, stage, go, quiet }) ?? null
+  // The button or link that led here is gone, and the keyboard focus with it.
+  if (!focused.isConnected || focused.hidden) {
+    const next = panel.querySelector(WAY_ON) ?? $('.bar h1')
+    next.focus({ preventScroll: true })
+  }
 }
 
 if (cube) {

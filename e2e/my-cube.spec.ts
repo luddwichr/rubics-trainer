@@ -188,3 +188,30 @@ test('a wrong turn of the real cube swings back', async ({ page }) => {
   }).toPass()
   await expect(page.getByText('Juhu! Dein Würfel ist fertig')).toBeVisible()
 })
+
+test('the keyboard focus stays on the color that the user picks', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Fertig' })).toBeFocused()
+  const red = page.getByRole('button', { name: /^Rot/i })
+  await red.press('Enter')
+  await expect(red).toHaveAttribute('aria-pressed', 'true')
+  await expect(red).toBeFocused()
+})
+
+test('the keyboard focus goes to "Foto" once the camera is on', async ({ page }) => {
+  await fakeCamera(page)
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Kamera' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Foto' })).toBeFocused()
+})
+
+test('the keyboard focus goes to "Selbst anmalen" when there is no camera', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('no camera'))
+  })
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Kamera' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Selbst anmalen' })).toBeFocused()
+})

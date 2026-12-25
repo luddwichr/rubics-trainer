@@ -3,7 +3,17 @@
 import { LESSONS, helpPage, trickPages } from '../lessons.js'
 import { TRICK_PARTS, TRICKS } from '../solver.js'
 import { MOVE_TEXTS, TRICK_NAMES } from '../texts.js'
-import { button, buttons, cubePicture, el, movePicture, moveStrip, partClassesOf, roofPictures } from '../ui.js'
+import {
+  button,
+  buttons,
+  cubePicture,
+  el,
+  keepFocus,
+  movePicture,
+  moveStrip,
+  partClassesOf,
+  roofPictures,
+} from '../ui.js'
 
 function trickStrip(trick) {
   const partClasses = partClassesOf(TRICK_PARTS[trick])
@@ -37,14 +47,8 @@ function trials(cube) {
     let done = 0
     let lastTurn = 0
 
-    /** Keeps the focus here, because the button that had it is gone. */
-    function show(...children) {
-      const hadFocus = trial.contains(document.activeElement)
-      trial.replaceChildren(...children)
-      if (hadFocus) {
-        trial.querySelector('button').focus({ preventScroll: true })
-      }
-    }
+    const show = (...children) => keepFocus(trial, () => trial.replaceChildren(...children))
+
     function showClosed() {
       const open = button('Ausprobieren', () => begin(), { iconName: 'turn' })
       open.setAttribute('aria-label', `Ausprobieren: ${name}`)

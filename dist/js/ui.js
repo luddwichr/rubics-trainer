@@ -78,6 +78,34 @@ export function linkButton(text, href, { kind = 'plain', iconName, ...props } = 
 export const buttons = (...children) => el('div', { class: 'buttons' }, children)
 export const toolbar = (...children) => el('div', { class: 'toolbar' }, children)
 
+const nameOf = (control) => control.getAttribute('aria-label') ?? control.textContent
+
+/**
+ * Draws a part of the page anew without losing the keyboard focus that was in it.
+ * The focus goes to the button with the same name, or else to the main one.
+ * Without a main one, it goes to the first.
+ */
+export function keepFocus(part, draw) {
+  const focused = part.contains(document.activeElement) ? document.activeElement : null
+  draw()
+  if (!focused || focused.isConnected) {
+    return
+  }
+  const choices = [...part.querySelectorAll('button:enabled')]
+  const next =
+    choices.find((choice) => nameOf(choice) === nameOf(focused)) ??
+    choices.find((choice) => choice.classList.contains('main')) ??
+    choices[0]
+  next?.focus({ preventScroll: true })
+}
+
+/** Moves the keyboard focus to the main button, but only if it is already in this part of the page. */
+export function focusMain(part) {
+  if (part.contains(document.activeElement)) {
+    part.querySelector('.main').focus({ preventScroll: true })
+  }
+}
+
 /**
  * The mouse says one text, or several after each other.
  * Each of them has its own recording.

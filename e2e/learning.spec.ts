@@ -487,3 +487,11 @@ test('the arrow for a turn of the whole cube stands next to it or runs around it
   expect(await isArrowOnCube(page, 'rechts hoch')).toBe(true)
   expect(await isArrowAroundCube(page, 'rechts hoch')).toBe(false)
 })
+
+test('the keyboard focus stays on "Weiter" from page to page', async ({ page }) => {
+  await page.goto('./#/lernen/1')
+  const next = page.getByRole('button', { name: 'Weiter' })
+  await next.press('Enter')
+  await expect(page.getByRole('list', { name: 'Seite 2 von' })).toBeVisible()
+  await expect(next).toBeFocused()
+})

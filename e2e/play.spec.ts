@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test'
 // @ts-expect-error The app is plain JavaScript without types.
-import { SOLVED, apply } from '../dist/js/cube.js'
+import { SOLVED, apply, parse } from '../dist/js/cube.js'
 import { RIGHT, expect, swipe, test, turnUntil } from './fixtures'
 
 test('mixes the cube and finds the way home with tips', async ({ page }) => {
@@ -56,4 +57,47 @@ test('a tip leads back after a wrong turn', async ({ page }) => {
   await expect(page.getByText('Komm, wir drehen den Zug zurück.')).toBeVisible()
   await page.getByRole('button', { name: 'Dreh!' }).click()
   await expect(tip).toBeVisible()
+})
+
+/** Presses a key and waits for the end of the turn, because the cube ignores keys while it turns. */
+async function pressAndTurn(page: Page, key: string) {
+  const savedCube = () => page.evaluate(() => localStorage.getItem('wuerfelmaus'))
+  const before = await savedCube()
+  await page.keyboard.press(key)
+  await expect.poll(savedCube).not.toBe(before)
+}
+
+test('the keyboard focus goes from "Tipp" to "Dreh!" and stays there', async ({ page }) => {
+  await page.goto('./#/spielen')
+  const fiveLiftsLeft = apply(SOLVED, parse("R U R' U'"))
+  await page.evaluate(
+    (state) => localStorage.setItem('wuerfelmaus', JSON.stringify({ play: { state } })),
+    fiveLiftsLeft,
+  )
+  await page.reload()
+  await page.getByRole('button', { name: 'Tipp', exact: true }).focus()
+  await page.keyboard.press('Enter')
+  const turn = page.getByRole('button', { name: 'Dreh!' })
+  await expect(turn).toBeFocused()
+  await pressAndTurn(page, 'Enter')
+  await expect(turn).toBeFocused()
+})
+
+test('the keyboard focus stays on "Zug zurück" and goes to the main button once it is gone', async ({ page }) => {
+  await page.goto('./#/spielen')
+  await pressAndTurn(page, 'r')
+  await pressAndTurn(page, 'u')
+  const undo = page.getByRole('button', { name: 'Zug zurück' })
+  await undo.focus()
+  await pressAndTurn(page, 'Enter')
+  await expect(undo).toBeFocused()
+  await pressAndTurn(page, 'Enter')
+  await expect(page.getByRole('button', { name: 'Mischen' })).toBeFocused()
+})
+
+test('turning by key does not move the focus into the panel', async ({ page }) => {
+  await page.goto('./#/spielen')
+  await page.keyboard.press('r')
+  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
+  await expect(page.locator('.panel :focus')).toHaveCount(0)
 })
