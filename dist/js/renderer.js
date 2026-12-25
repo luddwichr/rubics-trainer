@@ -205,6 +205,40 @@ function longArrow(grow) {
   ])
 }
 
+/** Half the width and half the height of the ring that ringArrow follows */
+const RING = { x: 2.2, y: 0.75 }
+
+/**
+ * An arrow that runs to the right along the front half of a ring around the cube, seen from above.
+ * It is wider in the middle, which is closer to the viewer.
+ */
+function ringArrow(grow) {
+  const [from, to] = [Math.PI * 1.02, Math.PI * 1.8]
+  const at = (angle, off) => {
+    const [x, y] = [Math.cos(angle) * RING.x, Math.sin(angle) * RING.y]
+    const [nx, ny] = [Math.cos(angle) / RING.x, Math.sin(angle) / RING.y]
+    const length = Math.hypot(nx, ny)
+    return [x + (nx / length) * off, y + (ny / length) * off]
+  }
+  const width = (angle) => 0.08 + 0.1 * -Math.sin(angle) + grow
+  const start = from - grow / RING.y
+  const count = 32
+  const data = []
+  for (let i = 0; i < count; i++) {
+    const a = start + ((to - start) * i) / count
+    const b = start + ((to - start) * (i + 1)) / count
+    data.push(...quad(at(a, -width(a)), at(a, width(a)), at(b, width(b)), at(b, -width(b))))
+  }
+  const h = 0.36 + grow * 1.7
+  const [x, y] = at(to, 0)
+  const [outX, outY] = at(to, 1)
+  const [nx, ny] = [outX - x, outY - y]
+  const [bx, by] = [x + ny * grow, y - nx * grow]
+  const tip = 0.62 + grow * 1.7
+  data.push(bx - nx * h, by - ny * h, bx + nx * h, by + ny * h, x - ny * tip, y + nx * tip)
+  return new Float32Array(data)
+}
+
 /** An arrow over the top of the cube, running counterclockwise. */
 function archedArrow(grow) {
   const radius = 2.35
@@ -228,8 +262,11 @@ function archedArrow(grow) {
 /** Half the width of longArrow with its outline, and a small gap to the edge of the picture */
 const ARROW_ROOM = 0.45
 
-/** The arrow that turns the whole cube stands next to it, and does not move with the camera. */
-function besidePlacement({ axis, turns }, slide, canvas) {
+/**
+ * The arrow that turns the whole cube reaches beyond it, and does not move with the camera.
+ * A turn to the side runs around the front, because an arrow above the cube could also mean its back.
+ */
+function wholePlacement({ axis, turns }, slide, canvas) {
   const edge = pictureScale(canvas)
   const dir = Math.sign(turns)
   const s = slide * dir
@@ -238,8 +275,7 @@ function besidePlacement({ axis, turns }, slide, canvas) {
     return { shape: 'long', matrix: [0, -dir, 0, 0, dir, 0, 0, 0, 0, 0, 1, 0, x, 0.2 - s, -DISTANCE, 1] }
   }
   if (axis === 1) {
-    const y = Math.min(2.5, edge.y * DISTANCE - ARROW_ROOM)
-    return { shape: 'long', matrix: [dir, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, s, y, -DISTANCE, 1] }
+    return { shape: 'ring', matrix: [dir, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, s, 0.3, -DISTANCE, 1] }
   }
   const flip = [dir, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -DISTANCE, 1]
   return { shape: 'arched', matrix: multiply(flip, turn3(2, slide / 2)) }
@@ -351,6 +387,7 @@ export class Renderer {
       straight: [mesh(straightArrow(0.08)), mesh(straightArrow(0))],
       round: [mesh(roundArrow(0.08)), mesh(roundArrow(0))],
       long: [mesh(longArrow(0.08)), mesh(longArrow(0))],
+      ring: [mesh(ringArrow(0.08)), mesh(ringArrow(0))],
       arched: [mesh(archedArrow(0.08)), mesh(archedArrow(0))],
     }
     this.uniforms = {}
@@ -435,7 +472,7 @@ export class Renderer {
     const { gl } = this
     const slide = Math.sin(time / 260) * 0.12
     const isWhole = isWholeTurn(move)
-    const { shape, matrix } = isWhole ? besidePlacement(move, slide, this.canvas) : arrowPlacement(move, slide)
+    const { shape, matrix } = isWhole ? wholePlacement(move, slide, this.canvas) : arrowPlacement(move, slide)
     gl.disable(gl.DEPTH_TEST)
     gl.disable(gl.CULL_FACE)
     gl.enable(gl.BLEND)

@@ -128,8 +128,8 @@ const roundArrow = ({ turns }) =>
     svg('path', { class: 'arrow', d: 'M41 27L38.5 41L26.5 34Z' }),
   )
 
-/** The arrow that turns the whole cube stands next to it. */
-function arrowBeside({ axis, turns }) {
+/** The arrow that turns the whole cube stands next to it, or runs around its front for a turn to the side. */
+function wholeArrow({ axis, turns }) {
   if (axis === 0) {
     return svg('path', {
       class: 'arrow',
@@ -138,7 +138,12 @@ function arrowBeside({ axis, turns }) {
     })
   }
   if (axis === 1) {
-    return svg('path', { class: 'arrow', d: SLIM_ARROW, transform: `translate(24 7.5) rotate(${turns > 0 ? 0 : 180})` })
+    return svg(
+      'g',
+      { transform: turns > 0 ? '' : 'translate(48 0) scale(-1 1)' },
+      svg('path', { class: 'round', d: 'M4 20C8 35 28 37 38 28' }),
+      svg('path', { class: 'arrow', d: 'M46 18L43 32L33 23Z' }),
+    )
   }
   return svg(
     'g',
@@ -148,8 +153,8 @@ function arrowBeside({ axis, turns }) {
   )
 }
 
-/** Leaves room for the arrow at the right, at the top, or around the top. */
-const SMALLER = ['translate(0 7) scale(0.7)', 'translate(7 14) scale(0.7)', 'translate(9 17) scale(0.62)']
+/** Leaves room for the arrow at the right, around the front, or around the top. */
+const SMALLER = ['translate(0 7) scale(0.7)', 'translate(9 5) scale(0.62)', 'translate(9 17) scale(0.62)']
 
 export function movePicture(move) {
   const { axis, layers } = MOVES[move]
@@ -174,7 +179,7 @@ export function movePicture(move) {
     }
   }
   const arrowOnLayer = isRound ? roundArrow : straightArrow
-  const arrow = whole ? arrowBeside(MOVES[move]) : arrowOnLayer(MOVES[move])
+  const arrow = whole ? wholeArrow(MOVES[move]) : arrowOnLayer(MOVES[move])
   return svg(
     'svg',
     { class: 'move', viewBox: '0 0 48 48', role: 'img', 'aria-label': MOVE_TEXTS[move] },
