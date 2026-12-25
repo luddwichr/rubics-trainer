@@ -271,3 +271,11 @@ for (const view of ['#/lernen/3/ueben', '#/spielen']) {
     }
   })
 }
+
+test('the start page opens the sheet, and its back button leads to the start page again', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Merkzettel' }).click()
+  await expect(page.getByRole('heading', { name: 'Merkzettel' })).toBeVisible()
+  await page.getByRole('link', { name: 'Zurück' }).click()
+  await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
+})

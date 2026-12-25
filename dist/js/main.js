@@ -43,7 +43,7 @@ function route(path) {
   }
   const views = {
     lernen: { name: 'journey', show: showJourney, title: 'Lernen', back: '/' },
-    merkzettel: { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/lernen' },
+    merkzettel: { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/' },
     spielen: { name: 'game', show: showPlay, title: 'Spielen', back: '/' },
     'mein-wuerfel': { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' },
     einstellungen: { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' },

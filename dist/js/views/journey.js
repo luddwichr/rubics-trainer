@@ -5,20 +5,7 @@ import { FIRST_MEETING, LESSONS, exerciseFor } from '../lessons.js'
 import { TRICKS } from '../solver.js'
 import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
-import {
-  button,
-  buttons,
-  confetti,
-  el,
-  icon,
-  linkButton,
-  moveStrip,
-  roofPictures,
-  showMoves,
-  speech,
-  star,
-  toolbar,
-} from '../ui.js'
+import { button, confetti, el, icon, moveStrip, roofPictures, showMoves, speech, star, toolbar } from '../ui.js'
 
 const STATIONS = [FIRST_MEETING, ...LESSONS]
 export const isStation = (number) => Number.isInteger(number) && number >= 0 && number < STATIONS.length
@@ -54,7 +41,6 @@ export function showJourney({ cube, panel }) {
       { class: 'stations' },
       STATIONS.map((_, i) => stationEntry(i, { isNext: i === next, isWon: won.includes(i) })),
     ),
-    buttons(linkButton('Merkzettel', '#/merkzettel', { iconName: 'list' })),
   )
 }
 
