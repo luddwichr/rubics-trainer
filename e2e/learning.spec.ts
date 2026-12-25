@@ -420,3 +420,32 @@ test('a swipe to the side over the cube turns the whole cube when the arrow asks
   await swipe(page, FRONT.right, FRONT.left)
   await expect(words).toHaveText('Geschafft!')
 })
+
+/** Whether the arrow in the picture of a move lies on the squares of the cube, and not next to them */
+const isArrowOnCube = (page: Page, move: string) =>
+  page
+    .locator('.strip')
+    .getByRole('img', { name: move })
+    .first()
+    .evaluate((picture) => {
+      const arrow = picture.querySelector('.arrow')!.getBoundingClientRect()
+      return [...picture.querySelectorAll('.cell')].some((cell) => {
+        const { left, right, top, bottom } = cell.getBoundingClientRect()
+        return left < arrow.right && right > arrow.left && top < arrow.bottom && bottom > arrow.top
+      })
+    })
+
+test('the arrow stands next to the cube for a turn of the whole cube, and on it for a layer', async ({ page }) => {
+  await page.goto('./#/lernen/8')
+  await expect(page.locator('.move-words')).toHaveText('auf den Kopf stellen')
+  expect(await isArrowOnCube(page, 'auf den Kopf stellen')).toBe(false)
+  await page.goto('./#/lernen/6')
+  while (!(await page.getByText('ganzer Würfel nach links').isVisible())) {
+    await page.getByRole('button', { name: 'Weiter' }).click()
+  }
+  expect(await isArrowOnCube(page, 'ganzer Würfel nach links')).toBe(false)
+  await page.goto('./#/lernen/1')
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.locator('.move-words')).toHaveText('rechts hoch')
+  expect(await isArrowOnCube(page, 'rechts hoch')).toBe(true)
+})

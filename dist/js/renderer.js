@@ -190,27 +190,80 @@ function roundArrow(grow) {
   return new Float32Array(data)
 }
 
-/** Where the arrow of a move lies: on the front, or on the top for the layers behind. */
+/** A long slim arrow along x, which fits between the cube and the edge of the picture. */
+function longArrow(grow) {
+  const w = 0.13 + grow
+  const h = 0.29 + grow * 1.2
+  return new Float32Array([
+    ...quad([-1.5 - grow, -w], [0.95, -w], [0.95, w], [-1.5 - grow, w]),
+    0.95 - grow,
+    -h,
+    1.5 + grow * 1.7,
+    0,
+    0.95 - grow,
+    h,
+  ])
+}
+
+/** An arrow over the top of the cube, running counterclockwise. */
+function archedArrow(grow) {
+  const radius = 2.35
+  const from = Math.PI * 0.22 - grow / radius
+  const to = Math.PI * 0.68
+  const at = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r]
+  const w = 0.13 + grow
+  const h = 0.29 + grow * 1.2
+  const data = []
+  const count = 24
+  for (let i = 0; i < count; i++) {
+    const a = from + ((to - from) * i) / count
+    const b = from + ((to - from) * (i + 1)) / count
+    data.push(...quad(at(a, radius - w), at(a, radius + w), at(b, radius + w), at(b, radius - w)))
+  }
+  const base = to - grow / radius
+  data.push(...at(base, radius - h), ...at(base, radius + h), ...at(to + (0.55 + grow * 1.7) / radius, radius))
+  return new Float32Array(data)
+}
+
+/** Half the width of longArrow with its outline, and a small gap to the edge of the picture */
+const ARROW_ROOM = 0.45
+
+/** The arrow that turns the whole cube stands next to it, and does not move with the camera. */
+function besidePlacement({ axis, turns }, slide, canvas) {
+  const edge = pictureScale(canvas)
+  const dir = Math.sign(turns)
+  const s = slide * dir
+  if (axis === 0) {
+    const x = Math.min(2.75, edge.x * DISTANCE - ARROW_ROOM)
+    return { shape: 'long', matrix: [0, -dir, 0, 0, dir, 0, 0, 0, 0, 0, 1, 0, x, 0.2 - s, -DISTANCE, 1] }
+  }
+  if (axis === 1) {
+    const y = Math.min(2.5, edge.y * DISTANCE - ARROW_ROOM)
+    return { shape: 'long', matrix: [dir, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, s, y, -DISTANCE, 1] }
+  }
+  const flip = [dir, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -DISTANCE, 1]
+  return { shape: 'arched', matrix: multiply(flip, turn3(2, slide / 2)) }
+}
+
+/** The arrow that turns one layer lies on the front of it, or on the top for the layers behind. */
 function arrowPlacement(move, slide) {
   const { axis, layers, turns } = move
-  const whole = isWholeTurn(move)
-  const layer = whole ? 0 : layers[0]
+  const [layer] = layers
   const dir = Math.sign(turns)
-  const size = whole ? 1.5 : 1
   const near = 1.62
   const s = slide * dir
   if (axis === 0) {
-    return { round: false, matrix: [0, -dir * size, 0, 0, dir * size, 0, 0, 0, 0, 0, 1, 0, layer, -s, near, 1] }
+    return { shape: 'straight', matrix: [0, -dir, 0, 0, dir, 0, 0, 0, 0, 0, 1, 0, layer, -s, near, 1] }
   }
   if (axis === 1) {
-    return { round: false, matrix: [dir * size, 0, 0, 0, 0, dir * size, 0, 0, 0, 0, 1, 0, s, layer, near, 1] }
+    return { shape: 'straight', matrix: [dir, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, s, layer, near, 1] }
   }
-  if (whole || layer === 1) {
+  if (layer === 1) {
     const turned = turn3(2, slide * dir)
-    const flip = [size, 0, 0, 0, 0, dir * size, 0, 0, 0, 0, 1, 0, 0, 0, near, 1]
-    return { round: true, matrix: multiply(turned, flip) }
+    const flip = [1, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, 0, 0, near, 1]
+    return { shape: 'round', matrix: multiply(turned, flip) }
   }
-  return { round: false, matrix: [-dir, 0, 0, 0, 0, 0, dir, 0, 0, 1, 0, 0, -s, near, layer, 1] }
+  return { shape: 'straight', matrix: [-dir, 0, 0, 0, 0, 0, dir, 0, 0, 1, 0, 0, -s, near, layer, 1] }
 }
 
 /* The renderer */
@@ -297,6 +350,8 @@ export class Renderer {
     this.arrows = {
       straight: [mesh(straightArrow(0.08)), mesh(straightArrow(0))],
       round: [mesh(roundArrow(0.08)), mesh(roundArrow(0))],
+      long: [mesh(longArrow(0.08)), mesh(longArrow(0))],
+      arched: [mesh(archedArrow(0.08)), mesh(archedArrow(0))],
     }
     this.uniforms = {}
     for (const program of ['cube', 'arrow']) {
@@ -378,15 +433,17 @@ export class Renderer {
 
   drawArrow(projection, view, move, time) {
     const { gl } = this
-    const { round, matrix } = arrowPlacement(move, Math.sin(time / 260) * 0.12)
+    const slide = Math.sin(time / 260) * 0.12
+    const isWhole = isWholeTurn(move)
+    const { shape, matrix } = isWhole ? besidePlacement(move, slide, this.canvas) : arrowPlacement(move, slide)
     gl.disable(gl.DEPTH_TEST)
     gl.disable(gl.CULL_FACE)
     gl.enable(gl.BLEND)
     gl.useProgram(this.arrow)
     const u = this.uniforms.arrow
     gl.uniformMatrix4fv(u.projection, false, projection)
-    gl.uniformMatrix4fv(u.model, false, multiply(view, matrix))
-    const [outline, inside] = this.arrows[round ? 'round' : 'straight']
+    gl.uniformMatrix4fv(u.model, false, isWhole ? matrix : multiply(view, matrix))
+    const [outline, inside] = this.arrows[shape]
     for (const [mesh, tint] of [
       [outline, [0.1, 0.13, 0.28, 1]],
       [inside, [1, 1, 1, 1]],

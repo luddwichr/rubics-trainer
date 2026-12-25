@@ -107,10 +107,11 @@ export function speech(said, onRead) {
 /* Little pictures of moves */
 
 const ARROW = 'M-19 -3.5H6V-10L20 0L6 10V3.5H-19Z'
+const SLIM_ARROW = 'M-20 -3H8V-7.2L21 0L8 7.2V3H-20Z'
 
 function straightArrow(move) {
   const { axis, layers, turns } = move
-  const layer = isWholeTurn(move) ? 0 : layers[0]
+  const [layer] = layers
   const [x, y, angle] = [
     [layer * 15, 0, turns > 0 ? 90 : -90],
     [0, layer * -15, turns > 0 ? 0 : 180],
@@ -127,8 +128,32 @@ const roundArrow = ({ turns }) =>
     svg('path', { class: 'arrow', d: 'M41 27L38.5 41L26.5 34Z' }),
   )
 
+/** The arrow that turns the whole cube stands next to it. */
+function arrowBeside({ axis, turns }) {
+  if (axis === 0) {
+    return svg('path', {
+      class: 'arrow',
+      d: SLIM_ARROW,
+      transform: `translate(40.5 24) rotate(${turns > 0 ? 90 : -90})`,
+    })
+  }
+  if (axis === 1) {
+    return svg('path', { class: 'arrow', d: SLIM_ARROW, transform: `translate(24 7.5) rotate(${turns > 0 ? 0 : 180})` })
+  }
+  return svg(
+    'g',
+    { transform: turns > 0 ? 'translate(48 0) scale(-1 1)' : '' },
+    svg('path', { class: 'round', d: 'M4.3 24.5A20 20 0 0 1 40.4 16.5' }),
+    svg('path', { class: 'arrow', d: 'M46 12.5L45.5 24L34.5 20.5Z' }),
+  )
+}
+
+/** Leaves room for the arrow at the right, at the top, or around the top. */
+const SMALLER = ['translate(0 7) scale(0.7)', 'translate(7 14) scale(0.7)', 'translate(9 17) scale(0.62)']
+
 export function movePicture(move) {
   const { axis, layers } = MOVES[move]
+  const whole = isWholeTurn(MOVES[move])
   const isRound = axis === 2 && layers.includes(1)
   const cells = []
   for (let row = -1; row <= 1; row++) {
@@ -148,8 +173,14 @@ export function movePicture(move) {
       )
     }
   }
-  const arrow = isRound ? roundArrow(MOVES[move]) : straightArrow(MOVES[move])
-  return svg('svg', { class: 'move', viewBox: '0 0 48 48', role: 'img', 'aria-label': MOVE_TEXTS[move] }, cells, arrow)
+  const arrowOnLayer = isRound ? roundArrow : straightArrow
+  const arrow = whole ? arrowBeside(MOVES[move]) : arrowOnLayer(MOVES[move])
+  return svg(
+    'svg',
+    { class: 'move', viewBox: '0 0 48 48', role: 'img', 'aria-label': MOVE_TEXTS[move] },
+    svg('g', { transform: whole ? SMALLER[axis] : '' }, cells),
+    arrow,
+  )
 }
 
 const ONE_ROW = 6
