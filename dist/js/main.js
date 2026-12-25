@@ -66,7 +66,7 @@ function open() {
   const { name, show, title, back } = route(location.hash.slice(1))
   document.body.dataset.view = name
   document.title = name === 'home' ? title : `${title} – Die Würfelmaus`
-  $('.bar').hidden = !back
+  $('.bar a').hidden = !back
   $('.bar h1').textContent = title
   $('.bar a').href = `#${back ?? '/'}`
   panel.replaceChildren()

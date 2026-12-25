@@ -9,7 +9,6 @@ export function showHome({ cube, panel }) {
   cube.setState(STORM)
   cube.spinning = true
   panel.append(
-    el('h1', {}, 'Die Würfelmaus'),
     speech(SAY.hello),
     el(
       'nav',

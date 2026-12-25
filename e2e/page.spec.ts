@@ -174,17 +174,29 @@ test('reads the first text after the first tap, because browsers allow no sound 
   await expect.poll(played).toBe(1)
 })
 
+test('on a phone held sideways the bar is above the cube, and the panel fills the whole height', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  for (const view of ['', '#/lernen/1']) {
+    await page.goto(`./${view}`)
+    await expect(page.locator('.panel > *').first()).toBeVisible()
+    expect(await page.locator('.panel').boundingBox()).toEqual({ x: 422, y: 0, width: 422, height: 390 })
+    expect(await page.getByRole('banner').boundingBox()).toMatchObject({ x: 0, y: 0, width: 422 })
+  }
+})
+
 for (const [width, height] of [
+  [1024, 768],
   [1280, 800],
-  [844, 390],
+  [1920, 1080],
 ] as const) {
-  test(`at ${width}x${height} the panel fills the whole height, with and without the bar`, async ({ page }) => {
+  test(`at ${width}x${height} the bar is above the panel and in line with it, next to the cube`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const view of ['', '#/lernen/1']) {
-      await page.goto(`./${view}`)
-      await expect(page.locator('.panel > *').first()).toBeVisible()
-      expect(await page.locator('.panel').boundingBox()).toEqual({ x: width / 2, y: 0, width: width / 2, height })
-    }
+    await page.goto('./#/lernen/1')
+    const back = (await page.getByRole('link', { name: 'Zurück' }).boundingBox())!
+    const content = (await page.locator('.speech').boundingBox())!
+    expect(back.x).toBeCloseTo(content.x, 0)
+    expect(back.y + back.height).toBeLessThanOrEqual(content.y)
+    expect(await page.locator('.stage').boundingBox()).toEqual({ x: 0, y: 0, width: width / 2, height })
   })
 }
 
@@ -278,6 +290,40 @@ test('the start page opens the sheet, and its back button leads to the start pag
   await expect(page.getByRole('heading', { name: 'Merkzettel' })).toBeVisible()
   await page.getByRole('link', { name: 'Zurück' }).click()
   await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
+})
+
+for (const [width, height] of [
+  [412, 780],
+  [844, 390],
+  [1280, 800],
+] as const) {
+  test(`at ${width}x${height} the bar with the title is equally high on the start page and in a view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    const bar = page.getByRole('banner')
+    await expect(bar.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Zurück' })).toBeHidden()
+    const onStartPage = await bar.boundingBox()
+    await page.getByRole('link', { name: 'Lernen' }).click()
+    await expect(bar.getByRole('heading', { name: 'Lernen' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Zurück' })).toBeVisible()
+    expect(await bar.boundingBox()).toEqual(onStartPage)
+  })
+}
+
+test('the title is larger on a desktop than on a phone, and still fits in one line', async ({ page }) => {
+  await page.goto('./#/lernen/7') // the longest title
+  const title = page.getByRole('banner').getByRole('heading')
+  const lineHeight = () => title.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight))
+  await page.setViewportSize({ width: 412, height: 780 })
+  const onPhone = await lineHeight()
+  for (const width of [900, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await lineHeight()).toBeGreaterThan(onPhone * 1.3)
+    expect((await title.boundingBox())!.height).toBeCloseTo(await lineHeight(), 0)
+  }
 })
 
 test('the whole start page fits on a phone without scrolling', async ({ page }) => {
