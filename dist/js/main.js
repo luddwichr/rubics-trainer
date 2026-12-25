@@ -18,9 +18,6 @@ const stage = $('.stage')
 const quiet = addRaven(stage)
 addButterfly($('.butterfly-path'))
 readOutAfterTaps()
-const go = (path) => {
-  location.hash = `#${path}`
-}
 
 /** Which view belongs to the address, its title, and where the back button leads. */
 function route(path) {
@@ -62,12 +59,33 @@ try {
 /** Where the user most likely goes on: the main button, the next station, or the first entry of the start page */
 const WAY_ON = '.main, .next a, .choice'
 
+const pathOf = (url) => new URL(url).hash.slice(1) || '/'
+
+/** Goes back to a view that is already in the history, so that the back button of the browser does not lead down again. */
+function go(path) {
+  const { navigation } = window
+  // Older browsers cannot look into their history, so they always add an entry.
+  if (!navigation) {
+    location.hash = `#${path}`
+    return
+  }
+  // The history can also hold other pages of the same server.
+  const isView = ({ url }) => url?.split('#')[0] === location.href.split('#')[0] && pathOf(url) === path
+  const entry = navigation.entries().slice(0, navigation.currentEntry.index).findLast(isView)
+  if (entry) {
+    navigation.traverseTo(entry.key)
+  } else {
+    const isWayUp = route(pathOf(location.href)).back === path
+    navigation.navigate(`#${path}`, { history: isWayUp ? 'replace' : 'auto' })
+  }
+}
+
 let leave = null
 function open() {
   const focused = document.activeElement
   leave?.()
   quiet()
-  const { name, show, title, back } = route(location.hash.slice(1))
+  const { name, show, title, back } = route(pathOf(location.href))
   document.body.dataset.view = name
   document.title = name === 'home' ? title : `${title} – Die Würfelmaus`
   $('.bar a').hidden = !back
@@ -86,6 +104,13 @@ function open() {
 
 if (cube) {
   window.addEventListener('hashchange', open)
+  $('.bar a').addEventListener('click', (e) => {
+    // With these keys the link opens in a new tab or window.
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault()
+      go(pathOf(e.currentTarget.href))
+    }
+  })
   open()
 }
 
