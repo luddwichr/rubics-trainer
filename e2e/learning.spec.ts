@@ -331,3 +331,31 @@ test('Pippa does not praise the new cube after "Neu anfangen"', async ({ page })
   await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
   await expect(page.getByText('Fertig: Die Blume')).toBeHidden()
 })
+
+for (const [width, height] of [
+  [412, 780],
+  [320, 568],
+  [844, 390],
+] as const) {
+  test(`at ${width}x${height} the next station is in sight, whatever stars are won`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    for (let next = 0; next <= 8; next++) {
+      const stars = Array.from({ length: next }, (_, i) => i)
+      await page.evaluate((won) => localStorage.setItem('wuerfelmaus', JSON.stringify({ stars: won })), stars)
+      await page.goto('./#/lernen')
+      const station = page.getByRole('listitem').nth(next).getByRole('link')
+      await expect(station, `with ${next} stars`).toBeInViewport({ ratio: 1 })
+      await page.goto('./#/')
+      await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
+    }
+  })
+}
+
+test('the list of stations starts at the top when all stars are won', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./')
+  await page.evaluate(() => localStorage.setItem('wuerfelmaus', JSON.stringify({ stars: [0, 1, 2, 3, 4, 5, 6, 7, 8] })))
+  await page.goto('./#/lernen')
+  await expect(page.getByText('Du hast alle Sterne!')).toBeInViewport({ ratio: 1 })
+})

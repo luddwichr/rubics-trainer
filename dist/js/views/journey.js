@@ -42,6 +42,7 @@ export function showJourney({ cube, panel }) {
       STATIONS.map((_, i) => stationEntry(i, { isNext: i === next, isWon: won.includes(i) })),
     ),
   )
+  panel.querySelector('.next')?.scrollIntoView({ block: 'nearest' })
 }
 
 const pageDots = (index, count) =>

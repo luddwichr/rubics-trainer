@@ -731,6 +731,10 @@ main {
   border-radius: var(--radius-l);
   background: var(--paper);
 }
+/* Some room around the next station when it scrolls into sight */
+.stations .next {
+  scroll-margin-block: var(--space-xl);
+}
 .stations .next a {
   border-color: var(--cheese-edge);
   border-bottom-width: var(--border-thick);
