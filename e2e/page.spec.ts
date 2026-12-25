@@ -279,3 +279,52 @@ test('the start page opens the sheet, and its back button leads to the start pag
   await page.getByRole('link', { name: 'Zurück' }).click()
   await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
 })
+
+test('the whole start page fits on a phone without scrolling', async ({ page }) => {
+  // A Pixel 9 with the address bar of the browser
+  await page.setViewportSize({ width: 412, height: 780 })
+  await page.goto('./')
+  await expect(page.getByRole('link', { name: 'Über die App' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.locator('.panel').evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0)
+})
+
+for (const view of ['#/lernen', '#/einstellungen', '#/ueber']) {
+  test(`view "${view}" shows the cube on a tablet, but not on a phone`, async ({ page }) => {
+    const cube = page.getByRole('img', { name: 'Der Zauberwürfel' })
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto(`./${view}`)
+    await expect(cube).toBeVisible()
+    await page.setViewportSize({ width: 412, height: 780 })
+    await expect(page.locator('.panel > *').first()).toBeVisible()
+    await expect(cube).toBeHidden()
+  })
+}
+
+test('a hidden cube takes no work, and turns again once there is room for it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = WebGL2RenderingContext.prototype.clear
+    Object.assign(window, { pictures: 0 })
+    WebGL2RenderingContext.prototype.clear = function (mask) {
+      ;(window as unknown as { pictures: number }).pictures++
+      original.call(this, mask)
+    }
+  })
+  /** How many pictures of the cube the app draws during some frames */
+  const drawn = () =>
+    page.evaluate(async () => {
+      const count = () => (window as unknown as { pictures: number }).pictures
+      const before = count()
+      for (let frame = 0; frame < 10; frame++) {
+        await new Promise(requestAnimationFrame)
+      }
+      return count() - before
+    })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 412, height: 780 })
+  await page.goto('./#/lernen')
+  await expect(page.getByRole('heading', { name: 'Lernen' })).toBeVisible()
+  await expect.poll(drawn).toBe(0)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect.poll(drawn).toBeGreaterThan(5)
+})

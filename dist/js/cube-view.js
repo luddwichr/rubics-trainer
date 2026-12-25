@@ -85,6 +85,11 @@ export class CubeView {
   }
 
   paint(time) {
+    // Some views hide the cube.
+    // The ResizeObserver starts the drawing again.
+    if (!this.canvas.clientWidth) {
+      return
+    }
     if (this.spinning && !this.drag && !calm.matches) {
       this.camera.yaw = HOME.yaw + Math.sin(time / 2600) * 0.45
       this.camera.pitch = HOME.pitch + Math.sin(time / 1900) * 0.12

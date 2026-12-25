@@ -1016,6 +1016,43 @@ main {
     display: none;
   }
 }
+/* Phones held upright: the cube only takes room where it is needed */
+@media (max-width: 479px) {
+  [data-view='home'] main {
+    /* The menu gets all the room it needs, and the cube gets the rest. */
+    grid-template-rows: minmax(min(170px, 34%), 1fr) minmax(0, auto);
+  }
+  [data-view='home'] .panel {
+    gap: var(--space-m);
+    padding-top: var(--space-m);
+  }
+  [data-view='home'] .speaker {
+    width: 68px;
+  }
+  [data-view='home'] .bubble {
+    padding-block: var(--space-m);
+    line-height: var(--leading-snug);
+  }
+  .choices {
+    gap: var(--space-m);
+  }
+  .choice {
+    gap: var(--space-l);
+    padding: var(--space-s) var(--space-l);
+  }
+  .choice span span {
+    font-size: var(--text-s);
+  }
+  :is([data-view='journey'], [data-view='settings'], [data-view='about']) main {
+    display: block;
+  }
+  :is([data-view='journey'], [data-view='settings'], [data-view='about']) .stage {
+    display: none;
+  }
+  :is([data-view='journey'], [data-view='settings'], [data-view='about']) .panel {
+    height: 100%;
+  }
+}
 @media (max-width: 389px) {
   .toolbar {
     gap: var(--space-xs);
