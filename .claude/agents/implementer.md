@@ -15,6 +15,8 @@ This file adds only what is specific to you.
 - If the brief leaves a decision open that affects the outcome (behaviour, words of the mouse, visual design), do not
   guess.
   Stop and report the open question with a recommendation.
+- If missing tooling or configuration slows you down a lot, stop and report it as described in `AGENTS.md`.
+- Keep new tests fast, and compare the times that Playwright prints with the time budget in `AGENTS.md`.
 - Before your report is delivered, a hook formats and runs `npm run test:all`.
   If it fails, the report is refused with the output.
   Fix the failure and report again.
@@ -27,4 +29,5 @@ Keep the report concise:
 - decisions you took on your own, with the reason
 - tests you added or changed
 - texts you recorded again
+- parts of the app, tests or tools that got slower, with times and a proposed fix
 - anything not done, and open questions

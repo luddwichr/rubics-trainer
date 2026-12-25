@@ -44,6 +44,9 @@ Rules for every subagent of the session:
 7. **Decide on the findings**: fix, skip (with reason) or ask the user where it touches a decision.
    Send the fixes to the same implementer with SendMessage, or make them yourself if you wrote the code.
    Review again only after non-trivial fixes.
+   When a finding says that the app, tests or tools got slower and the cause is not obvious, start the `performance-analyst`.
+   Nothing else may run meanwhile, because it would distort the timings.
+   Tell the user what it looks into, and pass on its interim findings.
 8. **Report** to the user: what changed, decisions taken on the way, the findings and what happened to them, new
    recordings
    to listen to, and anything open.

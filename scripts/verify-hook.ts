@@ -163,8 +163,8 @@ function tail(text: string): string {
  * Stop / SubagentStop block the stop.
  * PreToolUse denies the tool call, which is the report of a background subagent.
  */
-function block(input: HookInput, output: string): void {
-  const reason = `npm run test:all failed (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
+function block(input: HookInput, output: string, duration: string): void {
+  const reason = `npm run test:all failed after ${duration} (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
   if (input.hook_event_name === 'PreToolUse') {
     console.log(
       JSON.stringify({
@@ -198,10 +198,14 @@ function verifyTree(input: HookInput): void {
   } else if (last?.ok && onlyMarkdownChanged(last.tree, tree)) {
     remember({ tree, ok: true })
   } else {
+    const start = performance.now()
     const verify = run('npm', ['run', 'test:all'])
+    const duration = `${Math.round((performance.now() - start) / 1000)} s`
     remember({ tree, ok: verify.ok })
-    if (!verify.ok) {
-      block(input, verify.output)
+    if (verify.ok) {
+      console.log(JSON.stringify({ systemMessage: `npm run test:all passed in ${duration} (verify hook).` }))
+    } else {
+      block(input, verify.output, duration)
     }
   }
 }

@@ -23,12 +23,18 @@ Check:
 5. **Words**: is the German correct, short and simple enough for a child in first grade?
 6. **UI**, if the step changes it: explore it with the skill `explore-app`, also at 320 px width.
    Check keyboard use and that nothing scrolls horizontally.
+7. **Speed of the app**, if the step changes what it loads, draws or calculates.
+   Look for work in every frame, drawing that goes on while nothing moves, forced layouts, and more to load at the
+   start.
+8. **Speed of the tests**, if the step changes tests, their setup or the drawing of the cube.
+   Run the changed specs and compare their times with the time budget in `AGENTS.md`.
+   Look for repeated page loads, long solving in e2e tests and variants that belong into unit tests.
 
 To check a suspicion, probe the running app with the skill `explore-app` or run single spec files.
 Do not write your own Playwright configs or specs.
 Do not edit files, and do not commit.
 
-Report the findings ranked by severity (bug / rule violation / nit).
+Report the findings ranked by severity (bug / rule violation / slow app or test / nit).
 Each one needs `file:line`, what is wrong, a concrete failure scenario or rule reference, and a suggested fix.
 Say explicitly if you found nothing in a category.
 Keep it short.

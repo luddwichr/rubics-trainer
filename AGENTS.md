@@ -93,3 +93,16 @@ A trainer for early-reader children who want to solve the magic cube.
 - Follow the skill `implement-step` for implementation steps.
 - Tell the user when a rule in `AGENTS.md`, a skill or an agent definition hinders efficient work.
   Add a concrete suggestion.
+- Stop and ask the user when missing tooling or configuration would make your work much faster or better.
+  Examples are a program, access to a device or a service, or a setting of the dev container.
+  Say what is missing, why it matters for the task at hand, what you expect to gain, and what it costs or risks.
+  Add the exact steps to provide it, and say how to go on without it.
+  Don't stop for small gains, mention those in your report.
+- Watch the speed of the app and of the tooling.
+  The app has to start fast and turn the cube smoothly on a phone, without draining its battery.
+  On the machine of the user, `npm run test:all` takes about 30 seconds and the slowest e2e test about 10 seconds.
+  The verify hook shows the user how long each run took.
+  When a run or a test takes half as long again, or a change makes the app or the tooling clearly slower, tell the user
+  and propose a fix.
+  Rule out first that something else kept the machine busy.
+  Leave a cause that is not obvious to the agent `performance-analyst`.
