@@ -359,3 +359,64 @@ test('the list of stations starts at the top when all stars are won', async ({ p
   await page.goto('./#/lernen')
   await expect(page.getByText('Du hast alle Sterne!')).toBeInViewport({ ratio: 1 })
 })
+
+const FRONT = { low: [0, -1, 1.5], high: [0, 1, 1.5], left: [-1, 0, 1.5], right: [1, 0, 1.5] }
+
+for (const [way, from, to] of [
+  ['up', FRONT.low, FRONT.high],
+  ['down', FRONT.high, FRONT.low],
+] as const) {
+  test(`a swipe ${way} over the cube turns it upside down when the arrow asks for it`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 780 })
+    await page.goto('./#/lernen/8')
+    const words = page.locator('.move-words')
+    await expect(words).toHaveText('auf den Kopf stellen')
+    await swipe(page, from, to)
+    await expect(words).toHaveText('Geschafft!')
+  })
+}
+
+test('short swipes do not add up to a headstand in an exercise with a tip', async ({ page }) => {
+  await page.goto('./#/lernen/8/ueben')
+  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+  const words = page.locator('.move-words')
+  await expect(words).toHaveText('auf den Kopf stellen')
+  const undo = page.getByRole('button', { name: 'Zug zurück' })
+  for (let i = 0; i < 3; i++) {
+    await swipe(page, [0, -0.3, 1.5], [0, 0.3, 1.5])
+    await expect(undo).toBeDisabled()
+  }
+  await swipe(page, FRONT.low, FRONT.high)
+  await expect(undo).toBeEnabled()
+})
+
+test('an interrupted swipe does not turn the cube upside down later', async ({ page }) => {
+  await page.goto('./#/lernen/8/ueben')
+  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+  await expect(page.locator('.move-words')).toHaveText('auf den Kopf stellen')
+  // The system takes over the touch, for example for a gesture of its own.
+  await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        e.stopImmediatePropagation()
+        canvas.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId }))
+      },
+      { capture: true, once: true },
+    )
+  })
+  await swipe(page, FRONT.low, FRONT.high)
+  await swipe(page, [0, -0.3, 1.5], [0, 0.3, 1.5])
+  await expect(page.getByRole('button', { name: 'Zug zurück' })).toBeDisabled()
+})
+
+test('a swipe to the side over the cube turns the whole cube when the arrow asks for it', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 780 })
+  await page.goto('./#/lernen/6')
+  const words = page.locator('.move-words')
+  while (!(await page.getByText('ganzer Würfel nach links').isVisible())) {
+    await page.getByRole('button', { name: 'Weiter' }).click()
+  }
+  await swipe(page, FRONT.right, FRONT.left)
+  await expect(words).toHaveText('Geschafft!')
+})

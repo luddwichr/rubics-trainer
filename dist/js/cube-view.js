@@ -24,6 +24,7 @@ export class CubeView {
     canvas.addEventListener('pointercancel', (e) => {
       if (this.drag?.id === e.pointerId) {
         this.onCancel()
+        this.swingBack()
       }
     })
     new ResizeObserver(() => this.refresh()).observe(canvas)
@@ -229,7 +230,8 @@ export class CubeView {
       if (Math.hypot(dx, dy) < 9) {
         return
       }
-      drag.kind = drag.hit && this.canTurn ? 'turn' : 'look'
+      // While the arrow asks for a turn of the whole cube, a finger on the cube does not turn a single layer.
+      drag.kind = drag.hit && this.canTurn && !this.asksForWholeTurn ? 'turn' : 'look'
       if (drag.kind === 'turn') {
         this.startTurn(dx, dy)
       }
@@ -240,6 +242,14 @@ export class CubeView {
       this.dragCamera(dx, dy)
     }
     this.refresh()
+  }
+
+  get asksForWholeTurn() {
+    return Boolean(this.arrow) && isWholeTurn(MOVES[this.arrow])
+  }
+
+  get asksForHeadstand() {
+    return this.arrow === 'x2'
   }
 
   dragSlice(dx, dy) {
@@ -253,7 +263,8 @@ export class CubeView {
     const { yaw, pitch } = this.drag
     const speed = 4.2 / Math.min(this.canvas.clientWidth, this.canvas.clientHeight)
     this.camera.yaw = yaw + dx * speed
-    this.camera.pitch = Math.max(-STEEPEST, Math.min(STEEPEST, pitch + dy * speed))
+    const steepest = this.asksForHeadstand ? Math.PI : STEEPEST
+    this.camera.pitch = Math.max(-steepest, Math.min(steepest, pitch + dy * speed))
   }
 
   /** Finds the slice that follows the finger. */
@@ -294,7 +305,7 @@ export class CubeView {
     } else if (drag.kind === 'turn') {
       this.finishTurn(drag)
     } else {
-      this.finishLook()
+      this.finishLook(drag)
     }
   }
 
@@ -330,7 +341,12 @@ export class CubeView {
    * The side that faces the user is always "front".
    * So after looking around, the state turns along.
    */
-  finishLook() {
+  finishLook(drag) {
+    const tilt = this.camera.pitch - drag.pitch
+    if (this.asksForHeadstand && Math.abs(tilt) > QUARTER / 2) {
+      this.finishHeadstand(Math.sign(tilt))
+      return
+    }
     const quarters = Math.round((this.camera.yaw - this.rest.yaw) / QUARTER)
     const move = quarters > 0 ? "y'" : 'y'
     const isFree = !this.accepts
@@ -341,8 +357,22 @@ export class CubeView {
       this.setState(apply(this.state, [move]))
       this.onMove?.(move)
     }
-    if (!isFree) {
+    this.swingBack()
+  }
+
+  /** Only a user who turns freely keeps looking from where the finger let go. */
+  swingBack() {
+    if (this.accepts || this.asksForHeadstand) {
       this.swingTo(this.rest)
     }
+  }
+
+  /** The camera has gone around the cube, so it goes back while the state turns, which looks the same. */
+  finishHeadstand(direction) {
+    this.camera.pitch -= direction * Math.PI
+    this.camera.yaw *= -1
+    this.setState(apply(this.state, ['x2']))
+    this.onMove?.('x2')
+    this.swingTo(this.rest)
   }
 }
