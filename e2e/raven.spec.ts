@@ -80,3 +80,10 @@ for (const [width, height] of [
     }
   })
 }
+
+test('the keyboard reaches the raven after the menu of the start page', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Über die App' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(raven(page)).toBeFocused()
+})

@@ -180,7 +180,9 @@ main {
   display: grid;
   grid-template: minmax(0, 43fr) minmax(0, 57fr) / minmax(0, 1fr);
 }
+/* Shown first, but last in the page, so that the keyboard reaches the raven after everything else */
 .stage {
+  order: -1;
   position: relative;
   overflow: hidden;
   container-type: size;
