@@ -5,6 +5,9 @@ import { CLIPS } from '../dist/js/clips.js'
 import { SAY } from '../dist/js/texts.js'
 import { expect, listRecordings, test } from './fixtures'
 
+const answer = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Soll Pippa automatisch vorlesen?' }).getByRole('radio', { name })
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function winStars(page: Page, stars: number[]) {
@@ -80,11 +83,10 @@ for (const [width, height] of [
 
 test('reads by itself until this is turned off, also after a reload', async ({ page }) => {
   await page.goto('./#/einstellungen')
-  const option = page.getByRole('checkbox', { name: 'Pippa liest von allein vor' })
-  await expect(option).toBeChecked()
-  await option.uncheck()
+  await expect(answer(page, 'Ja')).toBeChecked()
+  await answer(page, 'Nein').check()
   await page.reload()
-  await expect(option).not.toBeChecked()
+  await expect(answer(page, 'Nein')).toBeChecked()
 
   const recordings = listRecordings(page)
   await page.getByRole('link', { name: 'Zurück' }).click()
@@ -105,9 +107,17 @@ test('turns the reading off for this visit when the browser stores nothing', asy
     }
   })
   await page.goto('./#/einstellungen')
-  const option = page.getByRole('checkbox', { name: 'Pippa liest von allein vor' })
-  await option.uncheck()
+  await answer(page, 'Nein').check()
   await page.getByRole('link', { name: 'Zurück' }).click()
   await page.getByRole('link', { name: 'Einstellungen' }).click()
-  await expect(option).not.toBeChecked()
+  await expect(answer(page, 'Nein')).toBeChecked()
+})
+
+test('reads by itself again after this is turned back on', async ({ page }) => {
+  await page.goto('./#/einstellungen')
+  await answer(page, 'Nein').check()
+  await answer(page, 'Ja').check()
+  const recordings = listRecordings(page)
+  await page.goto('./#/lernen')
+  await expect.poll(() => recordings.at(-1)).toContain(CLIPS[SAY.journeyStart])
 })

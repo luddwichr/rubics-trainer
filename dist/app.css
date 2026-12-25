@@ -583,18 +583,43 @@ main {
 
 /* Settings */
 
-.option {
+.toggle {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.toggle legend {
+  margin-bottom: var(--space-m);
+  padding: 0;
+}
+.toggle label {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--space-l);
+  justify-content: center;
+  gap: var(--space-m);
   min-height: var(--touch-l);
+  border: var(--border-thin) solid var(--line);
+  background: var(--paper);
+  font-weight: 700;
   cursor: pointer;
 }
-.option input {
-  flex: none;
+.toggle label:first-of-type {
+  border-radius: var(--radius-l) 0 0 var(--radius-l);
+}
+.toggle label:last-of-type {
+  border-radius: 0 var(--radius-l) var(--radius-l) 0;
+}
+.toggle label:has(:checked) {
+  border-color: var(--cheese-edge);
+  background: var(--cheese);
+}
+.toggle input {
   width: var(--space-2xl);
   height: var(--space-2xl);
   margin: 0;
+  accent-color: var(--ink);
 }
 
 /* About the app */

@@ -8,15 +8,27 @@ import { button, buttons, el } from '../ui.js'
 
 const STARS = LESSONS.length + 1 // the first meeting with the mouse wins one, too
 
+function readingToggle() {
+  const choice = (text, on) =>
+    el(
+      'label',
+      {},
+      el('input', { type: 'radio', name: 'reading', checked: readsAloud() === on, onchange: () => setReadsAloud(on) }),
+      text,
+    )
+  return el(
+    'fieldset',
+    { class: 'toggle' },
+    el('legend', {}, 'Soll Pippa automatisch vorlesen?'),
+    choice('Ja', true),
+    choice('Nein', false),
+  )
+}
+
 export function showSettings({ cube, panel }) {
   cube.setState(SOLVED)
   cube.spinning = true
 
-  const reading = el('input', {
-    type: 'checkbox',
-    checked: readsAloud(),
-    onchange: () => setReadsAloud(reading.checked),
-  })
   const status = el('p', { 'aria-live': 'polite', tabindex: '-1' })
   const actions = buttons()
   const remove = button('Sterne löschen', ask)
@@ -46,5 +58,5 @@ export function showSettings({ cube, panel }) {
   }
 
   showStars()
-  panel.append(el('label', { class: 'option' }, reading, 'Pippa liest von allein vor'), status, actions)
+  panel.append(readingToggle(), status, actions)
 }
