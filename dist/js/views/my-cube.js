@@ -215,7 +215,7 @@ function noCamera({ cube, panel, open }) {
 
 /* Painting */
 
-function paint({ cube, panel, open }, scanned) {
+function paint({ cube, panel, open, quiet }, scanned) {
   let color = 'w'
   let text = scanned ? SAY.checkScan : SAY.paint
   cube.setState(scanned ?? BLANK)
@@ -231,6 +231,8 @@ function paint({ cube, panel, open }, scanned) {
     const problem = findProblem(cube.state)
     if (problem) {
       text = problemText(problem)
+      // So that the same problem is read out again
+      quiet()
       render()
     } else {
       open(solveTogether, { state: cube.state })

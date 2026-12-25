@@ -1,7 +1,9 @@
 import type { Locator, Page } from '@playwright/test'
 // @ts-expect-error The app is plain JavaScript without types.
 import { B, D, F, L, R, SOLVED, U, apply, parse } from '../dist/js/cube.js'
-import { RIGHT, expect, swipe, test, turnUntil } from './fixtures'
+// @ts-expect-error The app is plain JavaScript without types.
+import { CLIPS } from '../dist/js/clips.js'
+import { RIGHT, expect, listRecordings, swipe, test, turnUntil } from './fixtures'
 
 const MIXED: (keyof typeof STICKER)[] = apply(SOLVED, parse("R U F' L D' B R' U' F L' D B'"))
 const SIDES: number[] = [F, R, B, L, U, D] // the order in which the app asks for the sides
@@ -56,6 +58,9 @@ async function showCube(page: Page, sides = SHOWN) {
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
 }
+
+/** The file with the recording of the text that starts like this */
+const recordingOf = (start: string) => Object.entries<string>(CLIPS).find(([text]) => text.startsWith(start))![1]
 
 /** Every single sticker counts, and the page shows them only as a drawing. */
 const savedCube = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('wuerfelmaus')!).mine.state)
@@ -129,6 +134,19 @@ test('explains what is wrong with a painted cube', async ({ page }) => {
   await page.getByRole('button', { name: 'Selbst anmalen' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.getByText('Ein paar Felder sind noch grau.')).toBeVisible()
+})
+
+test('reads out again what is wrong when the user taps "Fertig" again', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).click()
+  const recordings = listRecordings(page)
+  const timesRead = () =>
+    recordings.filter((url) => url.endsWith(recordingOf('Ein paar Felder sind noch grau.'))).length
+  const done = page.getByRole('button', { name: 'Fertig' })
+  await done.click()
+  await expect.poll(timesRead).toBe(1)
+  await done.click()
+  await expect.poll(timesRead).toBe(2)
 })
 
 test('the photos and the colors are big enough to tap on small phones', async ({ page }) => {
