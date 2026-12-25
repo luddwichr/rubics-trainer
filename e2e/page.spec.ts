@@ -83,10 +83,12 @@ test('pressing a button does not move what is around it', async ({ page }) => {
     page.locator('.panel > *').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top))
   await page.keyboard.press('r')
   await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+  const buttonTop = () => button.evaluate((node) => node.getBoundingClientRect().top)
   const before = await tops()
+  const restingTop = await buttonTop()
   await button.hover()
   await page.mouse.down()
-  await expect(button).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 3)')
+  await expect.poll(buttonTop).toBeCloseTo(restingTop + 3)
   expect(await tops()).toEqual(before)
 })
 

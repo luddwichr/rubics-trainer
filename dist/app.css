@@ -30,6 +30,7 @@
   --blank: #dbe3ee;
   --cheese: #ffc933;
   --cheese-edge: #d79a00;
+  --cheese-light: #fff1c2;
   --pink: #ef7f9f;
   --frame: #d400c8;
   --y: #ffcc05;
@@ -460,24 +461,29 @@ main {
 .button {
   --edge: var(--line);
   --press: 3px;
+  --height: var(--touch-l);
   position: relative;
   flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-m);
-  min-height: var(--touch-l);
+  min-height: calc(var(--height) + var(--press));
+  /* The thick edge reaches into the gap below */
+  margin-bottom: calc(-1 * var(--press));
   padding: var(--space-s) var(--space-xl);
   border: var(--border-thin) solid var(--edge);
+  /* Not a shadow below the border, because some screens show a gap between the two */
+  border-bottom-width: calc(var(--border-thin) + var(--press));
   border-radius: var(--radius-l);
-  /* Not a thicker border: pressing the button must not move what is around it */
-  box-shadow: 0 var(--press) var(--edge);
   background: var(--paper);
   font-weight: 700;
 }
 .button:active:not(:disabled) {
-  transform: translateY(var(--press));
-  box-shadow: none;
+  /* The margin replaces the thick edge, so that nothing around the button moves */
+  min-height: var(--height);
+  margin-top: var(--press);
+  border-bottom-width: var(--border-thin);
 }
 /*
  * The pressed button has moved down.
@@ -490,7 +496,7 @@ main {
 }
 .button.main {
   flex-basis: 100%;
-  min-height: var(--touch-xl);
+  --height: var(--touch-xl);
   --edge: var(--cheese-edge);
   background: var(--cheese);
   font-size: var(--text-l);
@@ -510,12 +516,13 @@ main {
 /* The task is done or the mouse has read everything, and this button leads on */
 @media (prefers-reduced-motion: no-preference) {
   .button.call {
-    animation: call 0.6s ease-in-out infinite alternate;
+    animation: call 0.8s ease-in-out infinite alternate;
   }
 }
+/* Only the color changes, because edges that move this slowly visibly jump from pixel to pixel */
 @keyframes call {
   to {
-    scale: 1.04;
+    background: var(--cheese-light);
   }
 }
 .toolbar {
@@ -533,7 +540,7 @@ main {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  min-height: var(--touch-xl);
+  --height: var(--touch-xl);
   padding: var(--space-xs) var(--space-s);
   font-size: var(--text-xs);
 }
