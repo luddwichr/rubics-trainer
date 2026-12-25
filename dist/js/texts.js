@@ -34,6 +34,7 @@ export const COLOR_NAMES = { y: 'Gelb', w: 'Weiß', g: 'Grün', o: 'Orange', b: 
 
 export const TRICK_NAMES = {
   lift: 'Der Fahrstuhl',
+  liftBack: 'Der Fahrstuhl rückwärts',
   changeRight: 'Umsteigen nach rechts',
   changeLeft: 'Umsteigen nach links',
   door: 'Die Haustür',
@@ -62,6 +63,8 @@ export const STEP_TEXTS = {
     'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz ist zwischen den zwei anderen Farben der Ecke.',
   cornerLift: 'Jetzt fährt der Fahrstuhl: hoch, nach links, runter, nach rechts.',
   cornerLiftAgain: 'Die Ecke sitzt noch nicht richtig. Fahre noch einmal Fahrstuhl.',
+  liftBack: 'Du kennst die Abkürzung! Fahre weiter: hoch, nach rechts, runter.',
+  liftBackAgain: 'Fahre noch einmal rückwärts.',
   cornerStuckHold: 'Diese Ecke sitzt unten falsch. Drehe den ganzen Würfel, bis die Ecke vorne rechts ist.',
   cornerStuck: 'Hole die Ecke mit dem Fahrstuhl nach oben.',
 

@@ -61,7 +61,13 @@ export class Guide {
   }
 
   accepts(move) {
-    return !this.finished && (move === this.expected || (!this.isLost && this.isTwiceTheOtherWay(move)))
+    const isOtherWay = () => !this.isLost && (this.isTwiceTheOtherWay(move) || this.isShortcut(move))
+    return !this.finished && (move === this.expected || isOtherWay())
+  }
+
+  /** Whether the user starts to ride the lift backwards where that is shorter */
+  isShortcut(move) {
+    return this.moveIndex === 0 && this.step.shortcut?.steps[0].moves[0] === move
   }
 
   /** Tells the guide about a move that was made, and how the cube looks now. */
@@ -88,12 +94,19 @@ export class Guide {
     this.steps = this.steps.map((step) => (step === this.step ? { ...step, moves } : step))
   }
 
+  takeShortcut() {
+    const { steps, replaces } = this.step.shortcut
+    this.steps = this.steps.toSpliced(this.stepIndex, replaces, ...steps)
+  }
+
   goOn(move, state) {
     if (this.isLost) {
       this.wayBack = this.wayBack.slice(0, -1)
       return
     }
-    if (move !== this.expected) {
+    if (this.isShortcut(move)) {
+      this.takeShortcut()
+    } else if (move !== this.expected) {
       this.turnTwiceWith(move)
     }
     this.moveIndex++

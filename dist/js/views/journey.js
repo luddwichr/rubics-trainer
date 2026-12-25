@@ -1,15 +1,17 @@
 // The way through all stations, and the station itself: some pages of story, then an exercise.
 
 import { Game } from '../game.js'
-import { FIRST_MEETING, LESSONS, exerciseFor } from '../lessons.js'
+import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor } from '../lessons.js'
 import { TRICK_PARTS } from '../solver.js'
 import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
 import { button, confetti, el, icon, moveStrip, roofPictures, showMoves, speech, star, toolbar } from '../ui.js'
 
-const STATIONS = [FIRST_MEETING, ...LESSONS]
+const WITH_STAR = [FIRST_MEETING, ...LESSONS]
+const STATIONS = [...WITH_STAR, SHORTCUT]
+export const hasExercise = (number) => number > 0 && number <= LESSONS.length
 export const isStation = (number) => Number.isInteger(number) && number >= 0 && number < STATIONS.length
-export const stationTitle = (number) => STATIONS[number].title
+export const stationTitle = (number) => `${hasExercise(number) ? `${number}. ` : ''}${STATIONS[number].title}`
 const exercisePath = (number) => `/lernen/${number}/ueben`
 
 function stationEntry(number, { isNext, isWon }) {
@@ -21,16 +23,20 @@ function stationEntry(number, { isNext, isWon }) {
     el(
       'a',
       { href: `#${path}` },
-      el('span', { class: 'number', 'aria-hidden': 'true' }, number === 0 ? icon('next') : String(number)),
+      el(
+        'span',
+        { class: 'number', 'aria-hidden': 'true' },
+        hasExercise(number) ? String(number) : icon(number ? 'bulb' : 'next'),
+      ),
       el('span', { class: 'station-text' }, el('strong', {}, title), el('span', {}, short)),
-      star(isWon),
+      number < WITH_STAR.length && star(isWon),
     ),
   )
 }
 
 export function showJourney({ cube, panel }) {
   const won = starsWon()
-  const next = STATIONS.findIndex((_, i) => !won.includes(i))
+  const next = WITH_STAR.findIndex((_, i) => !won.includes(i))
   const all = next < 0
   cube.setState(STATIONS[all ? 0 : next].pages[0].cube)
   cube.spinning = true
@@ -55,6 +61,7 @@ const pageDots = (index, count) =>
 export function showStation({ cube, panel, go }, number) {
   const { pages } = STATIONS[number]
   const { exercise, page: lastPage = 0 } = placeIn(number)
+  const lastLabel = hasExercise(number) ? 'Jetzt du!' : number ? 'Fertig' : 'Weiter'
   let index = 0
   let done = 0
   cube.accepts = (move) => pages[index].moves?.[done] === move
@@ -94,8 +101,11 @@ export function showStation({ cube, panel, go }, number) {
       winStar(0)
       confetti()
       go('/lernen/1')
-    } else {
+    } else if (hasExercise(number)) {
       go(exercisePath(number))
+    } else {
+      forgetPlace()
+      go('/lernen')
     }
   }
 
@@ -104,7 +114,7 @@ export function showStation({ cube, panel, go }, number) {
     const isTurning = done < moves.length
     const isLast = index === pages.length - 1
     const nextKind = isTurning ? 'plain' : moves.length ? 'main call' : 'main'
-    const next = button(isLast && number ? 'Jetzt du!' : 'Weiter', goOn, { kind: nextKind, iconName: 'next' })
+    const next = button(isLast ? lastLabel : 'Weiter', goOn, { kind: nextKind, iconName: 'next' })
     const words = speech(text, () => !moves.length && next.classList.add('call'))
     const turns = moves.length ? moveStrip(moves, done, TRICK_PARTS[trick]) : ''
     cube.canTurn = isTurning

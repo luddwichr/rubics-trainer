@@ -14,9 +14,9 @@ From another directory, the CLI looks for Chrome and fails.
    If the port is in use, the server is already running.
 2. `npx playwright cli open http://127.0.0.1:4174/rubics-trainer/`, then `npx playwright cli resize 390 844` for a phone.
    The narrowest supported width is 320.
-3. Views by address: `#/lernen`, `#/lernen/<0-8>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
-   `#/merkzettel`,
-   `#/einstellungen`, `#/ueber`.
+3. Views by address: `#/lernen`, `#/lernen/<0-9>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
+   `#/merkzettel`, `#/einstellungen`, `#/ueber`.
+   Number 9 is the shortcut, which has no exercise.
    `npx playwright cli --raw eval "() => { location.hash = '/spielen' }"` changes the view.
 4. Stars and unfinished cubes are in `localStorage` under `wuerfelmaus`, e.g. `{"stars":[0,1,2]}`.
    Set it with `eval`, then reload.

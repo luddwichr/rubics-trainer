@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   CORNERS,
+  D,
   EDGES,
   F,
   MOVES,
+  SOLVED,
   STICKERS,
   apply,
   center,
@@ -12,19 +14,20 @@ import {
   findPiece,
   homeColor,
   inverse,
+  inverseAll,
   isSolved,
   sameColors,
   scramble,
   slotDone,
 } from '../dist/js/cube.js'
 import { Guide } from '../dist/js/guide.js'
-import { FIRST_MEETING, LESSONS, exerciseFor, helpPage, trickPages } from '../dist/js/lessons.js'
-import { STAGE_COUNT, solve, stagesDone } from '../dist/js/solver.js'
+import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor, helpPage, trickPages } from '../dist/js/lessons.js'
+import { STAGE_COUNT, TRICKS, solve, stagesDone } from '../dist/js/solver.js'
 import { MOVE_TEXTS, STEP_TEXTS } from '../dist/js/texts.js'
 import { CLIPS } from '../scripts/tts/spoken.ts'
 import { scrambled, seededRandom } from './helpers.js'
 
-const pages = [FIRST_MEETING, ...LESSONS].flatMap((lesson) => lesson.pages)
+const pages = [FIRST_MEETING, ...LESSONS, SHORTCUT].flatMap((lesson) => lesson.pages)
 /** The same cube on every call, whichever tests ran before */
 function exercise(stage) {
   const random = seededRandom(1)
@@ -88,7 +91,7 @@ describe('lessons', () => {
 
   it('sentences stay short enough for first readers', () => {
     const spoken = Object.keys(CLIPS)
-    const onlyRead = LESSONS.flatMap(({ summary, help = [] }) => [summary, help].flat())
+    const onlyRead = [...LESSONS, SHORTCUT].flatMap(({ summary, help = [] }) => [summary, help].flat())
     for (const text of [...spoken, ...onlyRead]) {
       for (const sentence of text.split(/(?<=[.!?:])\s/)) {
         assert.ok(sentence.split(' ').length <= 13, sentence)
@@ -145,6 +148,17 @@ describe('lessons', () => {
   it('the pages about the change start with green in front', () => {
     for (const { cube, text } of LESSONS[3].pages) {
       assert.equal(center(cube, F), 'g', text)
+    }
+  })
+
+  it('the pages about the shortcut start with white or yellow in front and turn it to the bottom', () => {
+    const tricks = SHORTCUT.pages.filter(({ trick }) => trick)
+    assert.equal(tricks.length, 2)
+    for (const { cube, piece, moves, text } of tricks) {
+      const down = center(cube, D)
+      const sticker = findPiece(cube, piece).find((i) => cube[i] === down)
+      assert.equal(STICKERS[sticker].face, F, text)
+      assert.equal(apply(cube, moves)[CORNERS[4][0]], down, text)
     }
   })
 
@@ -259,6 +273,63 @@ describe('Guide', () => {
     followUntil(restored, state, () => restored.step.text !== 'petalRoom')
     assert.equal(restored.planNumber, planNumber)
     assert.equal(restored.step.text, 'petalMiddle')
+  })
+
+  const rides = (count) => Array(count).fill(TRICKS.lift).flat()
+  const cornerAfter = (count) => apply(SOLVED, inverseAll(rides(count)))
+  /** Makes all moves, each of which the guide has to accept. */
+  function followAll(guide, state, moves) {
+    for (const move of moves) {
+      assert.ok(guide.accepts(move), move)
+      state = apply(state, [move])
+      guide.follow(move, state)
+    }
+    return state
+  }
+
+  it('goes along when the user rides the lift backwards instead of five times', () => {
+    const mixed = cornerAfter(5)
+    const guide = new Guide(mixed)
+    assert.equal(guide.step.text, 'cornerLift')
+    const { planNumber } = guide
+    const state = followAll(guide, mixed, TRICKS.liftBack)
+    assert.ok(stagesDone(state) > 2)
+    assert.equal(guide.planNumber, planNumber + 1)
+  })
+
+  it('goes along when the user rides backwards twice in the headstand, and goes on with the next corner', () => {
+    const twists = [...rides(4), 'D', ...rides(2), "D'"]
+    const mixed = apply(apply(SOLVED, ['x2']), inverseAll(twists))
+    const guide = new Guide(mixed)
+    assert.equal(guide.step.text, 'twistLift')
+    const state = followAll(guide, mixed, [...TRICKS.liftBack, ...TRICKS.liftBack])
+    assert.equal(guide.step.text, 'twistNext')
+    assert.ok(isSolved(followUntil(guide, state, () => guide.finished)))
+  })
+
+  it('shows the way back after a wrong move in the lift backwards, also when it was stored in between', () => {
+    const mixed = cornerAfter(5)
+    const guide = new Guide(mixed)
+    const [first, second, ...rest] = TRICKS.liftBack
+    const state = followAll(guide, mixed, [first, second])
+    const restored = Guide.restore(JSON.parse(JSON.stringify(guide)))
+    restored.follow('F', apply(state, ['F']))
+    assert.ok(restored.isLost)
+    assert.ok(stagesDone(followAll(restored, apply(state, ['F']), ["F'", ...rest])) > 2)
+  })
+
+  it('a copy from before the lift backwards still shows the simple way', () => {
+    const mixed = cornerAfter(5)
+    const guide = new Guide(mixed)
+    const copy = guide.copy()
+    followAll(guide, mixed, TRICKS.liftBack.slice(0, 1))
+    assert.equal(copy.expected, 'R')
+  })
+
+  it('does not go along with the lift backwards where it is not shorter', () => {
+    for (const count of [1, 3]) {
+      assert.ok(!new Guide(cornerAfter(count)).accepts('U'), String(count))
+    }
   })
 
   it('stops at the goal of an exercise', () => {

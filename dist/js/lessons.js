@@ -25,7 +25,7 @@ import {
 } from './cube.js'
 import { TRICKS, solve, stagesDone } from './solver.js'
 
-const { lift, liftLeft, changeRight, changeLeft, door, carousel, swap } = TRICKS
+const { lift, liftBack, liftLeft, changeRight, changeLeft, door, carousel, swap } = TRICKS
 const before = (moves, state = SOLVED) => apply(state, inverseAll(moves))
 /** A change turns the whole cube, so the finished cube is turned as well to have green in front at the start. */
 const beforeChange = (moves) =>
@@ -121,6 +121,42 @@ export const FIRST_MEETING = {
   ],
 }
 
+const secondTwist = apply(headstandStart, [...times(lift, 2), 'D'])
+
+/** An extra for users who know the lift well. It has no exercise and no star. */
+export const SHORTCUT = {
+  title: 'Die Abkürzung',
+  short: 'Extra: Der Fahrstuhl fährt rückwärts',
+  summary: 'Weiß ist vorne? Fahre einmal rückwärts. Beim Kopfstand: Gelb ist vorne? Fahre zweimal rückwärts.',
+  sheetPage: 1,
+  pages: [
+    {
+      text: 'Kennst du den Fahrstuhl schon gut? Dann zeige ich dir eine Abkürzung. Schaue auf die weiße Ecke. Das Weiß ist vorne.',
+      cube: only(before(liftBack), ground),
+      piece: ['w', 'g', 'o'],
+    },
+    {
+      text: 'Vorwärts brauchst du hier fünf Fahrten. Rückwärts reicht eine Fahrt! Sprich laut mit: nach links, hoch, nach rechts, runter.',
+      cube: only(before(liftBack), ground),
+      piece: ['w', 'g', 'o'],
+      moves: liftBack,
+      trick: 'liftBack',
+    },
+    {
+      text: 'Ist das Weiß an der Seite oder oben? Dann fahre vorwärts, so wie immer.',
+      cube: only(before(lift), ground),
+      piece: ['w', 'g', 'o'],
+    },
+    {
+      text: 'Die Abkürzung hilft auch beim Kopfstand. Ist das Gelb der Ecke vorne? Dann fahre zweimal rückwärts.',
+      cube: secondTwist,
+      piece: colorsOf(secondTwist, CORNERS[4]),
+      moves: times(liftBack, 2),
+      trick: 'liftBack',
+    },
+  ],
+}
+
 export const LESSONS = [
   {
     title: 'Die Blume',
@@ -211,6 +247,7 @@ export const LESSONS = [
       'Der Platz ist zwischen den zwei anderen Farben der Ecke.',
       'Fahre Fahrstuhl, bis die Ecke richtig sitzt.',
     ],
+    shortcut: SHORTCUT,
     help: 'Oben ist keine weiße Ecke? Halte die falsche Ecke unten vorne rechts. Fahre einmal Fahrstuhl.',
     sheetPage: 4,
     pages: [
@@ -465,7 +502,7 @@ export const LESSONS = [
       },
       {
         text: 'Und wieder Fahrstuhl fahren, bis das Gelb nach unten zeigt. Hier brauchst du vier Fahrten.',
-        cube: apply(headstandStart, [...times(lift, 2), 'D']),
+        cube: secondTwist,
         moves: times(lift, 4),
         trick: 'lift',
       },

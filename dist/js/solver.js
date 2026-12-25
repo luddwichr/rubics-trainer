@@ -17,6 +17,7 @@ import {
   findPiece,
   homeColor,
   inverse,
+  inverseAll,
   isSolved,
   parse,
   sameColors,
@@ -29,6 +30,7 @@ const LIFT_LEFT = parse("L' U' L U")
 /** The parts of each trick, which the pictures of its moves keep apart */
 export const TRICK_PARTS = {
   lift: [LIFT_RIGHT],
+  liftBack: [inverseAll(LIFT_RIGHT)],
   liftLeft: [LIFT_LEFT],
   changeRight: [['U'], LIFT_RIGHT, ['y'], LIFT_LEFT],
   changeLeft: [["U'"], LIFT_LEFT, ["y'"], LIFT_RIGHT],
@@ -110,13 +112,27 @@ class Plan {
   }
   /** Rides the lift until the check holds. */
   addLifts(text, piece, check) {
+    const first = this.steps.length
     for (let count = 1; count <= 6; count++) {
       this.add(count === 1 ? text : `${text}Again`, TRICKS.lift, piece)
       if (check(this.state)) {
+        this.addShortcut(first, count)
         return
       }
     }
     throw new Error('The lift does not lead there')
+  }
+  /**
+   * Six rides lead back to the start, so for more than three it is shorter to ride backwards.
+   * The first ride knows the steps that can replace all of them.
+   */
+  addShortcut(first, count) {
+    if (count > 3) {
+      const { piece } = this.steps[first]
+      const texts = ['liftBack', 'liftBackAgain'].slice(0, 6 - count)
+      const steps = texts.map((text) => ({ text, moves: TRICKS.liftBack, piece }))
+      this.steps[first].shortcut = { steps, replaces: count }
+    }
   }
   /** Rides both lifts, with a step for each part. */
   addChange(text, trick, piece) {

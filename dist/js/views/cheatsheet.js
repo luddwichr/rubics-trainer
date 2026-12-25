@@ -107,6 +107,17 @@ function trials(cube) {
   }
 }
 
+function shortcutPart({ title, summary, pages, sheetPage }, example) {
+  const page = pages[sheetPage]
+  return el(
+    'div',
+    { class: 'shortcut' },
+    el('h3', {}, TRICK_NAMES[page.trick]),
+    el('p', {}, summary),
+    example(`${title}, ${TRICK_NAMES[page.trick]}`, page, trickStrip(page.trick)),
+  )
+}
+
 export function showCheatsheet({ cube, panel }) {
   cube.spinning = true
   const example = trials(cube)
@@ -125,7 +136,7 @@ export function showCheatsheet({ cube, panel }) {
       'ol',
       { class: 'sheet' },
       LESSONS.map((lesson, i) => {
-        const { title, summary, help, pages, sheetPage } = lesson
+        const { title, summary, help, shortcut, pages, sheetPage } = lesson
         const { cube: state, piece, pictures } = pages[sheetPage]
         return el(
           'li',
@@ -147,6 +158,7 @@ export function showCheatsheet({ cube, panel }) {
             el('h3', {}, TRICK_NAMES[page.trick]),
             example([...new Set([title, TRICK_NAMES[page.trick]])].join(', '), page, trickStrip(page.trick)),
           ]),
+          shortcut && shortcutPart(shortcut, example),
           help &&
             el(
               'div',

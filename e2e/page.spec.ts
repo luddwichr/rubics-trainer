@@ -22,6 +22,7 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
       await expect(page.getByRole('heading', { name: 'Umsteigen nach rechts' })).toBeVisible()
     },
   },
+  { view: '#/lernen/9' },
   { view: '#/lernen/3/ueben' },
   { view: '#/lernen/3/ueben', screen: 'with a tip', prepare: (page) => tap(page, 'Tipp') },
   {
@@ -127,8 +128,8 @@ for (const { format, width, height } of [
     await page.setViewportSize({ width, height })
     await expect(page.getByRole('button')).toHaveCount(0)
     await expect(page.getByRole('img', { name: 'Der Zauberwürfel' })).toBeHidden()
-    await expect(page.locator('.strip')).toHaveCount(8)
-    await expect(page.locator('.strip').filter({ visible: true })).toHaveCount(7)
+    await expect(page.locator('.strip')).toHaveCount(9)
+    await expect(page.locator('.strip').filter({ visible: true })).toHaveCount(8)
     for (const station of await page.locator('.sheet > li').all()) {
       await expect(station).toHaveCSS('break-inside', 'avoid')
       expect((await station.boundingBox())!.height).toBeLessThan(height)
@@ -192,7 +193,7 @@ for (const width of [320, 390]) {
 
 test('the sheet lets the user try every trick and every help', async ({ page }) => {
   await page.goto('./#/merkzettel')
-  await expect(page.getByRole('button', { name: 'Ausprobieren' })).toHaveCount(13)
+  await expect(page.getByRole('button', { name: 'Ausprobieren' })).toHaveCount(14)
   await expect(page.getByRole('button', { name: 'Klappt es nicht?' })).toHaveCount(4)
 })
 

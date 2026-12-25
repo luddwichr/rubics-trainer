@@ -121,7 +121,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height })
     const next = page.getByRole('button', { name: 'Weiter' })
     let tricks = 0
-    for (let station = 3; station <= 8; station++) {
+    for (let station = 3; station <= 9; station++) {
       await page.goto(`./#/lernen/${station}`)
       await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
@@ -141,7 +141,7 @@ for (const [width, height] of [
         }
       }
     }
-    expect(tricks, 'trick pages').toBe(15)
+    expect(tricks, 'trick pages').toBe(17)
   })
 }
 
@@ -195,6 +195,26 @@ for (let station = 1; station <= 8; station++) {
     await expect(page.getByRole('listitem').nth(station).getByRole('img', { name: 'geschafft' })).toBeVisible()
   })
 }
+
+test('the shortcut is an extra without a star or an exercise, and leads back to the stations', async ({ page }) => {
+  await page.goto('./#/lernen')
+  const entry = page.getByRole('listitem').filter({ hasText: 'Die Abkürzung' })
+  await expect(entry.getByRole('img')).toHaveCount(0)
+  await entry.getByRole('link').click()
+  await expect(page.getByRole('heading', { name: 'Die Abkürzung' })).toBeVisible()
+  const next = page.getByRole('button', { name: 'Weiter' })
+  while (await next.isVisible()) {
+    await next.click()
+  }
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await expect(page.getByRole('heading', { name: 'Lernen' })).toBeVisible()
+})
+
+test('the address of an exercise for the shortcut shows its first page', async ({ page }) => {
+  await page.goto('./#/lernen/9/ueben')
+  await expect(page.getByRole('heading', { name: 'Die Abkürzung' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+})
 
 test('a turn that is still running does not count on the next page', async ({ page }) => {
   await page.goto('./#/lernen/1')

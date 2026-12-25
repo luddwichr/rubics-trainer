@@ -7,7 +7,7 @@ import { join } from 'node:path'
 // @ts-expect-error The app is plain JavaScript without types.
 import { COLORS } from '../../dist/js/cube.js'
 // @ts-expect-error
-import { FIRST_MEETING, LESSONS } from '../../dist/js/lessons.js'
+import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../dist/js/lessons.js'
 // @ts-expect-error
 import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../dist/js/texts.js'
 
@@ -22,7 +22,7 @@ const problems = [
 
 const MOUSE_TEXTS = new Set<string>([
   ...Object.values<string>(SAY),
-  ...[FIRST_MEETING, ...lessons].flatMap(({ pages }: Pick<Lesson, 'pages'>) => pages.map(({ text }) => text)),
+  ...[FIRST_MEETING, ...lessons, SHORTCUT].flatMap(({ pages }: Pick<Lesson, 'pages'>) => pages.map(({ text }) => text)),
   ...lessons.map(({ goal }) => goal),
   ...lessons.map(({ title }) => nextText(title)),
   // After the last stage the cube is finished, and the mouse says something else.

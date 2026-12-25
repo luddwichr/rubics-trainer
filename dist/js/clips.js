@@ -109,6 +109,13 @@ export const CLIPS = {
     '9b5e377ae6882810.mp3',
   'Und wieder Fahrstuhl fahren, bis das Gelb nach unten zeigt. Hier brauchst du vier Fahrten.': '1ce82333c29d4867.mp3',
   'Alle Ecken sind richtig? Dann drehe unten, bis alles passt. Tadaa!': '6a793b17a2aa73d8.mp3',
+  'Kennst du den Fahrstuhl schon gut? Dann zeige ich dir eine Abkürzung. Schaue auf die weiße Ecke. Das Weiß ist vorne.':
+    'bed79f3f9188a269.mp3',
+  'Vorwärts brauchst du hier fünf Fahrten. Rückwärts reicht eine Fahrt! Sprich laut mit: nach links, hoch, nach rechts, runter.':
+    'e5bf0e32eb16e9f7.mp3',
+  'Ist das Weiß an der Seite oder oben? Dann fahre vorwärts, so wie immer.': '72f7bb88ab10c693.mp3',
+  'Die Abkürzung hilft auch beim Kopfstand. Ist das Gelb der Ecke vorne? Dann fahre zweimal rückwärts.':
+    'c290fc28b3672387.mp3',
   'Mache eine Blume: Rund um die gelbe Mitte sind vier weiße Blätter.': '09b3343da6c16b8a.mp3',
   'Bringe alle vier weißen Blätter nach unten. Jedes Blatt muss auch zur Mitte seiner Seite passen.':
     '77738721319c3b35.mp3',
@@ -151,6 +158,8 @@ export const CLIPS = {
     'aefa1e9d3ba5b05f.mp3',
   'Jetzt fährt der Fahrstuhl: hoch, nach links, runter, nach rechts.': 'bb457cebc19d02a4.mp3',
   'Die Ecke sitzt noch nicht richtig. Fahre noch einmal Fahrstuhl.': 'f4f9c3c077e74446.mp3',
+  'Du kennst die Abkürzung! Fahre weiter: hoch, nach rechts, runter.': '3dbb61a1be0abd13.mp3',
+  'Fahre noch einmal rückwärts.': '7e62171a8996c33a.mp3',
   'Diese Ecke sitzt unten falsch. Drehe den ganzen Würfel, bis die Ecke vorne rechts ist.': '5ddb5f28c68f65f1.mp3',
   'Hole die Ecke mit dem Fahrstuhl nach oben.': '70f4827f6a049e29.mp3',
   'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe zuerst den ganzen Würfel.':

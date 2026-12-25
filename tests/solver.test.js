@@ -230,6 +230,26 @@ describe('solver', () => {
     )
   })
 
+  it('riding the lift backwards leads to the same cube as the rides it replaces', () => {
+    const texts = new Set()
+    for (let seed = 0; seed < 20; seed++) {
+      let state = scrambled(seed)
+      const { steps } = solve(state)
+      steps.forEach(({ shortcut, text, moves }, i) => {
+        if (shortcut) {
+          texts.add(text)
+          const movesOf = (part) => part.flatMap((step) => step.moves)
+          const rides = movesOf(steps.slice(i, i + shortcut.replaces))
+          const back = movesOf(shortcut.steps)
+          assert.ok(back.length < rides.length)
+          assert.deepEqual(apply(state, back), apply(state, rides))
+        }
+        state = apply(state, moves)
+      })
+    }
+    assert.deepEqual([...texts].toSorted(), ['cornerLift', 'twistLift'])
+  })
+
   it('leaves a cube on its head for the last corners', () => {
     const upsideDown = apply(solve(scrambled(1), 7).state, 'x2 y')
     const texts = nextPlan(upsideDown).steps.map((step) => step.text)

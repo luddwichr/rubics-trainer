@@ -7,7 +7,7 @@ import { speech } from './ui.js'
 import { showAbout } from './views/about.js'
 import { showCheatsheet } from './views/cheatsheet.js'
 import { showHome } from './views/home.js'
-import { isStation, showExercise, showJourney, showStation, stationTitle } from './views/journey.js'
+import { hasExercise, isStation, showExercise, showJourney, showStation, stationTitle } from './views/journey.js'
 import { showMyCube } from './views/my-cube.js'
 import { showPlay } from './views/play.js'
 import { showSettings } from './views/settings.js'
@@ -27,17 +27,17 @@ function route(path) {
   const [part, number, exercise] = path.split('/').filter(Boolean)
   const station = Number(number)
   if (part === 'lernen' && number !== undefined && isStation(station)) {
-    return exercise && station > 0
+    return exercise && hasExercise(station)
       ? {
           name: 'game',
           show: (app) => showExercise(app, station),
-          title: `${station}. ${stationTitle(station)}`,
+          title: stationTitle(station),
           back: `/lernen/${station}`,
         }
       : {
           name: 'lesson',
           show: (app) => showStation(app, station),
-          title: `${station ? `${station}. ` : ''}${stationTitle(station)}`,
+          title: stationTitle(station),
           back: '/lernen',
         }
   }

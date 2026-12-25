@@ -1015,6 +1015,10 @@ main {
 .sheet h3 {
   font-size: var(--text-m);
 }
+.shortcut {
+  display: grid;
+  gap: var(--space-m);
+}
 .help {
   padding: var(--space-m) var(--space-l);
   border-radius: var(--radius-m);
@@ -1260,6 +1264,32 @@ main {
     padding: 0;
     border: 0;
     font-size: var(--text-s);
+  }
+  /* The lift and the lift backwards share a row, and the text goes below both. */
+  .sheet > li:has(.shortcut) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sheet > li:has(.shortcut) > :is(.hold, .help),
+  .shortcut p {
+    grid-column: 1 / -1;
+  }
+  .sheet > li:has(.shortcut) > h3 {
+    grid-area: 2 / 1;
+  }
+  .sheet > li:has(.shortcut) > .example {
+    grid-area: 3 / 1;
+  }
+  .shortcut {
+    display: contents;
+  }
+  .shortcut h3 {
+    grid-area: 2 / 2;
+  }
+  .shortcut .example {
+    grid-area: 3 / 2;
+  }
+  .sheet > li:has(.shortcut) .strip.labelled {
+    grid-template-columns: repeat(4, minmax(0, 80px));
   }
   .strip.labelled:has(.alone) {
     max-width: none;
