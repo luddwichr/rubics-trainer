@@ -16,7 +16,7 @@ import {
   slotDone,
 } from '../dist/js/cube.js'
 import { Guide } from '../dist/js/guide.js'
-import { FIRST_MEETING, LESSONS, exerciseFor } from '../dist/js/lessons.js'
+import { FIRST_MEETING, LESSONS, exerciseFor, helpPage, trickPages } from '../dist/js/lessons.js'
 import { STAGE_COUNT, solve, stagesDone } from '../dist/js/solver.js'
 import { MOVE_TEXTS, STEP_TEXTS } from '../dist/js/texts.js'
 import { CLIPS } from '../scripts/tts/spoken.ts'
@@ -49,6 +49,38 @@ describe('lessons', () => {
         const isVisible = findPiece(cube, piece).some((i) => Math.max(...STICKERS[i].n) > 0)
         assert.ok(isVisible, title)
       }
+    }
+  })
+
+  it('the sheet has an example for every lesson: one per trick, or one of its own', () => {
+    assert.deepEqual(
+      LESSONS.map((lesson) =>
+        lesson.example
+          ? 'own'
+          : trickPages(lesson)
+              .map(({ trick }) => trick)
+              .join(),
+      ),
+      ['own', 'own', 'lift', 'slideRight,slideLeft', 'door', 'carousel', 'swap', 'lift'],
+    )
+  })
+
+  it('the example for the flower brings the glowing leaf to the top', () => {
+    const { cube, piece, moves } = LESSONS[0].example
+    const after = apply(cube, moves)
+    const [top] = findPiece(after, piece)
+    assert.ok(top < 9 && after[top] === 'w')
+  })
+
+  it('the example for the white cross brings the glowing leaf home', () => {
+    const { cube, piece, moves } = LESSONS[1].example
+    const after = apply(cube, moves)
+    assert.ok(slotDone(after, findPiece(after, piece)))
+  })
+
+  it('every help on the sheet has an example with moves', () => {
+    for (const lesson of LESSONS.filter(({ help }) => help)) {
+      assert.ok(helpPage(lesson).moves.length, lesson.title)
     }
   })
 

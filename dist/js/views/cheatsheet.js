@@ -1,11 +1,111 @@
-// All tricks on one page, to look at next to a real cube or to print.
+// All tricks on one page, to look at next to a real cube, to try on the cube of the app, or to print.
 
-import { LESSONS } from '../lessons.js'
+import { LESSONS, helpPage, trickPages } from '../lessons.js'
 import { TRICKS } from '../solver.js'
 import { MOVE_TEXTS, TRICK_NAMES } from '../texts.js'
-import { button, cubePicture, el, movePicture, roofPictures } from '../ui.js'
+import { button, buttons, cubePicture, el, movePicture, moveStrip, roofPictures } from '../ui.js'
 
-export function showCheatsheet({ panel }) {
+const trickStrip = (trick) =>
+  el(
+    'ol',
+    { class: 'strip labelled' },
+    TRICKS[trick].map((move) => el('li', {}, movePicture(move), el('span', {}, MOVE_TEXTS[move]))),
+  )
+
+/** How long after the last turn a tap still belongs to the button "Dreh!", in milliseconds */
+const LATE_TAP = 700
+
+/**
+ * Lets the user try one example at a time on the cube.
+ * Returns a function that builds the part of the sheet for an example, with the content that is always there.
+ */
+function trials(cube) {
+  let closeOpenOne = null
+
+  function rest() {
+    cube.reset()
+    cube.spinning = true
+  }
+
+  return (name, { cube: start, piece, moves, trick }, ...content) => {
+    const trial = el('div', { class: 'trial no-print' })
+    const example = el('div', { class: 'example' }, content, trial)
+    let done = 0
+    let lastTurn = 0
+
+    /** Keeps the focus here, because the button that had it is gone. */
+    function show(...children) {
+      const hadFocus = trial.contains(document.activeElement)
+      trial.replaceChildren(...children)
+      if (hadFocus) {
+        trial.querySelector('button').focus({ preventScroll: true })
+      }
+    }
+    function showClosed() {
+      const open = button('Ausprobieren', () => begin(), { iconName: 'turn' })
+      open.setAttribute('aria-label', `Ausprobieren: ${name}`)
+      show(buttons(open))
+    }
+    function showOpen() {
+      const isTurning = done < moves.length
+      cube.canTurn = isTurning
+      cube.point({ piece, arrow: moves[done] })
+      show(
+        moveStrip(moves, done, TRICKS[trick]?.length),
+        buttons(
+          isTurning
+            ? button('Dreh!', turn, { kind: 'main', iconName: 'turn' })
+            : button('Noch einmal', again, { kind: 'main', iconName: 'again' }),
+          button('Schließen', close),
+        ),
+      )
+    }
+
+    function begin() {
+      closeOpenOne?.()
+      closeOpenOne = close
+      done = 0
+      cube.halt()
+      cube.spinning = false
+      cube.setState(start)
+      cube.look()
+      cube.accepts = (move) => moves[done] === move
+      cube.onMove = () => {
+        done++
+        lastTurn = performance.now()
+        showOpen()
+      }
+      example.classList.add('trying')
+      showOpen()
+      trial.scrollIntoView({ block: 'nearest' })
+    }
+    /** The button is where "Dreh!" was, so one quick tap too many must not start over. */
+    function again() {
+      if (performance.now() - lastTurn > LATE_TAP) {
+        begin()
+      }
+    }
+    async function turn() {
+      if (!cube.isBusy && (await cube.play([moves[done]]))) {
+        cube.onMove()
+      }
+    }
+    function close() {
+      closeOpenOne = null
+      rest()
+      example.classList.remove('trying')
+      showClosed()
+      trial.scrollIntoView({ block: 'nearest' })
+    }
+
+    showClosed()
+    return example
+  }
+}
+
+export function showCheatsheet({ cube, panel }) {
+  cube.spinning = true
+  const example = trials(cube)
   panel.append(
     el(
       'p',
@@ -20,15 +120,16 @@ export function showCheatsheet({ panel }) {
     el(
       'ol',
       { class: 'sheet' },
-      LESSONS.map(({ title, summary, help, pages, sheetPage }, i) => {
-        const { cube, piece, pictures } = pages[sheetPage]
+      LESSONS.map((lesson, i) => {
+        const { title, summary, help, pages, sheetPage } = lesson
+        const { cube: state, piece, pictures } = pages[sheetPage]
         return el(
           'li',
           {},
           el(
             'div',
             { class: 'hold' },
-            cubePicture(cube, piece),
+            cubePicture(state, piece),
             el(
               'div',
               { class: 'hold-text' },
@@ -37,15 +138,22 @@ export function showCheatsheet({ panel }) {
             ),
             pictures && roofPictures(pictures),
           ),
-          [...new Set(pages.flatMap(({ trick }) => trick ?? []))].map((trick) => [
-            el('h3', {}, TRICK_NAMES[trick]),
-            el(
-              'ol',
-              { class: 'strip labelled' },
-              TRICKS[trick].map((move) => el('li', {}, movePicture(move), el('span', {}, MOVE_TEXTS[move]))),
-            ),
+          lesson.example && example(title, lesson.example),
+          trickPages(lesson).map((page) => [
+            el('h3', {}, TRICK_NAMES[page.trick]),
+            example([...new Set([title, TRICK_NAMES[page.trick]])].join(', '), page, trickStrip(page.trick)),
           ]),
-          help && el('div', { class: 'help' }, el('h3', {}, 'Klappt es nicht?'), el('p', {}, help)),
+          help &&
+            el(
+              'div',
+              { class: 'help' },
+              example(
+                `${title}, Klappt es nicht?`,
+                helpPage(lesson),
+                el('h3', {}, 'Klappt es nicht?'),
+                el('p', {}, help),
+              ),
+            ),
         )
       }),
     ),

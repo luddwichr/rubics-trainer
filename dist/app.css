@@ -74,6 +74,12 @@
   --leading-snug: 1.3;
   --leading-normal: 1.45;
 
+  /* The widest that the content of the panel gets */
+  --content: 560px;
+
+  /* The room on both sides of the panel when it is next to the cube */
+  --panel-side: var(--space-2xl);
+
   /* Smallest sides of what a finger taps */
   --touch-s: 44px;
   --touch-m: 48px;
@@ -288,7 +294,7 @@ main {
 .panel > * {
   flex: none;
   width: 100%;
-  max-width: 560px;
+  max-width: var(--content);
   margin-inline: auto;
 }
 .panel h2 {
@@ -300,23 +306,26 @@ main {
 [data-view='journey'] main {
   grid-template-rows: minmax(0, 34fr) minmax(0, 66fr);
 }
-[data-view='sheet'] main {
-  display: block;
-}
-[data-view='sheet'] .stage {
-  display: none;
-}
-[data-view='sheet'] .panel {
-  height: 100%;
+/* Without room next to it, the sheet only makes way for the cube while the user tries something. */
+@media not all and (min-aspect-ratio: 1/1) and (min-width: 480px) {
+  [data-view='sheet'] main:not(:has(.trying)) {
+    display: block;
+  }
+  [data-view='sheet'] main:not(:has(.trying)) .stage {
+    display: none;
+  }
+  [data-view='sheet'] main:not(:has(.trying)) .panel {
+    height: 100%;
+  }
 }
 
 /* Narrower than that, for example when zoomed in, there is no room for the cube next to the panel */
 @media (min-aspect-ratio: 1/1) and (min-width: 480px) {
-  body:not([data-view='sheet']) {
+  body {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(330px, 1fr);
   }
-  body:not([data-view='sheet']) main {
+  main {
     display: contents;
   }
   .stage {
@@ -325,10 +334,7 @@ main {
   .panel {
     grid-area: 1 / 2 / span 2;
     padding-top: max(var(--space-xl), env(safe-area-inset-top));
-    padding-inline: var(--space-2xl) max(var(--space-2xl), env(safe-area-inset-right));
-  }
-  [data-view='sheet'] .panel {
-    padding-left: max(var(--space-2xl), env(safe-area-inset-left));
+    padding-inline: var(--panel-side) max(var(--panel-side), env(safe-area-inset-right));
   }
   .panel::before {
     content: '';
@@ -348,16 +354,16 @@ main {
  * On phones held sideways it stays above the cube, because the panel needs the whole height there.
  */
 @media (min-aspect-ratio: 1/1) and (min-width: 480px) and (min-height: 481px) {
-  body:not([data-view='sheet']) .stage {
+  .stage {
     grid-area: 1 / 1 / span 2;
   }
-  body:not([data-view='sheet']) .bar {
+  .bar {
     grid-area: 1 / 2;
     /* In line with the content of the panel */
-    padding-inline: max(var(--space-2xl), (100% - 560px) / 2);
+    padding-inline: max(var(--panel-side), (100% - var(--content)) / 2);
     background: var(--panel);
   }
-  body:not([data-view='sheet']) .panel {
+  .panel {
     grid-area: 2 / 2;
     padding-top: var(--space-s);
   }
@@ -942,8 +948,8 @@ main {
 .panel .sheet h2 {
   text-align: left;
 }
-[data-view='sheet'] .panel > * {
-  max-width: 860px;
+[data-view='sheet'] {
+  --content: 860px;
 }
 .sheet {
   display: grid;
@@ -1010,6 +1016,28 @@ main {
 .strip.labelled .move {
   width: var(--move);
   margin: 0 auto var(--space-2xs);
+}
+
+.example,
+.trial {
+  display: grid;
+  gap: var(--space-m);
+}
+.trial {
+  scroll-margin-block: var(--space-m);
+}
+/* Next to each other, so that the pictures of the moves stay in sight on small phones */
+.trial .buttons {
+  flex-wrap: nowrap;
+}
+.trial .main {
+  flex: 3 1 auto;
+}
+/* On paper, the pictures of the trick stay. */
+@media screen {
+  .trying .labelled {
+    display: none;
+  }
 }
 
 /* Party */
@@ -1110,10 +1138,8 @@ main {
 }
 /* Very small phones, and small ones held sideways, where the panel next to the cube is just as narrow */
 @media (max-width: 374px), (min-aspect-ratio: 1/1) and (min-width: 480px) and (max-width: 799px) {
-  .panel {
-    padding-inline: var(--space-xl) max(var(--space-xl), env(safe-area-inset-right));
-  }
   :root {
+    --panel-side: var(--space-xl);
     --text-base: 17px;
   }
   .toolbar .button {
@@ -1140,6 +1166,7 @@ main {
   }
   html,
   body,
+  main,
   .panel {
     display: block;
     height: auto !important;
@@ -1158,6 +1185,7 @@ main {
     padding: 0 var(--space-2xs);
   }
   .bar a,
+  [data-view='sheet'] .stage,
   .no-print {
     display: none;
   }

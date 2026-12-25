@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { countPlayed, expect, listRecordings, test } from './fixtures'
+import { RIGHT, countPlayed, expect, listRecordings, swipe, test } from './fixtures'
 
 const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 
@@ -32,6 +32,11 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
     },
   },
   { view: '#/merkzettel' },
+  {
+    view: '#/merkzettel',
+    screen: 'while trying a trick',
+    prepare: (page) => tap(page, 'Ausprobieren: Die Rutsche, Die Rutsche nach rechts'),
+  },
   { view: '#/einstellungen' },
   { view: '#/ueber' },
 ]
@@ -100,6 +105,8 @@ for (const { format, width, height } of [
   test(`prints the sheet on two ${format} pages with the usual margins, and splits no station`, async ({ page }) => {
     await page.goto('./#/merkzettel')
     await expect(page.locator('.sheet')).toBeVisible()
+    // What the user tries right now does not belong on the paper.
+    await tap(page, 'Ausprobieren: Die Rutsche, Die Rutsche nach rechts')
     await page.evaluate(() => document.fonts.ready)
     const margin = '10mm'
     const pdf = await page.pdf({ format, margin: { top: margin, right: margin, bottom: margin, left: margin } })
@@ -108,6 +115,10 @@ for (const { format, width, height } of [
     // A station that avoids breaks is only split when it is higher than a page.
     await page.emulateMedia({ media: 'print' })
     await page.setViewportSize({ width, height })
+    await expect(page.getByRole('button')).toHaveCount(0)
+    await expect(page.getByRole('img', { name: 'Der Zauberwürfel' })).toBeHidden()
+    await expect(page.locator('.strip')).toHaveCount(8)
+    await expect(page.locator('.strip').filter({ visible: true })).toHaveCount(7)
     for (const station of await page.locator('.sheet > li').all()) {
       await expect(station).toHaveCSS('break-inside', 'avoid')
       expect((await station.boundingBox())!.height).toBeLessThan(height)
@@ -145,6 +156,99 @@ test('shows on the sheet how to hold the cube for each station', async ({ page }
     'Haken',
     'Strich',
   ])
+})
+
+test('the sheet lets the user try every trick and every help', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  await expect(page.getByRole('button', { name: 'Ausprobieren' })).toHaveCount(13)
+  await expect(page.getByRole('button', { name: 'Klappt es nicht?' })).toHaveCount(4)
+})
+
+test('a trick on the sheet can be tried move by move, again, and closed', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  const start = page.getByRole('button', { name: 'Ausprobieren: Der Fahrstuhl', exact: true })
+  await start.click()
+  for (const words of ['rechts hoch', 'oben nach links', 'rechts runter', 'oben nach rechts']) {
+    await expect(page.locator('.move-words')).toHaveText(words)
+    await tap(page, 'Dreh!')
+  }
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+  // A quick tap too many still counts for "Dreh!", so the button only works after a moment.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Noch einmal' }).click({ timeout: 500 })
+    await expect(page.locator('.move-words')).toHaveText('rechts hoch', { timeout: 100 })
+  }).toPass()
+  await tap(page, 'Schließen')
+  await expect(page.locator('.move-words')).toHaveCount(0)
+  await expect(start).toBeFocused()
+})
+
+test('one quick tap too many does not start the trick on the sheet again', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  await tap(page, 'Ausprobieren: Die Blume')
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        new MutationObserver((_, observer) => {
+          const again = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Noch einmal')
+          if (again) {
+            observer.disconnect()
+            again.click()
+            resolve()
+          }
+        }).observe(document.body, { childList: true, subtree: true })
+        const turn = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Dreh!')
+        turn!.click()
+      }),
+  )
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+})
+
+test('trying another trick on the sheet ends the one before', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  await tap(page, 'Ausprobieren: Die Blume')
+  await tap(page, 'Ausprobieren: Das weiße Kreuz')
+  await expect(page.locator('.move-words')).toHaveText('oben nach links')
+  await expect(page.getByRole('button', { name: 'Ausprobieren: Die Blume' })).toBeVisible()
+})
+
+test('a swipe on the cube makes the move that the sheet asks for', async ({ page }) => {
+  await page.goto('./#/merkzettel')
+  await tap(page, 'Ausprobieren: Die Blume')
+  await expect(page.locator('.move-words')).toHaveText('rechts hoch')
+  await swipe(page, RIGHT.low, RIGHT.high)
+  await expect(page.locator('.move-words')).toHaveText('Geschafft!')
+})
+
+test('on a phone the cube only covers the sheet while the user tries something', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 780 })
+  await page.goto('./#/merkzettel')
+  const cube = page.getByRole('img', { name: 'Der Zauberwürfel' })
+  await expect(page.getByRole('heading', { name: '1. Die Blume' })).toBeVisible()
+  await expect(cube).toBeHidden()
+  await tap(page, 'Ausprobieren: Das Karussell, Klappt es nicht?')
+  await expect(cube).toBeInViewport()
+  await expect(page.locator('.moves')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeInViewport({ ratio: 1 })
+  await tap(page, 'Schließen')
+  await expect(cube).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Ausprobieren: Das Karussell, Klappt es nicht?' })).toBeInViewport()
+})
+
+test('the longest trick on the sheet shows its next move on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./#/merkzettel')
+  await tap(page, 'Ausprobieren: Das Karussell')
+  await expect(page.locator('.strip .now')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeInViewport({ ratio: 1 })
+})
+
+test('names itself also where the cube cannot be drawn', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Die Würfelmaus' })).toBeVisible()
 })
 
 test('reads aloud what the mouse says, also in two parts', async ({ page }) => {
@@ -185,6 +289,7 @@ test('on a phone held sideways the bar is above the cube, and the panel fills th
 })
 
 for (const [width, height] of [
+  [700, 600],
   [1024, 768],
   [1280, 800],
   [1920, 1080],

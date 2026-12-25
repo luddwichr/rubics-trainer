@@ -6,6 +6,7 @@
 // So is the help, which says what to do when no piece fits.
 // Next to the summary, the sheet shows the cube of the page with the index sheetPage.
 // It says how to hold the cube before the turns.
+// A lesson without a trick has an example instead, which the user can try from the sheet.
 
 import {
   BLANK,
@@ -116,6 +117,7 @@ export const LESSONS = [
     goal: 'Mache eine Blume: Rund um die gelbe Mitte sind vier weiße Blätter.',
     summary: ['Hole vier weiße Blätter nach oben zur gelben Mitte.'],
     sheetPage: 0,
+    example: { cube: only(before(['R'], flower), whiteEdges), piece: ['w', 'o'], moves: ['R'] },
     pages: [
       {
         text: 'Zuerst pflanzen wir eine Blume aufs Dach. Die Mitte ist gelb. Rundherum wachsen vier weiße Blätter.',
@@ -157,6 +159,7 @@ export const LESSONS = [
       'Dann drehe vorne zweimal.',
     ],
     sheetPage: 3,
+    example: { cube: only(before(['U'], flower), whiteEdges), piece: ['w', 'g'], moves: ['U', 'F', 'F'] },
     pages: [
       {
         text: 'Die Blätter fallen nach unten. Dort liegen die Blätter wie ein weißes Kreuz. Wir schauen von unten auf den Würfel.',
@@ -457,6 +460,13 @@ export const LESSONS = [
     ],
   },
 ]
+
+/** The first page about each trick of a lesson, which shows the trick once from the right start */
+export const trickPages = ({ pages }) =>
+  pages.filter(({ trick }, i) => trick && pages.findIndex((page) => page.trick === trick) === i)
+
+/** The page about the case that the help of a lesson is for */
+export const helpPage = ({ pages }) => pages.at(-1)
 
 /** A mixed cube on which exactly the stages before the given one are done. */
 export function exerciseFor(stage, mix = scramble) {
