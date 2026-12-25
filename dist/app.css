@@ -362,7 +362,8 @@ main {
     padding-top: var(--space-s);
   }
 }
-@media (min-width: 800px) and (min-height: 600px) {
+/* Next to the cube, the panel needs a little more width for the large font */
+@media (min-width: 800px) and (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) {
   :root {
     --text-base: 22px;
   }
@@ -1107,7 +1108,11 @@ main {
     gap: var(--space-xs);
   }
 }
-@media (max-width: 374px) {
+/* Very small phones, and small ones held sideways, where the panel next to the cube is just as narrow */
+@media (max-width: 374px), (min-aspect-ratio: 1/1) and (min-width: 480px) and (max-width: 799px) {
+  .panel {
+    padding-inline: var(--space-xl) max(var(--space-xl), env(safe-area-inset-right));
+  }
   :root {
     --text-base: 17px;
   }

@@ -274,12 +274,29 @@ for (const view of ['#/lernen/3/ueben', '#/spielen']) {
     await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
     await expect(page.locator('.toolbar .button')).toHaveCount(4)
     await page.evaluate(() => document.fonts.ready)
-    for (const width of [320, 360, 374, 375, 389, 390, 412]) {
-      await page.setViewportSize({ width, height: 740 })
+    for (const [width, height] of [
+      [320, 740],
+      [360, 740],
+      [374, 740],
+      [375, 740],
+      [389, 740],
+      [390, 740],
+      [412, 740],
+      [500, 490],
+      [568, 320],
+      [667, 375],
+      [740, 360],
+      [799, 375],
+      [800, 375],
+      [800, 600],
+      [900, 600],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height })
       const tooWide = await page
         .locator('.toolbar, .toolbar .button')
         .evaluateAll((nodes) => nodes.filter((n) => n.scrollWidth > n.clientWidth).map((n) => n.textContent))
-      expect(tooWide, `at ${width} px`).toEqual([])
+      expect(tooWide, `at ${width}x${height}`).toEqual([])
     }
   })
 }
