@@ -15,7 +15,7 @@ This file adds only what is specific to you.
 - If the brief leaves a decision open that affects the outcome (behaviour, words of the mouse, visual design), do not
   guess.
   Stop and report the open question with a recommendation.
-- Before your report is delivered, a hook formats and runs `npm test`.
+- Before your report is delivered, a hook formats and runs `npm run test:all`.
   If it fails, the report is refused with the output.
   Fix the failure and report again.
   If the fix needs a decision of the user, report again right away and name the failure.

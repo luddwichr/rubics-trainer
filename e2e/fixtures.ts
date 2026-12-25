@@ -20,7 +20,12 @@ export const test = base.extend<{ cleanConsole: void }>({
       // Solving a cube takes about 200 turns, so the clock of the animations runs faster.
       await page.addInitScript(() => {
         const original = window.requestAnimationFrame.bind(window)
-        window.requestAnimationFrame = (callback) => original((time) => callback(time * 20))
+        window.requestAnimationFrame = (callback) => original((time) => callback(time * 100))
+      })
+      // Most of the time goes into drawing in software, so the cube is drawn with fewer pixels.
+      // Every WebGL call still runs, and its errors still reach the console.
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.1 })
       })
       await use()
       expect(messages, 'browser console messages').toEqual([])

@@ -11,6 +11,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
+  // Drawing in software needs several threads per worker.
+  // On a machine with many threads, more workers only add load, but the small one in CI gets faster with all of them.
+  workers: isCI ? '100%' : '40%',
   reporter: isCI ? 'github' : 'list',
   projects: [
     {

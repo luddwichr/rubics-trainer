@@ -33,7 +33,7 @@ Rules for every subagent of the session:
    - acceptance criteria as behaviours, i.e. the tests to add or change
    - pointers: spec files, the modules involved
 4. **Size and delegate.** Give the whole step to one implementer.
-   Split it only into sizeable parts that each make sense alone and end with a green `npm test`.
+   Split it only into sizeable parts that each make sense alone and end with a green `npm run test:all`.
    Changes of the cube logic come before the views that need them.
    Use `model: opus` when a part changes the solver, the guide or the color recognition.
    Delegate the parts one after another in the background, and wait for the notification instead of polling.

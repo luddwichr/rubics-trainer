@@ -1,5 +1,5 @@
 // Verify hook of Claude Code, wired up in .claude/settings.json.
-// It formats, then runs `npm test` once per state of the working tree.
+// It formats, then runs `npm run test:all` once per state of the working tree.
 // It runs when the main session stops, and for the `implementer` before it hands its report back.
 // In auto mode a subagent delivers its report with the SubagentHandback tool.
 // A SubagentStop hook fires only afterwards, so its failure would reach nobody.
@@ -164,7 +164,7 @@ function tail(text: string): string {
  * PreToolUse denies the tool call, which is the report of a background subagent.
  */
 function block(input: HookInput, output: string): void {
-  const reason = `npm test failed (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
+  const reason = `npm run test:all failed (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
   if (input.hook_event_name === 'PreToolUse') {
     console.log(
       JSON.stringify({
@@ -192,13 +192,13 @@ function verifyTree(input: HookInput): void {
   if (last?.tree === tree) {
     remember(last)
     if (!last.ok) {
-      const systemMessage = `npm test failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`
+      const systemMessage = `npm run test:all failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`
       console.log(JSON.stringify({ systemMessage }))
     }
   } else if (last?.ok && onlyMarkdownChanged(last.tree, tree)) {
     remember({ tree, ok: true })
   } else {
-    const verify = run('npm', ['test'])
+    const verify = run('npm', ['run', 'test:all'])
     remember({ tree, ok: verify.ok })
     if (!verify.ok) {
       block(input, verify.output)

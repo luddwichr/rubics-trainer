@@ -86,7 +86,7 @@ A trainer for early-reader children who want to solve the magic cube.
 - While iterating, run `npm run check` and single specs with `npx playwright test e2e/<name>.spec.ts`.
   `npm run check` covers format, lint, types and unit tests in a few seconds.
 - Don't run the whole e2e suite yourself, because the hook `scripts/verify-hook.ts` does.
-  After an agent changed files, it formats and runs `npm test`, and hands failures back.
+  After an agent changed files, it formats and runs `npm run test:all`, and hands failures back.
   It runs when the main session stops or the `implementer` reports back.
   While `npm run tts` runs in the background, it waits for the next stop after that.
 - Explore the running app with the skill `explore-app`.
