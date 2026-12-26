@@ -1,6 +1,6 @@
 // Small building blocks of the page.
 
-import { MOVES, STICKERS, findPiece, isWholeTurn } from './cube.js'
+import { COLORS, MOVES, STICKERS, findPiece, isWholeTurn } from './cube.js'
 import { readOut, speak } from './speech.js'
 import { MOVE_TEXTS } from './texts.js'
 
@@ -330,7 +330,7 @@ export function confetti() {
     return
   }
   const pieces = Array.from({ length: 70 }, (_, i) => {
-    const piece = el('i', { class: `c${i % 6}` })
+    const piece = el('i', { class: COLORS[i % COLORS.length] })
     piece.style.left = `${Math.random() * 100}%`
     piece.style.animationDelay = `${Math.random() * 0.8}s`
     piece.style.animationDuration = `${2 + Math.random() * 1.6}s`

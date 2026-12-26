@@ -31,7 +31,6 @@
   --cheese: #ffc933;
   --cheese-edge: #d79a00;
   --cheese-light: #fff1c2;
-  --pink: #ef7f9f;
   --frame: #d400c8;
   --y: #ffcc05;
   --w: #f8f8f3;
@@ -117,11 +116,13 @@ h2,
 h3,
 p,
 ol,
+ul,
 figure {
   margin: 0;
   padding: 0;
 }
-ol {
+ol,
+ul {
   list-style: none;
 }
 a {
@@ -149,6 +150,42 @@ button {
   stroke-linejoin: round;
 }
 
+/* Shared by several parts */
+
+.about,
+.stations,
+.shortcut,
+.example,
+.trial {
+  display: grid;
+  gap: var(--space-m);
+}
+.dots,
+.path,
+.shots,
+.palette {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-m);
+}
+.bar a,
+.aloud {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch-m);
+  height: var(--touch-m);
+  border-radius: var(--radius-full);
+}
+.choice,
+.stations a {
+  display: flex;
+  align-items: center;
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+}
+
 /* Layout: the cube above the words, or side by side when wide */
 
 .bar {
@@ -162,12 +199,6 @@ button {
     max(var(--space-l), env(safe-area-inset-left));
 }
 .bar a {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--touch-m);
-  height: var(--touch-m);
-  border-radius: var(--radius-full);
   background: var(--paper);
 }
 .bar h1 {
@@ -311,13 +342,10 @@ main {
 /* Without room next to it, the sheet only makes way for the cube while the user tries something. */
 @media not all and (min-aspect-ratio: 1/1) and (min-width: 480px) {
   [data-view='sheet'] main:not(:has(.trying)) {
-    display: block;
+    grid-template-rows: minmax(0, 1fr);
   }
   [data-view='sheet'] main:not(:has(.trying)) .stage {
     display: none;
-  }
-  [data-view='sheet'] main:not(:has(.trying)) .panel {
-    height: 100%;
   }
 }
 
@@ -419,13 +447,7 @@ main {
   flex: 1;
 }
 .aloud {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--touch-m);
-  height: var(--touch-m);
   border: 0;
-  border-radius: var(--radius-full);
   background: var(--sky);
 }
 
@@ -542,22 +564,20 @@ main {
   opacity: 0.45;
   cursor: default;
 }
-/* The task is done or the mouse has read everything, and this button leads on */
 @media (prefers-reduced-motion: no-preference) {
+  /* The task is done or the mouse has read everything, and this button leads on */
   .button.call {
     animation: call 0.8s ease-in-out infinite alternate;
+  }
+  /* The task is not done yet */
+  .button.refused {
+    animation: shake 0.1s ease-in-out 4;
   }
 }
 /* Only the color changes, because edges that move this slowly visibly jump from pixel to pixel */
 @keyframes call {
   to {
     background: var(--cheese-light);
-  }
-}
-/* The task is not done yet */
-@media (prefers-reduced-motion: no-preference) {
-  .button.refused {
-    animation: shake 0.1s ease-in-out 4;
   }
 }
 @keyframes shake {
@@ -601,14 +621,9 @@ main {
   gap: var(--space-l);
 }
 .choice {
-  display: flex;
-  align-items: center;
   gap: var(--space-xl);
   padding: var(--space-l) var(--space-xl);
-  border: var(--border-thin) solid var(--line);
   border-bottom-width: var(--border-thick);
-  border-radius: var(--radius-l);
-  background: var(--paper);
 }
 .choice .icon {
   width: 38px;
@@ -670,16 +685,9 @@ main {
 
 /* About the app */
 
-.about {
-  display: grid;
-  gap: var(--space-m);
-}
 .keys {
   display: grid;
   gap: var(--space-s);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .keys kbd {
   display: inline-block;
@@ -790,12 +798,6 @@ main {
 
 /* Progress */
 
-.dots,
-.path {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-m);
-}
 .dots li {
   width: 11px;
   height: 11px;
@@ -823,18 +825,9 @@ main {
   background: var(--ink);
   color: var(--paper);
 }
-.stations {
-  display: grid;
-  gap: var(--space-m);
-}
 .stations a {
-  display: flex;
-  align-items: center;
   gap: var(--space-l);
   padding: var(--space-m) var(--space-l);
-  border: var(--border-thin) solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--paper);
 }
 /* Some room around the next station when it scrolls into sight */
 .stations .next {
@@ -931,11 +924,6 @@ main {
     filter: brightness(3);
   }
 }
-.shots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-m);
-}
 .shots button {
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
@@ -971,11 +959,6 @@ main {
 }
 .r {
   --seen: var(--r);
-}
-.palette {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-m);
 }
 .palette button {
   flex: 1;
@@ -1062,10 +1045,6 @@ main {
 :is(.sheet, .trick-card) h3 {
   font-size: var(--text-m);
 }
-.shortcut {
-  display: grid;
-  gap: var(--space-m);
-}
 .help {
   padding: var(--space-m) var(--space-l);
   border-radius: var(--radius-m);
@@ -1090,16 +1069,10 @@ main {
   padding-inline: 0;
 }
 .strip.labelled .move {
-  width: 100%;
   max-width: var(--move);
   margin: 0 auto var(--space-2xs);
 }
 
-.example,
-.trial {
-  display: grid;
-  gap: var(--space-m);
-}
 .trial {
   scroll-margin-block: var(--space-m);
 }
@@ -1131,23 +1104,8 @@ main {
   width: 13px;
   height: 13px;
   border-radius: var(--radius-s);
-  background: var(--y);
+  background: var(--seen);
   animation: fall 3s ease-in both;
-}
-.confetti .c1 {
-  background: var(--pink);
-}
-.confetti .c2 {
-  background: var(--g);
-}
-.confetti .c3 {
-  background: var(--o);
-}
-.confetti .c4 {
-  background: var(--b);
-}
-.confetti .c5 {
-  background: var(--r);
 }
 @keyframes fall {
   to {
@@ -1199,13 +1157,10 @@ main {
     font-size: var(--text-s);
   }
   :is([data-view='journey'], [data-view='settings'], [data-view='about']) main {
-    display: block;
+    grid-template-rows: minmax(0, 1fr);
   }
   :is([data-view='journey'], [data-view='settings'], [data-view='about']) .stage {
     display: none;
-  }
-  :is([data-view='journey'], [data-view='settings'], [data-view='about']) .panel {
-    height: 100%;
   }
 }
 @media (max-width: 389px), (min-aspect-ratio: 1/1) and (min-width: 480px) and (max-width: 843px) {
@@ -1246,7 +1201,7 @@ main {
   main,
   .panel {
     display: block;
-    height: auto !important;
+    height: auto;
     overflow: visible;
     background: none;
   }
