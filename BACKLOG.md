@@ -67,3 +67,28 @@ This still needs a decision, because it changes the behaviour.
 The service worker can mix two versions of the app when the network fails while the app loads after a deploy.
 A slow network also has no time limit, although a full copy is there.
 The clean solution is one cache per version, which needs a version number for each deploy.
+
+## Lower battery use on phones
+
+Browsers pause the drawing and the CSS animations while the app is hidden, but not everything else stops.
+The ideas are in the recommended order, and none of them has been tried on a phone.
+To confirm the gain, compare the battery use of the app in the settings of the phone before and after.
+
+1. **Pause the sound.**
+   The first tap starts the `AudioContext` in `dist/js/speech.js`, and nothing suspends it.
+   In a test it was still running after 8 seconds without anything to read.
+   This is probably the biggest use of battery while the app is hidden, unless the phone pauses the sound itself.
+   Suspend it when the app is hidden and when nothing is being read.
+   When the user comes back, Pippa goes on where she stopped.
+2. **Turn off the camera while the app is hidden.**
+   The scan in `dist/js/views/my-cube.js` keeps the camera and the timer for the colors, and relies on the phone to
+   stop the camera.
+   `comeBack` already starts the camera again.
+3. **Draw the slow movements of the cube about 30 times per second.**
+   The swaying, the glow and the arrow are drawn with every refresh of the screen, which is up to 120 times per second.
+   Turns and swipes stay at full speed.
+   The swaying may look less smooth, so this needs a look on a phone.
+4. **Let the tree and the butterfly rest** after about 30 seconds without a touch, until the next one.
+   They need little processor time, but they keep the screen refreshing while the cube stands still.
+   This changes the look, so it still needs a decision.
+   Recommendation: only do it if the other steps are not enough.
