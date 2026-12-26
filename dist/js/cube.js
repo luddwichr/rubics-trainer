@@ -77,7 +77,7 @@ for (const [name, { axis, layers, turns }] of Object.entries(MOVES)) {
 export function apply(state, moves) {
   for (const move of typeof moves === 'string' ? parse(moves) : moves) {
     const to = TARGETS[move]
-    const next = Array.from({ length: 54 })
+    const next = state.slice()
     for (let i = 0; i < 54; i++) {
       next[to[i]] = state[i]
     }
