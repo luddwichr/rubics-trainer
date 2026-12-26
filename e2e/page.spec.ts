@@ -548,6 +548,41 @@ test('a hidden cube takes no work, and turns again once there is room for it', a
   await expect.poll(drawn).toBeGreaterThan(5)
 })
 
+test('the cube on the start page glides back after a drag instead of jumping', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  await expect(page.locator('canvas')).toBeVisible()
+  // The test decides when the next frame comes, and how much later it is.
+  await page.evaluate(() => {
+    let now = performance.now() * 100
+    let waiting: FrameRequestCallback[] = []
+    window.requestAnimationFrame = (callback) => waiting.push(callback)
+    const pictureAfter = (ms: number) => {
+      now += ms
+      const callbacks = waiting
+      waiting = []
+      callbacks.forEach((callback) => callback(now))
+      return document.querySelector('canvas')!.toDataURL()
+    }
+    Object.assign(window, { pictureAfter })
+    // The last frame of the browser hands over to the frames of the test.
+    return new Promise((resolve) => setTimeout(resolve, 100))
+  })
+  const pictureAfter = (ms: number) =>
+    page.evaluate((time) => (window as unknown as { pictureAfter(ms: number): string }).pictureAfter(time), ms)
+
+  const { x, y, width, height } = (await page.locator('canvas').boundingBox())!
+  await page.mouse.move(x + width / 2, y + height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x + width * 0.9, y + height / 2, { steps: 4 })
+  const held = await pictureAfter(16)
+  await page.mouse.up()
+  expect(await pictureAfter(16)).toBe(held)
+  const onTheWay = await pictureAfter(160)
+  expect(onTheWay).not.toBe(held)
+  expect(await pictureAfter(160)).not.toBe(onTheWay)
+})
+
 test('the keyboard focus goes to where the user goes on in the next view', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: 'Lernen' }).press('Enter')

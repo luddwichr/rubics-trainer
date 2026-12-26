@@ -8,6 +8,7 @@ const QUARTER = Math.PI / 2
 export const HOME = { yaw: -0.52, pitch: 0.5 }
 const FROM_BELOW = { yaw: -0.52, pitch: -0.62 }
 const STEEPEST = 1.25
+const SWING_TIME = 320
 
 /** The turn of the whole cube that a look around to the side stands for */
 const sideMove = (quarters) => (quarters > 0 ? "y'" : 'y')
@@ -94,9 +95,10 @@ export class CubeView {
     if (!this.canvas.clientWidth) {
       return
     }
-    if (this.spinning && !this.drag && !calm.matches) {
-      this.camera.yaw = HOME.yaw + Math.sin(time / 2600) * 0.45
-      this.camera.pitch = HOME.pitch + Math.sin(time / 1900) * 0.12
+    if (this.isSwaying) {
+      this.sway(time)
+    } else {
+      this.swayStart = null
     }
     this.renderer.draw({
       state: this.state,
@@ -109,6 +111,20 @@ export class CubeView {
     if ((this.arrow || this.glow.size || this.spinning) && !calm.matches) {
       this.refresh()
     }
+  }
+
+  get isSwaying() {
+    return this.spinning && !this.drag && !calm.matches
+  }
+
+  /** Starts from wherever the camera is, and glides from there into the swaying. */
+  sway(time) {
+    this.swayStart ??= { time, yaw: this.camera.yaw - HOME.yaw, pitch: this.camera.pitch - HOME.pitch }
+    const { time: start, yaw, pitch } = this.swayStart
+    const passed = time - start
+    const left = 1 - ease(Math.min(1, passed / SWING_TIME))
+    this.camera.yaw = HOME.yaw + Math.sin(passed / 2600) * 0.45 + yaw * left
+    this.camera.pitch = HOME.pitch + Math.sin(passed / 1900) * 0.12 + pitch * left
   }
 
   animate(duration, step) {
@@ -139,7 +155,7 @@ export class CubeView {
     if (Math.abs(yaw - goal.yaw) + Math.abs(pitch - goal.pitch) < 0.001) {
       return Promise.resolve(true)
     }
-    return this.animate(calm.matches ? 0 : 320, (t) => {
+    return this.animate(calm.matches ? 0 : SWING_TIME, (t) => {
       this.camera.yaw = yaw + (goal.yaw - yaw) * t
       this.camera.pitch = pitch + (goal.pitch - pitch) * t
     })
@@ -385,6 +401,9 @@ export class CubeView {
 
   /** Only a user who turns freely keeps looking from where the finger let go. */
   swingBack() {
+    if (this.isSwaying) {
+      return // The swaying brings the camera back.
+    }
     if (this.accepts || this.asksForHeadstand) {
       this.swingTo(this.rest)
     } else if (this.isPastTop) {
