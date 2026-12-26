@@ -1,0 +1,21 @@
+[project]
+name = "tts"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = ["qwen-tts==0.1.1", "torch==2.16.0", "torchaudio==2.11.1"]
+
+[tool.uv]
+package = false
+exclude-newer = "1 day"
+# Only the demo page of qwen-tts needs gradio, so this condition that is never true leaves it out.
+# With it goes pillow, whose security fixes do not fit the transformers version of qwen-tts.
+override-dependencies = ["gradio ; python_version < '0'"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }

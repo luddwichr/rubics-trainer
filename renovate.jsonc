@@ -1,0 +1,56 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // The dockerfileVersions preset reads the "# renovate:" comments above the versions in .devcontainer/Dockerfile.
+  "extends": ["config:recommended", "customManagers:dockerfileVersions"],
+  "minimumReleaseAge": "1 day",
+  // The default rebases every open PR whenever main moves, and each rebase runs all tests again.
+  "rebaseWhen": "conflicted",
+  // Also report known vulnerabilities of direct dependencies from osv.dev.
+  "osvVulnerabilityAlerts": true,
+  // Renovate only updates direct dependencies, so this weekly refresh brings in the fixes of transitive ones.
+  // It has no release date, so minimumReleaseAge would keep its PR pending forever.
+  // min-release-age in .npmrc and exclude-newer in scripts/tts/pyproject.toml apply instead.
+  "lockFileMaintenance": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+  },
+  "packageRules": [
+    {
+      // The date in the tag is no version for Renovate, so it needs help to find newer images.
+      // It counts as a patch, which puts it into the shared PR below.
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/debian"],
+      "versioning": "regex:^(?<compatibility>trixie)-(?<patch>\\d+)-slim$",
+    },
+    {
+      // Versions like 2.16.0+cpu do not exist for macOS, and uv picks the right build for 2.16.0 by itself.
+      "matchPackageNames": ["torch", "torchaudio"],
+      "allowedVersions": "!/\\+/",
+    },
+    {
+      // qwen-tts requires exact versions of these, so security updates for them would fail.
+      // BACKLOG.md says when this rule can go.
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["accelerate", "transformers"],
+      "enabled": false,
+    },
+    {
+      // One PR for everything that should not break anything, across all files.
+      // It also keeps versions together that appear in several files, like the one of Playwright.
+      "groupName": "minor and patch dependencies",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+    },
+    {
+      // package.json and .devcontainer/Dockerfile must have the same version.
+      "groupName": "playwright",
+      "matchPackageNames": ["playwright", "@playwright/test"],
+      "matchUpdateTypes": ["major"],
+    },
+    {
+      // The Dockerfile and the workflow move together.
+      "groupName": "node",
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["major"],
+    },
+  ],
+}

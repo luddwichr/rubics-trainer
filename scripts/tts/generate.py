@@ -1,16 +1,3 @@
-# /// script
-# requires-python = "==3.12.*"
-# dependencies = ["qwen-tts==0.1.1", "torch==2.16.0", "torchaudio==2.11.1"]
-#
-# [[tool.uv.index]]
-# name = "pytorch-cpu"
-# url = "https://download.pytorch.org/whl/cpu"
-# explicit = true
-#
-# [tool.uv.sources]
-# torch = { index = "pytorch-cpu" }
-# torchaudio = { index = "pytorch-cpu" }
-# ///
 """Records every text of the mouse and the raven that has no recording yet, and removes recordings that are no longer needed."""
 
 import json
@@ -50,7 +37,7 @@ def write_mp3(path: Path, wav: np.ndarray, rate: int) -> None:
     part.rename(path)
 
 
-def record(todo: list[tuple[str, str]], raven_texts: set[str], pronounced: dict[str, str]) -> None:
+def record(todo: list[tuple[str, str]], raven_texts: set[str], pronounced: dict[str, str], folder: Path) -> None:
     import torch
     from qwen_tts import Qwen3TTSModel
 
@@ -67,10 +54,10 @@ def record(todo: list[tuple[str, str]], raven_texts: set[str], pronounced: dict[
         if not clips:
             continue
         sample = model.create_voice_clone_prompt(ref_audio=str(HERE / file), ref_text=sample_text)
-        record_speaker(model, sample, clips, pronounced)
+        record_speaker(model, sample, clips, pronounced, folder)
 
 
-def record_speaker(model, sample, todo: list[tuple[str, str]], pronounced: dict[str, str]) -> None:
+def record_speaker(model, sample, todo: list[tuple[str, str]], pronounced: dict[str, str], folder: Path) -> None:
     import torch
 
     # Clips of about the same length together, because a batch takes as long as its longest clip
@@ -88,7 +75,7 @@ def record_speaker(model, sample, todo: list[tuple[str, str]], pronounced: dict[
         for (text, name), wav in zip(batch, wavs, strict=True):
             if len(wav) / rate > MAX_SECONDS - 1:
                 raise SystemExit(f'This recording did not come to an end. Add a retake for its text: {text}')
-            write_mp3(AUDIO / name, finish(wav, rate), rate)
+            write_mp3(folder / name, finish(wav, rate), rate)
             print(f'{name}  {text}')
         print(f'{start + len(batch)} of {len(todo)}, {time.time() - began:.0f} s', flush=True)
 
@@ -99,7 +86,7 @@ def main() -> None:
     AUDIO.mkdir(exist_ok=True)
     todo = [(text, name) for text, name in clips.items() if not (AUDIO / name).exists()]
     if todo:
-        record(todo, set(spoken['ravenTexts']), spoken['pronouncedTexts'])
+        record(todo, set(spoken['ravenTexts']), spoken['pronouncedTexts'], AUDIO)
     for file in AUDIO.iterdir():
         if file.name not in clips.values():
             file.unlink()

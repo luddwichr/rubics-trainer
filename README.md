@@ -59,6 +59,12 @@ For that, keep `scripts/notify.sh` running on the host, outside the container.
 It needs Linux with `notify-send`.
 The rules for coding agents are in `AGENTS.md`.
 
+[Renovate](https://docs.renovatebot.com/) opens pull requests for new versions, as set up in `renovate.jsonc`.
+Minor and patch updates share one pull request, and each major update gets its own.
+A version in the Dockerfile needs a `# renovate:` comment above it, otherwise Renovate does not see it.
+When a pull request changes `scripts/tts/`, `.github/workflows/tts.yml` checks that recording still works.
+Listen to the two recordings it attaches before you merge, because the test cannot judge the sound.
+
 ## Code
 
 `dist/js/` holds these modules without any page access, which the unit tests in `tests/` cover:
@@ -101,6 +107,7 @@ npm run tts
 ```
 
 This needs [uv](https://docs.astral.sh/uv/) and `ffmpeg`.
+`npm run test:tts` only records one sentence of each speaker to `test-results/tts/`, to check the setup.
 The first run downloads several GB for the speech model [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS).
 The model runs on the processor, without a graphics card.
 `scripts/tts/voice.json` pins it.

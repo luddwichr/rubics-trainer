@@ -1,0 +1,36 @@
+name: Test the voice
+
+on:
+  pull_request:
+    paths:
+      - scripts/tts/**
+      - .github/workflows/tts.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          # This workflow runs so rarely that GitHub deletes its caches before the next run.
+          # The speech model is not cached for the same reason.
+          enable-cache: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm run test:tts
+      # To listen to the recordings, because the test cannot judge the sound
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordings-${{ github.run_attempt }}
+          path: test-results/tts/
+          retention-days: 7

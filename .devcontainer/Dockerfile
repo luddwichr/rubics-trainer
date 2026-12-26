@@ -15,12 +15,15 @@ ARG USER_GID=1000
 ARG TZ=Europe/Berlin
 # https://nodejs.org/en/about/previous-releases
 # package.json requires Node 26 or newer
+# renovate: datasource=node-version depName=node
 ARG NODE_VERSION=26.15.1
 # https://github.com/npm/cli/releases
 # Installed over the Node-bundled npm, because Node no longer bumps npm majors within a release line.
+# renovate: datasource=npm depName=npm
 ARG NPM_VERSION=12.2.3
 # https://github.com/microsoft/playwright/releases
 # Keep in sync with @playwright/test in package.json.
+# renovate: datasource=npm depName=playwright
 ARG PLAYWRIGHT_VERSION=1.66.1
 
 # DEVCONTAINER: signal to processes that they run in the dev container
@@ -37,6 +40,7 @@ ENV TZ=${TZ} \
     HF_HOME=${TTS_FOLDER}/huggingface \
     UV_CACHE_DIR=${TTS_FOLDER}/uv \
     UV_PYTHON_INSTALL_DIR=${TTS_FOLDER}/python \
+    UV_PROJECT_ENVIRONMENT=${TTS_FOLDER}/venv \
     NPM_CONFIG_PREFIX=/home/${USERNAME}/.npm-global \
     PATH="/home/${USERNAME}/.local/bin:/home/${USERNAME}/.npm-global/bin:$PATH"
 

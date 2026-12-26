@@ -6,13 +6,14 @@
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.ts",
-    "tts": "uv run --locked --script scripts/tts/generate.py",
+    "tts": "uv run --locked --project scripts/tts scripts/tts/generate.py",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -p tsconfig.json",
     "test:unit": "node --test tests/",
     "test:e2e": "playwright test",
+    "test:tts": "uv run --locked --project scripts/tts scripts/tts/smoke_test.py test-results/tts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:unit",
     "test:all": "run-p --aggregate-output check test:e2e"
   },

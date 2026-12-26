@@ -1,0 +1,51 @@
+# Backlog
+
+## Outdated packages of the voice recorder
+
+Check now and then whether one of these has landed in a release:
+
+- [huggingface/transformers#44517](https://github.com/huggingface/transformers/pull/44517) adds Qwen3-TTS to
+  `transformers` itself.
+  This is the better fix, because `qwen-tts` is no longer needed then.
+- [QwenLM/Qwen3-TTS#360](https://github.com/QwenLM/Qwen3-TTS/pull/360) makes `qwen-tts` work with `transformers` 5.
+  [#383](https://github.com/QwenLM/Qwen3-TTS/pull/383) is an alternative to it.
+  As of December 2026, no maintainer has answered, and the last commit of the project is from March 2026.
+
+### Current state
+
+`qwen-tts` 0.1.1 requires exactly `transformers` 4.57.3 and `accelerate` 1.12.0.
+This has these effects:
+
+- Both packages have known vulnerabilities, and some of those in `transformers` allow running foreign code.
+  The risk is low, because the app does not contain them.
+  The recorder only loads one pinned version of the model and our own voice samples.
+- `renovate.jsonc` turns off updates for both, so **nothing reports new vulnerabilities in them**.
+- `override-dependencies` in `scripts/tts/pyproject.toml` leaves out `gradio`, which only the demo page of `qwen-tts` needs.
+  Otherwise `gradio` would bring in a `pillow` with known vulnerabilities.
+
+### Once transformers supports Qwen3-TTS
+
+1. Check that it can clone a voice from a sample, and that it can load the model pinned in `scripts/tts/voice.json`.
+   It may need a converted model, which changes `model` and `revision` there.
+2. In `scripts/tts/pyproject.toml`, replace `qwen-tts` with exact versions of `transformers` and the packages that
+   `generate.py` still needs.
+   Remove `override-dependencies`, and `torchaudio` if nothing needs it anymore.
+3. Change `record` and `record_speaker` in `scripts/tts/generate.py` to the new API.
+4. Remove the rule for `accelerate` and `transformers` from `renovate.jsonc`.
+5. Finish as described below.
+
+### Once a new qwen-tts supports transformers 5
+
+1. Update `qwen-tts` in `scripts/tts/pyproject.toml`.
+2. Remove `transformers` from the rule in `renovate.jsonc`.
+   Also remove `accelerate`, unless `qwen-tts` still requires an exact version of it.
+3. Remove `override-dependencies` if `gradio` then allows a `pillow` without known vulnerabilities.
+   Keeping it is fine too, because it saves 36 packages.
+4. Finish as described below.
+
+### Finish
+
+1. Run `uv lock --project scripts/tts` and `npm run test:tts`.
+2. Compare the two new recordings in `test-results/tts/` with those of the old version.
+   New recordings must sound like the existing ones, because `npm run tts` only records texts without a recording.
+3. Delete this item.
