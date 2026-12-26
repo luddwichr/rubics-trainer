@@ -46,7 +46,7 @@ export class Game {
     this.showsTip = Boolean(this.options.always)
     this.slipped = false
     this.cardStage = null
-    this.guide = saved ? Guide.restore(saved) : new Guide(state, this.options.goal)
+    this.guide = saved ? Guide.restore(saved, state) : new Guide(state, this.options.goal)
     this.cube.setState(state)
     this.render()
   }

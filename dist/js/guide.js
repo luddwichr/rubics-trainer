@@ -3,9 +3,13 @@
 
 import { inverse } from './cube.js'
 import { STAGE_COUNT, nextPlan, stagesDone } from './solver.js'
+import { STEP_TEXTS } from './texts.js'
 
 /** After this many moves off the path, a new plan is better than going all the way back. */
 const LONGEST_DETOUR = 12
+
+/** The steps of a stored plan can come from another version of the app, with other keys for the texts. */
+const hasText = ({ text, shortcut }) => text in STEP_TEXTS && (shortcut?.steps ?? []).every(hasText)
 
 export class Guide {
   constructor(state, goal = STAGE_COUNT) {
@@ -13,14 +17,16 @@ export class Guide {
     this.makePlan(state)
   }
 
-  /** Goes on where a stored guide stopped. */
-  static restore(saved) {
-    return Object.assign(Object.create(Guide.prototype), saved)
+  /** Goes on where a stored guide stopped, or makes a new plan for the cube when a step has no text. */
+  static restore(saved, state) {
+    return saved.steps.every(hasText)
+      ? Object.assign(Object.create(Guide.prototype), saved)
+      : new Guide(state, saved.goal)
   }
 
   /** Nothing inside a guide is ever changed in place, so sharing the parts is safe. */
   copy() {
-    return Guide.restore(this)
+    return Object.assign(Object.create(Guide.prototype), this)
   }
 
   makePlan(state) {

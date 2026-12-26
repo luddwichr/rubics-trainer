@@ -259,6 +259,25 @@ test('a wrong turn of the real cube swings back', async ({ page }) => {
   await expect(page.getByText('Juhu! Dein Würfel ist fertig')).toBeVisible()
 })
 
+test('goes on with a new plan when the kept one has a step without a text', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  const mine = {
+    state: apply(SOLVED, "U'"),
+    guide: {
+      goal: 8,
+      stage: 7,
+      steps: [{ text: 'renamed', moves: ['U'], piece: [] }],
+      stepIndex: 0,
+      moveIndex: 0,
+      wayBack: [],
+    },
+  }
+  await page.evaluate((kept) => localStorage.setItem('wuerfelmaus', JSON.stringify({ mine: kept })), mine)
+  await page.reload()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('Drehe oben, bis alle vier Kanten zu ihren Seiten passen.')).toBeVisible()
+})
+
 test('the keyboard focus stays on the color that the user picks', async ({ page }) => {
   await page.goto('./#/mein-wuerfel')
   await page.getByRole('button', { name: 'Selbst anmalen' }).press('Enter')

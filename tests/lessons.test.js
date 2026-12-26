@@ -218,6 +218,7 @@ describe('texts', () => {
 
 describe('Guide', () => {
   const start = () => exercise(3)
+  const storeAndRestore = (guide, state) => Guide.restore(JSON.parse(JSON.stringify(guide)), state)
 
   /**
    * Follows the guide until the check holds.
@@ -268,7 +269,7 @@ describe('Guide', () => {
     const mixed = scrambled(0)
     const guide = new Guide(mixed)
     const state = followUntil(guide, mixed, () => guide.step.text === 'petalRoom')
-    const restored = Guide.restore(JSON.parse(JSON.stringify(guide)))
+    const restored = storeAndRestore(guide, state)
     const { planNumber } = restored
     followUntil(restored, state, () => restored.step.text !== 'petalRoom')
     assert.equal(restored.planNumber, planNumber)
@@ -312,7 +313,7 @@ describe('Guide', () => {
     const guide = new Guide(mixed)
     const [first, second, ...rest] = TRICKS.liftBack
     const state = followAll(guide, mixed, [first, second])
-    const restored = Guide.restore(JSON.parse(JSON.stringify(guide)))
+    const restored = storeAndRestore(guide, state)
     restored.follow('F', apply(state, ['F']))
     assert.ok(restored.isLost)
     assert.ok(stagesDone(followAll(restored, apply(state, ['F']), ["F'", ...rest])) > 2)
@@ -338,18 +339,42 @@ describe('Guide', () => {
     assert.equal(stagesDone(followUntil(guide, state, () => guide.finished)), 4)
   })
 
-  /** Follows one move of the guide, then makes a wrong one. */
+  /**
+   * Follows one move of the guide, then makes a wrong one.
+   * Returns the cube after that.
+   */
   function goAstray(guide, state) {
     const { expected } = guide
     guide.follow(expected, apply(state, [expected]))
-    guide.follow('F', apply(state, [expected, 'F']))
+    const astray = apply(state, [expected, 'F'])
+    guide.follow('F', astray)
+    return astray
   }
 
   it('goes on after it was stored', () => {
     const state = start()
     const guide = new Guide(state)
-    goAstray(guide, state)
-    assert.equal(Guide.restore(JSON.parse(JSON.stringify(guide))).expected, guide.expected)
+    const astray = goAstray(guide, state)
+    assert.equal(storeAndRestore(guide, astray).expected, guide.expected)
+  })
+
+  it('makes a new plan with the same goal when a stored step has no text', () => {
+    const state = start()
+    const guide = new Guide(state, 4)
+    const { text } = guide.step
+    guide.steps = guide.steps.map((step) => ({ ...step, text: 'renamed' }))
+    const restored = storeAndRestore(guide, state)
+    assert.equal(restored.step.text, text)
+    assert.equal(stagesDone(followUntil(restored, state, () => restored.finished)), 4)
+  })
+
+  it('makes a new plan when a stored shortcut has no text', () => {
+    const mixed = cornerAfter(5)
+    const guide = new Guide(mixed)
+    guide.step.shortcut.steps[0].text = 'renamed'
+    const restored = storeAndRestore(guide, mixed)
+    followAll(restored, mixed, TRICKS.liftBack.slice(0, 1))
+    assert.equal(restored.step.text, 'liftBack')
   })
 
   it('a copy does not follow along', () => {
