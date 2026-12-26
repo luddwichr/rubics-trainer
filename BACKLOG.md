@@ -54,3 +54,16 @@ This has these effects:
 2. Compare the two new recordings in `test-results/tts/` with those of the old version.
    New recordings must sound like the existing ones, because `npm run tts` only records texts without a recording.
 3. Delete this item.
+
+## Direct way back from "Erklären" to the exercise
+
+"Erklären" opens the first page of the station, and the way back to the exercise leads through all pages.
+The cube of the exercise is kept meanwhile.
+Recommendation: also offer a direct way back.
+This still needs a decision, because it changes the behaviour.
+
+## Mixed versions from the service worker
+
+The service worker can mix two versions of the app when the network fails while the app loads after a deploy.
+A slow network also has no time limit, although a full copy is there.
+The clean solution is one cache per version, which needs a version number for each deploy.
