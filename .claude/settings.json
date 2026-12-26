@@ -12,6 +12,9 @@
     "anthropic-skills:skill-creator": "off"
   },
   "autoMemoryEnabled": false,
+  "worktree": {
+    "baseRef": "head"
+  },
   "attribution": {
     "commit": "",
     "pr": ""

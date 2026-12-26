@@ -13,12 +13,14 @@
 // It also sets it on a Bash command that changed the tree since the user's prompt or the previous Bash command.
 // A green verify clears the marker.
 //
+// It checks the worktree that the agent works in, and each worktree has its own state.
+//
 // The hook also shows a notification of the operating system when Claude waits for the user.
 // All hooks of an event run in parallel, so only this one knows when the verify is over and whether it blocked.
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 interface BackgroundTask {
   type?: string
@@ -29,8 +31,10 @@ interface BackgroundTask {
 
 interface HookInput {
   hook_event_name?: string
+  cwd?: string
   agent_type?: string
   tool_name?: string
+  tool_input?: { file_path?: string }
   message?: string
   background_tasks?: BackgroundTask[]
 }
@@ -47,23 +51,62 @@ interface HookOutput {
   }
 }
 
+interface Checkout {
+  root: string
+  /** The `.git` folder that all worktrees of a repository share */
+  gitDir: string
+}
+
 interface VerifiedTree {
   tree: string
   ok: boolean
 }
 
-const ROOT = join(import.meta.dirname, '..')
-const STATE_DIR = join(ROOT, 'node_modules', '.cache', 'verify-hook')
-const VERIFIED_FILE = join(STATE_DIR, 'verified.json')
-// Separate files, so that parallel hooks setting the marker don't overwrite each other
-const EDITED_MARKER = join(STATE_DIR, 'edited')
-const BASELINE_FILE = join(STATE_DIR, 'baseline')
-// scripts/notify.sh on the host shows each new line
-const NOTIFICATIONS_FILE = join(STATE_DIR, 'notifications')
 const OUTPUT_LINES = 120
 
+// The checkout that the current hook call is about, set by handleHook
+let checkout: Checkout
+
+function stateDir(root: string): string {
+  return join(root, 'node_modules', '.cache', 'verify-hook')
+}
+
+function verifiedFile(): string {
+  return join(stateDir(checkout.root), 'verified.json')
+}
+
+/** A separate file, so that parallel hooks setting the marker don't overwrite the other state */
+function editedMarker(): string {
+  return join(stateDir(checkout.root), 'edited')
+}
+
+function baselineFile(): string {
+  return join(stateDir(checkout.root), 'baseline')
+}
+
+function checkoutAt(cwd: string): Checkout | undefined {
+  const args = ['rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir']
+  const [root, gitDir] = spawnSync('git', args, { cwd, encoding: 'utf8' }).stdout?.trim().split('\n') ?? []
+  return root && gitDir ? { root, gitDir } : undefined
+}
+
+/**
+ * CLAUDE_PROJECT_DIR and thus this script stay in the main checkout when an agent enters a worktree.
+ * Only `cwd` follows, but it also follows each `cd`, so an edited file says better which checkout changed.
+ * Both can be outside this repository.
+ */
+function currentCheckout(input: HookInput, projectFolder: string): Checkout {
+  const own = checkoutAt(projectFolder)
+  if (!own) {
+    throw new Error('The verify hook needs a git repository')
+  }
+  const file = input.tool_input?.file_path
+  const folders = [file && dirname(file), input.cwd].filter((folder) => !!folder)
+  return folders.map((folder) => checkoutAt(folder!)).find((current) => current?.gitDir === own.gitDir) ?? own
+}
+
 function run(command: string, args: string[], env: NodeJS.ProcessEnv = process.env): { ok: boolean; output: string } {
-  const result = spawnSync(command, args, { cwd: ROOT, encoding: 'utf8', env: { ...env, NO_COLOR: '1' } })
+  const result = spawnSync(command, args, { cwd: checkout.root, encoding: 'utf8', env: { ...env, NO_COLOR: '1' } })
   return { ok: result.status === 0, output: `${result.stdout}${result.stderr}` }
 }
 
@@ -71,7 +114,7 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv = process.e
 function treeHash(): string {
   const index = join(tmpdir(), `verify-hook-index-${process.pid}`)
   // `--git-path` also resolves in a linked worktree, where `.git` is a file
-  const original = resolve(ROOT, run('git', ['rev-parse', '--git-path', 'index']).output.trim())
+  const original = resolve(checkout.root, run('git', ['rev-parse', '--git-path', 'index']).output.trim())
   // A new repository has no index until something is staged
   if (existsSync(original)) {
     copyFileSync(original, index)
@@ -92,41 +135,43 @@ function readState(file: string): string | undefined {
 }
 
 function writeState(file: string, content: string): void {
-  mkdirSync(STATE_DIR, { recursive: true })
+  mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, content)
 }
 
 function lastVerified(): VerifiedTree | undefined {
-  const state = readState(VERIFIED_FILE)
+  const state = readState(verifiedFile())
   return state === undefined ? undefined : (JSON.parse(state) as VerifiedTree)
 }
 
 function remember(verified: VerifiedTree): void {
-  writeState(VERIFIED_FILE, JSON.stringify(verified))
-  writeState(BASELINE_FILE, verified.tree)
+  writeState(verifiedFile(), JSON.stringify(verified))
+  writeState(baselineFile(), verified.tree)
   if (verified.ok) {
-    rmSync(EDITED_MARKER, { force: true })
+    rmSync(editedMarker(), { force: true })
   }
 }
 
 function markEdited(): void {
-  writeState(EDITED_MARKER, '')
+  writeState(editedMarker(), '')
 }
 
 function isEdited(): boolean {
-  return existsSync(EDITED_MARKER)
+  return existsSync(editedMarker())
 }
 
 /** Takes the tree as it is now, incl. edits of the user, as the state the agent's next Bash command starts from */
 function updateBaseline(): void {
-  writeState(BASELINE_FILE, treeHash())
+  writeState(baselineFile(), treeHash())
 }
 
 function markEditedByBash(): void {
   const tree = treeHash()
-  if (tree !== readState(BASELINE_FILE)) {
+  // An agent that just entered a new worktree has no baseline there yet
+  const baseline = readState(baselineFile()) ?? run('git', ['rev-parse', 'HEAD^{tree}']).output.trim()
+  if (tree !== baseline) {
     markEdited()
-    writeState(BASELINE_FILE, tree)
+    writeState(baselineFile(), tree)
   }
 }
 
@@ -208,7 +253,7 @@ function verifyTree(input: HookInput): HookOutput {
     remember(last)
     if (!last.ok) {
       return {
-        systemMessage: `npm run test:all failed for this state of the files earlier and was not run again. For a new run, delete ${relative(ROOT, VERIFIED_FILE)}.`,
+        systemMessage: `npm run test:all failed for this state of the files earlier and was not run again. For a new run, delete ${relative(checkout.root, verifiedFile())}.`,
       }
     }
     return {}
@@ -231,8 +276,10 @@ function isGate(input: HookInput): boolean {
 }
 
 function notify(text: string): void {
-  mkdirSync(STATE_DIR, { recursive: true })
-  appendFileSync(NOTIFICATIONS_FILE, `${text.replaceAll(/\s+/g, ' ')}\n`)
+  // scripts/notify.sh on the host shows each new line, and only watches the main checkout
+  const folder = stateDir(dirname(checkout.gitDir))
+  mkdirSync(folder, { recursive: true })
+  appendFileSync(join(folder, 'notifications'), `${text.replaceAll(/\s+/g, ' ')}\n`)
 }
 
 /** These tasks wake the session when they end, so the user is not needed yet. */
@@ -269,15 +316,21 @@ function respond(input: HookInput): HookOutput {
   }
 }
 
-const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput
-if (input.hook_event_name === 'UserPromptSubmit') {
-  updateBaseline()
-} else if (input.hook_event_name === 'PostToolUse') {
-  if (input.tool_name === 'Bash') {
-    markEditedByBash()
-  } else {
-    markEdited()
+/** Returns the answer to Claude Code, or nothing when the hook only keeps track of changes */
+export function handleHook(input: HookInput, projectFolder: string): HookOutput | undefined {
+  checkout = currentCheckout(input, projectFolder)
+  if (input.hook_event_name === 'UserPromptSubmit') {
+    return void updateBaseline()
   }
-} else {
-  console.log(JSON.stringify(respond(input)))
+  if (input.hook_event_name === 'PostToolUse') {
+    return void (input.tool_name === 'Bash' ? markEditedByBash() : markEdited())
+  }
+  return respond(input)
+}
+
+if (import.meta.main) {
+  const output = handleHook(JSON.parse(readFileSync(0, 'utf8')) as HookInput, import.meta.dirname)
+  if (output) {
+    console.log(JSON.stringify(output))
+  }
 }

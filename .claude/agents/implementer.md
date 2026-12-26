@@ -25,7 +25,7 @@ This file adds only what is specific to you.
 
 Keep the report concise:
 
-- what you changed per file
+- what you changed per file, and the folder if you work in a worktree
 - decisions you took on your own, with the reason
 - tests you added or changed
 - texts you recorded again
