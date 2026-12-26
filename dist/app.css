@@ -554,6 +554,20 @@ main {
     background: var(--cheese-light);
   }
 }
+/* The task is not done yet */
+@media (prefers-reduced-motion: no-preference) {
+  .button.refused {
+    animation: shake 0.1s ease-in-out 4;
+  }
+}
+@keyframes shake {
+  25% {
+    translate: -6px;
+  }
+  75% {
+    translate: 6px;
+  }
+}
 .toolbar {
   position: sticky;
   bottom: calc(-1 * var(--safe-bottom));
@@ -957,6 +971,11 @@ main {
   border-color: var(--ink);
   box-shadow: 0 0 0 var(--border-thick) var(--paper) inset;
   transform: scale(1.1);
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .keyboard-hint {
+    display: none;
+  }
 }
 
 /* The sheet with all tricks */

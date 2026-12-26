@@ -1,6 +1,6 @@
 // A real cube comes into the app: show it to the camera or paint it, check it, then solve it together.
 
-import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem, isSolved } from '../cube.js'
+import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem, followArrow, isSolved } from '../cube.js'
 import { Game } from '../game.js'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.js'
 import { load, save } from '../store.js'
@@ -217,13 +217,65 @@ function noCamera({ cube, panel, open }) {
 
 function paint({ cube, panel, open, quiet }, scanned) {
   let color = 'w'
+  // The sticker that the keyboard paints, once an arrow key was pressed
+  let marked = null
   let text = scanned ? SAY.checkScan : SAY.paint
   cube.setState(scanned ?? BLANK)
   cube.accepts = null
   cube.onTap = (index) => {
     if (index % 9 !== 4) {
-      cube.setState(cube.state.map((c, i) => (i === index ? color : c)))
-      render()
+      paintSticker(index)
+    }
+  }
+  document.addEventListener('keydown', onKey)
+
+  function paintSticker(index) {
+    cube.setState(cube.state.map((c, i) => (i === index ? color : c)))
+    render()
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      return
+    }
+    const next = followArrow(marked ?? F * 9, e.key)
+    const picked = COLORS[Number(e.key) - 1]
+    if (next) {
+      // Otherwise the panel scrolls.
+      e.preventDefault()
+      moveMark(next)
+    } else if (picked && marked !== null && !cube.isBusy) {
+      color = picked
+      paintSticker(marked)
+    }
+  }
+
+  async function moveMark({ sticker, turn }) {
+    if (cube.isBusy) {
+      return
+    }
+    if (marked === null) {
+      marked = F * 9
+      showMark()
+      return
+    }
+    marked = sticker
+    if (turn) {
+      await turnWhole(turn, 260)
+    } else {
+      showMark()
+    }
+  }
+
+  function showMark() {
+    cube.point({ stickers: marked === null ? [] : [marked] })
+  }
+
+  /** Hides the mark meanwhile, because it stays in front while the stickers move on. */
+  async function turnWhole(move, duration) {
+    cube.point()
+    if (await cube.play([move], duration)) {
+      showMark()
     }
   }
 
@@ -234,13 +286,20 @@ function paint({ cube, panel, open, quiet }, scanned) {
       // So that the same problem is read out again
       quiet()
       render()
+      refuse()
     } else {
       open(solveTogether, { state: cube.state })
     }
   }
+  /** The button is new after every render, so the animation starts again each time. */
+  function refuse() {
+    panel.querySelector('.main').classList.add('refused')
+    // iPhones and some browsers cannot vibrate.
+    navigator.vibrate?.([60, 40, 60])
+  }
   async function flip() {
     if (!cube.isBusy) {
-      await cube.play(['x2'])
+      await turnWhole('x2')
     }
   }
   function colorButton(c) {
@@ -252,6 +311,7 @@ function paint({ cube, panel, open, quiet }, scanned) {
         class: `${c}${c === color ? ' now' : ''}`,
         'aria-pressed': String(c === color),
         'aria-label': `${COLOR_NAMES[c]}, ${count}`,
+        'data-name': COLOR_NAMES[c],
         onclick: () => {
           color = c
           render()
@@ -266,6 +326,11 @@ function paint({ cube, panel, open, quiet }, scanned) {
         speech(text),
         el('div', { class: 'palette', role: 'group', 'aria-label': 'Farben' }, COLORS.map(colorButton)),
         el('p', { class: 'small' }, 'Jede Farbe gibt es genau 9 Mal.'),
+        el(
+          'p',
+          { class: 'small keyboard-hint' },
+          'Mit der Tastatur: Die Pfeiltasten suchen ein Feld. Die Tasten 1 bis 6 malen das Feld an. Taste 1 ist Gelb. Taste 6 ist Rot.',
+        ),
         toolbar(
           button('Umdrehen', flip, { iconName: 'flip' }),
           button('Fertig', check, { kind: 'main', iconName: 'check' }),
@@ -275,6 +340,7 @@ function paint({ cube, panel, open, quiet }, scanned) {
     )
   }
   render()
+  return () => document.removeEventListener('keydown', onKey)
 }
 
 /* Solving */

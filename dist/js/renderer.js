@@ -456,7 +456,7 @@ export class Renderer {
     const u = this.uniforms.cube
     gl.uniformMatrix4fv(u.projection, false, projection)
     gl.uniform3fv(u.body, BODY)
-    gl.uniform1f(u.pulse, 0.5 + 0.5 * Math.sin(time / 220))
+    gl.uniform1f(u.pulse, time ? 0.5 + 0.5 * Math.sin(time / 220) : 0)
     gl.bindVertexArray(this.box.vao)
     const turned = turning && multiply(view, turn3(turning.axis, turning.angle))
     CUBIES.forEach(({ p, place }, i) => {

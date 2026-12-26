@@ -121,6 +121,37 @@ export const isSolved = (state) => state.every((c, i) => c === homeColor(state, 
 /** Only the middles have a color, everything else is still open. */
 export const BLANK = SOLVED.map((c, i) => (i % 9 === 4 ? c : 'x'))
 
+const ARROWS = {
+  ArrowUp: { down: -1, right: 0, turn: "x'" },
+  ArrowDown: { down: 1, right: 0, turn: 'x' },
+  ArrowLeft: { down: 0, right: -1, turn: "y'" },
+  ArrowRight: { down: 0, right: 1, turn: 'y' },
+}
+
+/**
+ * Where an arrow key leads from a sticker of the front side, without stopping at the middle.
+ * Past the edge, the whole cube turns so that the next side comes to the front.
+ * Returns null for any other key.
+ */
+export function followArrow(sticker, arrow) {
+  if (!Object.hasOwn(ARROWS, arrow)) {
+    return null
+  }
+  const { down, right, turn } = ARROWS[arrow]
+  const front = F * 9
+  let row = Math.floor((sticker - front) / 3) + down
+  let column = ((sticker - front) % 3) + right
+  if (row === 1 && column === 1) {
+    row += down
+    column += right
+  }
+  const isPastEdge = row < 0 || row > 2 || column < 0 || column > 2
+  return {
+    sticker: front + ((row + 3) % 3) * 3 + ((column + 3) % 3),
+    turn: isPastEdge ? turn : null,
+  }
+}
+
 export const colorsOf = (state, slot) => slot.map((i) => state[i])
 export const sameColors = (a, b) => [...a].toSorted().join('') === [...b].toSorted().join('')
 

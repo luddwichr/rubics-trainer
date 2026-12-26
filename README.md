@@ -13,6 +13,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 - **Spielen:** mix the cube, swipe to turn it, and ask for a tip at any time.
   After a wrong turn, the tips lead back.
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
+  Painting also works with the keyboard.
   An unfinished cube is kept.
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
   It also says what to do when no piece fits.

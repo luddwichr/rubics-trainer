@@ -129,11 +129,49 @@ test('without a camera the cube can be painted', async ({ page }) => {
   await expect(red).toHaveText('2')
 })
 
+test('the cube can be painted with the keyboard alone', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).press('Enter')
+  await expect(page.getByText('Mit der Tastatur:')).toBeVisible()
+  const colors = page.getByRole('group', { name: 'Farben' })
+  // Around the middle of a side, which is painted already
+  const around = ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']
+  await page.keyboard.press('ArrowRight')
+  for (const key of ['3', ...around.flatMap((arrow) => [arrow, '3'])]) {
+    await page.keyboard.press(key)
+  }
+  await expect(colors.getByRole('button', { name: 'Grün, 9' })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  // Keys do not count while the cube is still turning.
+  await expect(async () => {
+    await page.keyboard.press('6')
+    await expect(colors.getByRole('button', { name: 'Rot, 2' })).toBeVisible({ timeout: 300 })
+  }).toPass()
+  await expect(colors.getByRole('button', { name: 'Grün, 9' })).toBeVisible()
+})
+
 test('explains what is wrong with a painted cube', async ({ page }) => {
   await page.goto('./#/mein-wuerfel')
   await page.getByRole('button', { name: 'Selbst anmalen' }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.getByText('Ein paar Felder sind noch grau.')).toBeVisible()
+})
+
+test('"Fertig" shakes and the phone vibrates when the painted cube is wrong', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    navigator.vibrate = () => {
+      document.documentElement.setAttribute('data-vibrated', 'yes')
+      return true
+    }
+  })
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).click()
+  const done = page.getByRole('button', { name: 'Fertig' })
+  await expect(done).toHaveCSS('animation-name', 'none')
+  await done.click()
+  await expect(done).toHaveCSS('animation-name', 'shake')
+  await expect(page.locator('html')).toHaveAttribute('data-vibrated', 'yes')
 })
 
 test('reads out again what is wrong when the user taps "Fertig" again', async ({ page }) => {
@@ -215,6 +253,15 @@ test('the keyboard focus stays on the color that the user picks', async ({ page 
   await red.press('Enter')
   await expect(red).toHaveAttribute('aria-pressed', 'true')
   await expect(red).toBeFocused()
+})
+
+test('the keyboard focus stays on the color while keys paint', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).click()
+  await page.getByRole('button', { name: 'Grün, 1' }).press('Enter')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('3')
+  await expect(page.getByRole('button', { name: 'Grün, 2' })).toBeFocused()
 })
 
 test('the keyboard focus goes to "Foto" once the camera is on', async ({ page }) => {

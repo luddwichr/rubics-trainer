@@ -8,6 +8,7 @@ import {
   colorsOf,
   findPiece,
   findProblem,
+  followArrow,
   inverseAll,
   isSolved,
   moveFor,
@@ -50,6 +51,32 @@ describe('cube', () => {
   it('undoes a sequence with its inverse', () => {
     const moves = scramble(30, seededRandom(3))
     assert.deepEqual(apply(apply(SOLVED, moves), inverseAll(moves)), SOLVED)
+  })
+
+  it('an arrow key leads to the next sticker of the front and skips the middle', () => {
+    assert.deepEqual(followArrow(18, 'ArrowRight'), { sticker: 19, turn: null })
+    assert.deepEqual(followArrow(18, 'ArrowDown'), { sticker: 21, turn: null })
+    assert.deepEqual(followArrow(21, 'ArrowRight'), { sticker: 23, turn: null })
+    assert.deepEqual(followArrow(25, 'ArrowUp'), { sticker: 19, turn: null })
+  })
+
+  it('an arrow key past the edge leads to the touching sticker of the next side', () => {
+    // Pairs of stickers that touch across an edge of the front
+    const crossings = [
+      ['ArrowUp', 18, 6],
+      ['ArrowDown', 26, 29],
+      ['ArrowLeft', 21, 41],
+      ['ArrowRight', 23, 12],
+    ]
+    const numbered = SOLVED.map((_, i) => i)
+    for (const [key, from, to] of crossings) {
+      const { sticker, turn } = followArrow(from, key)
+      assert.equal(apply(numbered, [turn])[sticker], to, key)
+    }
+  })
+
+  it('other keys lead nowhere', () => {
+    assert.equal(followArrow(18, 'a'), null)
   })
 
   it('finds the name of a swiped move', () => {

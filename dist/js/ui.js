@@ -78,7 +78,8 @@ export function linkButton(text, href, { kind = 'plain', iconName, ...props } = 
 export const buttons = (...children) => el('div', { class: 'buttons' }, children)
 export const toolbar = (...children) => el('div', { class: 'toolbar' }, children)
 
-const nameOf = (control) => control.getAttribute('aria-label') ?? control.textContent
+/** Data-name is for buttons whose label changes, like one with a count. */
+const nameOf = (control) => control.dataset.name ?? control.getAttribute('aria-label') ?? control.textContent
 
 /**
  * Draws a part of the page anew without losing the keyboard focus that was in it.
