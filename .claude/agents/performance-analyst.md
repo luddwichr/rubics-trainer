@@ -29,7 +29,8 @@ How to measure:
   There is no graphics card here, so the cube is drawn in software.
   Compare versions with each other, and don't take these frame times for those of a real phone.
 - Experiment in a copy in a temporary folder outside the repository, never in the working tree.
-  Link `node_modules` into it and give its Playwright config another port, because the server of the user runs on 4174.
+  Link `node_modules` into it.
+  Set the variable `PORT` to a free port for its server and tests, because the server of the user runs on 4174.
 - Don't run anything else during a timing, and repeat a run when the gain is small.
 - Playwright counts all threads of the machine, also under `taskset`.
   Set a fixed number of workers to simulate the small machine in CI.

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
+import { PORT } from './scripts/port.ts'
 
-const PORT = 4174
 // scripts/serve.ts serves the app from this sub-path, like GitHub Pages serves a project.
 // Tests open pages with relative URLs, like './', so they stay under it.
 const BASE_URL = `http://127.0.0.1:${PORT}/rubics-trainer/`

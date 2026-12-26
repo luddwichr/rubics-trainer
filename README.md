@@ -58,6 +58,7 @@ Claude Code can show a notification of the operating system when it waits for yo
 For that, keep `scripts/notify.sh` running on the host, outside the container.
 It needs Linux with `notify-send`.
 The rules for coding agents are in `AGENTS.md`.
+In a git worktree, `npm run serve` uses another port and prints the address.
 
 [Renovate](https://docs.renovatebot.com/) opens pull requests for new versions, as set up in `renovate.jsonc`.
 Minor and patch updates share one pull request, and each major update gets its own.

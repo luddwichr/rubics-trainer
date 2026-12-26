@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
+import { PORT } from './port.ts'
 
 // The folder that GitHub Pages deploys
 const ROOT = resolve(import.meta.dirname, '..', 'dist')
 // Loopback only, so the server is not reachable from other machines on the network
 const HOST = '127.0.0.1'
-const PORT = Number(process.env['PORT'] ?? 4174)
 // The app is served from a sub-path, as GitHub Pages serves a project, so a path that only works at the root fails.
 // playwright.config.ts uses the same path.
 const BASE_PATH = '/rubics-trainer/'

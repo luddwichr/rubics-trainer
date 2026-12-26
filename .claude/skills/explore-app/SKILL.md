@@ -11,8 +11,10 @@ From another directory, the CLI looks for Chrome and fails.
 
 1. Start `npm run serve` as a background command.
    There is no build, so a reload shows every change.
+   It prints the address, which has port 4174 in the main checkout and another fixed port in each worktree.
    If the port is in use, the server is already running.
 2. `npx playwright cli open http://127.0.0.1:4174/rubics-trainer/`, then `npx playwright cli resize 390 844` for a phone.
+   In a worktree, use the port that the server printed.
    The narrowest supported width is 320.
 3. Views by address: `#/lernen`, `#/lernen/<0-9>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
    `#/merkzettel`, `#/einstellungen`, `#/ueber`.
