@@ -1192,8 +1192,13 @@ main {
 }
 
 @media print {
+  /* Without a margin, browsers have no room for their header with the address and the date. */
+  @page {
+    margin: 0;
+  }
   :root {
     --text-base: 15px;
+    --page-margin: 10mm;
     font-size: var(--text-base);
   }
   html,
@@ -1204,6 +1209,9 @@ main {
     height: auto;
     overflow: visible;
     background: none;
+  }
+  body {
+    padding: var(--page-margin) var(--page-margin) 0;
   }
   .bar {
     min-height: 0;
@@ -1225,7 +1233,7 @@ main {
     margin-top: var(--space-m);
   }
   /*
-   * Tight enough for two pages with the usual margins of a browser.
+   * Tight enough for two pages of A4 or Letter.
    * Stations without pictures share a row.
    */
   .sheet {
@@ -1239,6 +1247,11 @@ main {
     border: 1px solid var(--line);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  /* The second page starts at a fixed station, because only that one can bring the margin at the top. */
+  .sheet > li:nth-child(5) {
+    break-before: page;
+    margin-top: var(--page-margin);
   }
   .hold-text {
     gap: 0;

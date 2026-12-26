@@ -117,18 +117,22 @@ test('pressing a button does not move what is around it', async ({ page }) => {
   expect(await tops()).toEqual(before)
 })
 
-// The room for the content in CSS pixels, with margins of 10 mm
+// The width of the page and the height between its margins of 10 mm, in CSS pixels
 for (const { format, width, height } of [
-  { format: 'A4', width: 718, height: 1046 },
-  { format: 'Letter', width: 740, height: 980 },
+  { format: 'A4', width: 794, height: 1046 },
+  { format: 'Letter', width: 816, height: 980 },
 ]) {
-  test(`prints the sheet on two ${format} pages with the usual margins, and splits no station`, async ({ page }) => {
+  test(`prints the sheet on two ${format} pages without the header of the browser, and splits no station`, async ({
+    page,
+  }) => {
     await page.goto('./#/merkzettel')
     await expect(page.locator('.sheet')).toBeVisible()
     // What the user tries right now does not belong on the paper.
     await tap(page, 'Ausprobieren: Zwei Fahrstühle, Umsteigen nach rechts')
     await page.evaluate(() => document.fonts.ready)
-    const margin = '10mm'
+    // Browsers print their header into their own margins.
+    // The sheet only fits on two pages when it replaces these wide ones.
+    const margin = '25mm'
     const pdf = await page.pdf({ format, margin: { top: margin, right: margin, bottom: margin, left: margin } })
     expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
 
