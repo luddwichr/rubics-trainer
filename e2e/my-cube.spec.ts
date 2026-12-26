@@ -35,11 +35,24 @@ async function fakeCamera(page: Page, sides = SHOWN) {
     setInterval(draw, 30)
     draw()
     Object.assign(window, { showSide: (n: number) => (side = n) })
-    const stream = canvas.captureStream(30)
-    Object.assign(window, { cameraIsOn: () => stream.getTracks().some((track) => track.readyState === 'live') })
-    navigator.mediaDevices.getUserMedia = async () => stream
+    let track: MediaStreamTrack
+    Object.assign(window, {
+      cameraIsOn: () => track.readyState === 'live',
+      endCamera: () => {
+        track.stop()
+        track.dispatchEvent(new Event('ended')) // The browser only sends it when it ends the camera itself.
+      },
+    })
+    navigator.mediaDevices.getUserMedia = async () => {
+      const stream = canvas.captureStream(30)
+      track = stream.getVideoTracks()[0]!
+      return stream
+    }
   }, shownColors)
 }
+
+const cameraIsOn = (page: Page) => page.evaluate(() => (window as unknown as { cameraIsOn(): boolean }).cameraIsOn())
+const endCamera = (page: Page) => page.evaluate(() => (window as unknown as { endCamera(): void }).endCamera())
 
 /** Shows every side to the camera, and accepts what the app has read. */
 async function showCube(page: Page, sides = SHOWN) {
@@ -87,10 +100,192 @@ test('turns the camera off when the user leaves', async ({ page }) => {
   await page.goto('./#/mein-wuerfel')
   await page.getByRole('button', { name: 'Kamera' }).click()
   await expect(page.getByRole('button', { name: 'Foto' })).toBeVisible()
-  const isOn = () => page.evaluate(() => (window as unknown as { cameraIsOn(): boolean }).cameraIsOn())
-  expect(await isOn()).toBe(true)
+  expect(await cameraIsOn(page)).toBe(true)
   await page.getByRole('link', { name: 'Zurück' }).click()
-  await expect.poll(isOn).toBe(false)
+  await expect.poll(() => cameraIsOn(page)).toBe(false)
+})
+
+/** Takes a photo of the first side. */
+async function takeFirstPhoto(page: Page) {
+  await fakeCamera(page)
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Kamera' }).click()
+  await page.getByRole('button', { name: 'Foto' }).click()
+  await expect(photosDone(page)).toHaveCount(1)
+}
+
+const photosDone = (page: Page) => page.getByRole('button', { name: /^Seite .*, fertig$/ })
+
+const waitForPicture = (page: Page) =>
+  expect
+    .poll(() =>
+      page
+        .locator('video')
+        .evaluate(
+          (video: HTMLVideoElement) => (video.srcObject as MediaStream).active && !video.paused && video.videoWidth,
+        ),
+    )
+    .toBeTruthy()
+
+/** The user leaves the app without closing it, or comes back. */
+const setHidden = (page: Page, isHidden: boolean) =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, isHidden)
+
+test('starts a camera that has stopped again and keeps the photos', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await endCamera(page)
+  await expect.poll(() => cameraIsOn(page)).toBe(true)
+  await waitForPicture(page)
+  await page.getByRole('button', { name: 'Foto' }).click()
+  await expect(photosDone(page)).toHaveCount(2)
+})
+
+test('takes no photo without a camera, and starts the camera when the user comes back', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await setHidden(page, true)
+  await endCamera(page)
+  await page.getByRole('button', { name: 'Foto' }).click()
+  await expect(photosDone(page)).toHaveCount(1)
+  expect(await cameraIsOn(page)).toBe(false)
+  await setHidden(page, false)
+  await expect.poll(() => cameraIsOn(page)).toBe(true)
+})
+
+test('goes on with a paused camera picture when the user comes back', async ({ page }) => {
+  await takeFirstPhoto(page)
+  const isPaused = () => page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)
+  await setHidden(page, true)
+  await page.locator('video').evaluate((video: HTMLVideoElement) => video.pause())
+  expect(await isPaused()).toBe(true)
+  await setHidden(page, false)
+  await expect.poll(isPaused).toBe(false)
+})
+
+test('offers to paint the cube when a camera that has stopped does not start again', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('The camera is gone'))
+  })
+  await endCamera(page)
+  await expect(page.getByText('Ich kann durch deine Kamera nichts sehen.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Selbst anmalen' })).toBeVisible()
+})
+
+/** Something gets in the way the next time the camera picture starts. */
+const disturbNextStart = (page: Page, how: 'pause' | 'end') =>
+  page.evaluate((disturbance) => {
+    const original = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      HTMLMediaElement.prototype.play = original
+      const started = original.call(this)
+      if (disturbance === 'pause') {
+        this.pause()
+      } else {
+        ;(window as unknown as { endCamera(): void }).endCamera()
+      }
+      return started
+    }
+  }, how)
+
+for (const how of ['pause', 'end'] as const) {
+  test(`keeps the photos when the camera is disturbed while it starts again (${how})`, async ({ page }) => {
+    await takeFirstPhoto(page)
+    await disturbNextStart(page, how)
+    await endCamera(page)
+    await waitForPicture(page)
+    await page.getByRole('button', { name: 'Foto' }).click()
+    await expect(photosDone(page)).toHaveCount(2)
+  })
+}
+
+test('shows the first side also when the very first start is disturbed', async ({ page }) => {
+  await fakeCamera(page)
+  await page.goto('./#/mein-wuerfel')
+  await disturbNextStart(page, 'pause')
+  await page.getByRole('button', { name: 'Kamera' }).click()
+  await expect(page.getByRole('button', { name: 'Foto' })).toBeVisible()
+})
+
+test('gives up on a camera that stops after every start', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await page.evaluate(() => {
+    const original = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      const started = original.call(this)
+      ;(window as unknown as { endCamera(): void }).endCamera()
+      return started
+    }
+  })
+  await endCamera(page)
+  await expect(page.getByText('Ich kann durch deine Kamera nichts sehen.')).toBeVisible()
+})
+
+test('gives up on a camera that never shows a picture', async ({ page }) => {
+  await page.clock.install()
+  await fakeCamera(page)
+  await page.goto('./#/mein-wuerfel')
+  await page.evaluate(() => {
+    HTMLMediaElement.prototype.play = () => new Promise(() => {})
+  })
+  await page.getByRole('button', { name: 'Kamera' }).click()
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => !!video.srcObject)).toBe(true)
+  await page.clock.fastForward(5000)
+  await expect(page.getByText('Ich kann durch deine Kamera nichts sehen.')).toBeVisible()
+})
+
+test('keeps the photos when the camera is refused while the app is hidden', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await page.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia
+    navigator.mediaDevices.getUserMedia = async () => {
+      navigator.mediaDevices.getUserMedia = original
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+      throw new Error('The app is hidden')
+    }
+  })
+  await endCamera(page)
+  await setHidden(page, false)
+  await waitForPicture(page)
+  await expect(photosDone(page)).toHaveCount(1)
+})
+
+test('takes no photo while the system mutes the camera', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await page.locator('video').evaluate((video: HTMLVideoElement) => {
+    const [track] = (video.srcObject as MediaStream).getVideoTracks()
+    Object.defineProperty(track, 'muted', { get: () => true })
+  })
+  await page.getByRole('button', { name: 'Foto' }).click()
+  await expect(photosDone(page)).toHaveCount(1)
+})
+
+test('the camera stays off when the user left while it was starting', async ({ page }) => {
+  await fakeCamera(page)
+  await page.goto('./#/mein-wuerfel')
+  await page.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      await new Promise<void>((resolve) => Object.assign(window, { allowCamera: resolve }))
+      return original(wanted)
+    }
+  })
+  await page.getByRole('button', { name: 'Kamera' }).click()
+  await page.getByRole('link', { name: 'Zurück' }).click()
+  await expect(page.getByRole('link', { name: /^Lernen/ })).toBeVisible()
+  await page.evaluate(() => (window as unknown as { allowCamera(): void }).allowCamera())
+  expect(await cameraIsOn(page)).toBe(false)
+})
+
+test('the camera stays off when the user comes back to another view', async ({ page }) => {
+  await takeFirstPhoto(page)
+  await page.getByRole('link', { name: 'Zurück' }).click()
+  await expect.poll(() => cameraIsOn(page)).toBe(false)
+  await setHidden(page, true)
+  await setHidden(page, false)
+  expect(await cameraIsOn(page)).toBe(false)
 })
 
 test('raven and butterfly are hidden behind the camera picture', async ({ page }) => {

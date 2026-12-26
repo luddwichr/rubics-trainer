@@ -63,6 +63,11 @@ function askToGoOn({ cube, panel, open }, saved) {
 
 /* Camera */
 
+/** After this many starts in a row without a photo, the camera counts as broken. */
+const MOST_STARTS = 3
+/** How long the picture of an allowed camera may take, in milliseconds */
+const LONGEST_START = 5000
+
 /** Measures the nine stickers inside the grid. */
 function measure(video, grid, context) {
   const { clientWidth, clientHeight, videoWidth, videoHeight } = video
@@ -100,11 +105,18 @@ function scan({ panel, stage, open }) {
   const shots = SHOTS.map(() => null)
   let index = 0
   let stream = null
+  let isStarting = false
+  let starts = 0
+  let isReady = false // whether the user can take photos
   let stopped = false
   stage.append(layer)
 
+  /** A camera that has stopped leaves its last picture on the page, which must not count as a photo. */
+  const isLive = () => Boolean(stream?.active) && !stream.getVideoTracks()[0].muted && !video.paused
+  const look = () => (isLive() ? measure(video, grid, context) : null)
+
   const timer = setInterval(() => {
-    const colors = measure(video, grid, context)
+    const colors = look()
     colors?.forEach((rgb, i) => {
       cells[i].className = guessColor(rgb)
     })
@@ -113,16 +125,18 @@ function scan({ panel, stage, open }) {
   const stop = () => {
     stopped = true
     clearInterval(timer)
+    document.removeEventListener('visibilitychange', comeBack)
     stream?.getTracks().forEach((track) => track.stop())
     layer.remove()
   }
 
   function shoot() {
-    const colors = measure(video, grid, context)
+    const colors = look()
     if (!colors) {
       return
     }
     shots[index] = colors
+    starts = 0
     layer.classList.remove('flash')
     void layer.offsetWidth // restarts the animation
     layer.classList.add('flash')
@@ -177,28 +191,76 @@ function scan({ panel, stage, open }) {
     )
   }
 
+  async function connect() {
+    const wanted = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    stream = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false })
+    if (stopped) {
+      stop()
+      return
+    }
+    stream.getVideoTracks()[0].addEventListener('ended', goOn)
+    video.srcObject = stream
+  }
+
+  async function playVideo() {
+    const tooLong = new Promise((_, reject) => setTimeout(reject, LONGEST_START, new Error('No picture')))
+    try {
+      await Promise.race([video.play(), tooLong])
+    } catch (error) {
+      // The system can pause the video or take the camera away while it starts.
+      if (error.name !== 'AbortError' && stream.active) {
+        throw error
+      }
+    }
+  }
+
+  /** Resolves to whether the user allows a camera and it works. */
   async function startCamera() {
     try {
-      const wanted = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-      stream = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false })
-      if (stopped) {
-        stop()
-        return
+      if (!stream?.active) {
+        await connect()
       }
-      video.srcObject = stream
-      await video.play()
-      render()
+      if (!stopped) {
+        await playVideo()
+      }
+      return true
     } catch {
-      if (stopped) {
-        return
-      }
-      open(noCamera)
+      return false
     }
-    // While the app asked for the camera, "Vorlesen" was the only button that could have the focus.
-    focusMain(panel)
+  }
+
+  function comeBack() {
+    starts = 0
+    goOn()
+  }
+
+  /** Starts the camera, also again after it or its video has stopped, for example because the phone was locked. */
+  async function goOn() {
+    if (stopped || document.hidden || isStarting || isLive()) {
+      return
+    }
+    isStarting = true
+    starts++
+    const works = starts <= MOST_STARTS && (await startCamera())
+    isStarting = false
+    if (stopped || (!works && document.hidden)) {
+      return
+    }
+    if (!works) {
+      open(noCamera)
+      focusMain(panel)
+    } else if (!stream.active || video.paused) {
+      goOn()
+    } else if (!isReady) {
+      isReady = true
+      render()
+      // While the app asked for the camera, "Vorlesen" was the only button that could have the focus.
+      focusMain(panel)
+    }
   }
   panel.append(speech(SAY.askForCamera))
-  startCamera()
+  document.addEventListener('visibilitychange', comeBack)
+  goOn()
   return stop
 }
 
