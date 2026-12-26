@@ -9,6 +9,8 @@ export const CLIPS = {
   'Du hast alle Sterne! Jetzt kannst du den Würfel ganz allein lösen.': 'c7e83cd5f92fb8d0.mp3',
   'Jetzt bist du dran!': '8f3d044351895f1f.mp3',
   'Juhu, geschafft! Du bekommst einen Stern.': '310d0b11762a3ffa.mp3',
+  'Das hast du ganz ohne Tipp geschafft! Dein Stern lacht.': '70e0e462aed95a6a.mp3',
+  'Schaffst du es auch ohne Tipp? Dann lacht dein Stern.': 'fcf6c14c8314a02d.mp3',
   'Juhu! Das ganze Haus ist aufgeräumt. Du kannst den Zauberwürfel lösen!': 'ebe10cd36a39a1be.mp3',
   'Hoppla, das war ein anderer Zug. Schaue auf den Pfeil.': 'e7a1638f836bd191.mp3',
   'Hoppla, das war ein anderer Zug. Komm, wir drehen den Zug zurück.': 'bb95801190fd76a3.mp3',
@@ -30,6 +32,8 @@ export const CLIPS = {
     'ed34ac0362f121ad.mp3',
   'Heute Nacht war ein Sturm. Hui! Jetzt ist alles durcheinander. Hilfst du mir beim Aufräumen?':
     '7204db5f0478366c.mp3',
+  'Wir räumen von unten nach oben auf. Zuerst kommt der unterste Stock. Dann kommt der mittlere Stock. Zum Schluss kommt das Dach.':
+    'f4f7884d682fc4a8.mp3',
   'Schaue auf die Mitte von jeder Seite. Die Mitten bleiben immer da. Ist die Mitte gelb? Dann wird die ganze Seite gelb.':
     '3044c2cdebc01413.mp3',
   'Das hier ist eine Kante. Eine Kante hat zwei Farben.': 'c3584d1dd23dfc83.mp3',
@@ -54,7 +58,8 @@ export const CLIPS = {
   'Ein Blatt hat noch eine zweite Farbe. Drehe oben, bis vorne beide Farben gleich sind: das Blatt und die Mitte.':
     '62b15065128a4609.mp3',
   'Grün passt zu Grün! Jetzt drehe vorne zweimal. Schon ist das Blatt unten.': '13088637355df779.mp3',
-  'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Hier geht es genauso.': '7390bb8223c0ba54.mp3',
+  'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Drehe wieder oben, bis das Blatt passt. Dann drehe vorne zweimal.':
+    'fad77c9642c2156b.mp3',
   'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.': '69cf7ae660754eed.mp3',
   'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.':
     '5ad5f096a5df33b8.mp3',
@@ -88,7 +93,8 @@ export const CLIPS = {
     '46a09396e98beb02.mp3',
   'Dein Kreuz leuchtet! Jede gelbe Kante hat noch eine zweite Farbe. Die zweite Farbe soll auch zur Mitte passen.':
     '4f5203cb7ea0c695.mp3',
-  'Drehe oben, bis zwei Kanten zu ihren Seiten passen.': 'de3486cd907acbcf.mp3',
+  'Drehe oben, bis zwei Kanten zu ihren Seiten passen. Passt keine Kante oder nur eine? Dann drehe weiter. Bald passen zwei Kanten.':
+    '6f73dcc5785137b0.mp3',
   'Halte den Würfel jetzt so: Eine passende Kante ist hinten, die andere ist rechts.': '97edaa8b93664fac.mp3',
   'Alle einsteigen, das Karussell fährt los! Am Ende drehe oben, bis alles passt.': 'a10cc4f9c1872db9.mp3',
   'Liegen die zwei passenden Kanten genau gegenüber? Dann lasse das Karussell einmal fahren. Danach suche noch einmal.':
@@ -100,8 +106,8 @@ export const CLIPS = {
   'Halte diese Ecke vorne rechts. Diese Ecke bleibt da. Die drei anderen Ecken wechseln jetzt.': '3bdab0a29982f874.mp3',
   'Passt noch keine Ecke? Dann mache den Trick einmal. Danach passt eine Ecke. Manchmal brauchst du den Trick auch zweimal.':
     'f95c95ed38ba09ce.mp3',
-  'Fast geschafft! Jeder Stein ist zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.':
-    '5c58019332aa0124.mp3',
+  'Fast geschafft! Alle Kanten und Ecken sind zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.':
+    '4c9272b11fee88df.mp3',
   'Gelb ist jetzt unten. Eine verdrehte Ecke ist vorne rechts. Fahre Fahrstuhl, bis das Gelb der Ecke nach unten zeigt.':
     '857102147a68b2e6.mp3',
   'Huch, sieht das wild aus! Keine Angst, das muss so sein. Fahre jede Fahrt ganz zu Ende.': '48cdf38b30a7b5a3.mp3',
@@ -162,8 +168,8 @@ export const CLIPS = {
   'Fahre noch einmal rückwärts.': '7e62171a8996c33a.mp3',
   'Diese Ecke sitzt unten falsch. Drehe den ganzen Würfel, bis die Ecke vorne rechts ist.': '5ddb5f28c68f65f1.mp3',
   'Hole die Ecke mit dem Fahrstuhl nach oben.': '70f4827f6a049e29.mp3',
-  'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe zuerst den ganzen Würfel.':
-    'c832fef547d347e9.mp3',
+  'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe den ganzen Würfel, bis die passende Mitte vorne ist.':
+    'e42613ef44b11668.mp3',
   'Drehe oben, bis die Kante vorne zur Mitte passt.': '6fea424b2294f960.mp3',
   'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Zuerst nimmt die Kante Anlauf nach links.':
     '4c0e2b45ce1c2e2a.mp3',
@@ -184,6 +190,7 @@ export const CLIPS = {
   'Der Haken liegt richtig. Mache jetzt die Haustür.': '6696f95bf18ee708.mp3',
   'Oben siehst du einen gelben Strich. Drehe oben, bis der Strich quer liegt.': 'b86d57d214f5b0ba.mp3',
   'Der Strich liegt quer. Mache die Haustür. Dann hast du das gelbe Kreuz!': '4f3ef2c0361d9e89.mp3',
+  'Drehe oben, bis zwei Kanten zu ihren Seiten passen.': 'de3486cd907acbcf.mp3',
   'Drehe den ganzen Würfel. Eine passende Kante kommt nach hinten, die andere nach rechts.': '829d96c9414244aa.mp3',
   'Jetzt fährt das Karussell. Danach passen alle vier Kanten zusammen.': '57b1b269c33396d6.mp3',
   'Hier passen nie zwei Nachbarn. Lasse das Karussell einmal fahren. Dann klappt es.': '0a8529a56af348f1.mp3',

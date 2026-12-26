@@ -48,16 +48,17 @@ const ICONS = {
 export const icon = (name) =>
   svg('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: ICONS[name] }))
 
-export const star = (won) =>
+export const star = (won, smiles) =>
   svg(
     'svg',
     {
       class: won ? 'star won' : 'star',
       viewBox: '0 0 24 24',
       role: 'img',
-      'aria-label': won ? 'geschafft' : 'noch offen',
+      'aria-label': smiles ? 'ohne Tipp geschafft' : won ? 'geschafft' : 'noch offen',
     },
     svg('path', { d: 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z' }),
+    smiles && svg('path', { class: 'smile', d: 'M9.6 11.4h.01M14.4 11.4h.01M9.2 14.2q2.8 2.8 5.6 0' }),
   )
 
 export function button(text, onclick, { kind = 'plain', iconName, disabled } = {}) {

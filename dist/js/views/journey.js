@@ -3,7 +3,7 @@
 import { Game } from '../game.js'
 import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor } from '../lessons.js'
 import { TRICK_PARTS } from '../solver.js'
-import { forgetPlace, keepExercise, keepPage, placeIn, starsWon, winStar } from '../store.js'
+import { forgetPlace, keepExercise, keepPage, placeIn, smilesWon, starsWon, winSmile, winStar } from '../store.js'
 import { SAY, TRICK_NAMES } from '../texts.js'
 import {
   button,
@@ -26,7 +26,7 @@ export const isStation = (number) => Number.isInteger(number) && number >= 0 && 
 export const stationTitle = (number) => `${hasExercise(number) ? `${number}. ` : ''}${STATIONS[number].title}`
 const exercisePath = (number) => `/lernen/${number}/ueben`
 
-function stationEntry(number, { isNext, isWon }) {
+function stationEntry(number, { isNext, isWon, smiles }) {
   const { title, short } = STATIONS[number]
   const path = placeIn(number).exercise ? exercisePath(number) : `/lernen/${number}`
   return el(
@@ -41,13 +41,16 @@ function stationEntry(number, { isNext, isWon }) {
         hasExercise(number) ? String(number) : icon(number ? 'bulb' : 'next'),
       ),
       el('span', { class: 'station-text' }, el('strong', {}, title), el('span', {}, short)),
-      number < WITH_STAR.length && star(isWon),
+      number < WITH_STAR.length && star(isWon, smiles),
     ),
   )
 }
 
 export function showJourney({ cube, panel }) {
   const won = starsWon()
+  const smiling = smilesWon()
+  // The first meeting has no exercise, so its star always smiles.
+  const smiles = (number) => (hasExercise(number) ? smiling : won).includes(number)
   const next = WITH_STAR.findIndex((_, i) => !won.includes(i))
   const all = next < 0
   cube.setState(STATIONS[all ? 0 : next].pages[0].cube)
@@ -57,7 +60,7 @@ export function showJourney({ cube, panel }) {
     el(
       'ol',
       { class: 'stations' },
-      STATIONS.map((_, i) => stationEntry(i, { isNext: i === next, isWon: won.includes(i) })),
+      STATIONS.map((_, i) => stationEntry(i, { isNext: i === next, isWon: won.includes(i), smiles: smiles(i) })),
     ),
   )
   panel.querySelector('.next')?.scrollIntoView({ block: 'nearest' })
@@ -156,29 +159,44 @@ export function showStation({ cube, panel, go }, number) {
 
 export function showExercise(app, number) {
   const { cube, panel, go } = app
-  const newExercise = () => {
-    const exercise = { state: exerciseFor(number - 1) }
+  let exercise = placeIn(number).exercise
+  const keep = (changed) => {
+    exercise = changed
     keepExercise(number, exercise)
-    return exercise
   }
+  const makeExercise = () => keep({ state: exerciseFor(number - 1) })
   const restart = () => {
     cube.halt()
     cube.look()
-    game.start(newExercise().state)
+    makeExercise()
+    game.start(exercise.state)
   }
-  const { state, guide } = placeIn(number).exercise ?? newExercise()
+  function doneText() {
+    const praise = isLast ? SAY.lastStarWon : SAY.starWon
+    if (!exercise.usedTip) {
+      return [praise, SAY.wonAlone]
+    }
+    return smilesWon().includes(number) ? praise : [praise, SAY.tryAlone]
+  }
+  if (!exercise) {
+    makeExercise()
+  }
   const isLast = number === LESSONS.length
   const game = new Game(
     { cube, panel },
     {
-      state,
-      saved: guide,
+      state: exercise.state,
+      saved: exercise.guide,
       goal: number,
       idleText: () => [SAY.yourTurn, LESSONS[number - 1].goal],
-      doneText: () => (isLast ? SAY.lastStarWon : SAY.starWon),
-      onChange: (now, copy) => (copy.finished ? forgetPlace() : keepExercise(number, { state: now, guide: copy })),
+      doneText,
+      onTip: () => keep({ ...exercise, usedTip: true }),
+      onChange: (state, guide) => (guide.finished ? forgetPlace() : keep({ ...exercise, state, guide })),
       onDone: () => {
         winStar(number)
+        if (!exercise.usedTip) {
+          winSmile(number)
+        }
         confetti()
       },
       doneButtons: () => [

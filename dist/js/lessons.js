@@ -94,6 +94,10 @@ export const FIRST_MEETING = {
       cube: STORM,
     },
     {
+      text: 'Wir räumen von unten nach oben auf. Zuerst kommt der unterste Stock. Dann kommt der mittlere Stock. Zum Schluss kommt das Dach.',
+      cube: only(SOLVED, twoFloors),
+    },
+    {
       text: 'Schaue auf die Mitte von jeder Seite. Die Mitten bleiben immer da. Ist die Mitte gelb? Dann wird die ganze Seite gelb.',
       cube: BLANK,
       stickers: [4, 13, 22],
@@ -231,10 +235,10 @@ export const LESSONS = [
         moves: ['F', 'F'],
       },
       {
-        text: 'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Hier geht es genauso.',
-        cube: only(apply(flower, 'F F'), whiteEdges),
+        text: 'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Drehe wieder oben, bis das Blatt passt. Dann drehe vorne zweimal.',
+        cube: only(apply(flower, "F F U'"), whiteEdges),
         piece: ['w', 'o'],
-        moves: ['y', 'F', 'F'],
+        moves: ['y', 'U', 'F', 'F'],
       },
     ],
   },
@@ -410,7 +414,7 @@ export const LESSONS = [
         cube: only(SOLVED, allButTopCorners),
       },
       {
-        text: 'Drehe oben, bis zwei Kanten zu ihren Seiten passen.',
+        text: 'Drehe oben, bis zwei Kanten zu ihren Seiten passen. Passt keine Kante oder nur eine? Dann drehe weiter. Bald passen zwei Kanten.',
         cube: only(before(['U'], carouselStart), allButTopCorners),
         moves: ['U'],
       },
@@ -480,7 +484,7 @@ export const LESSONS = [
     sheetPage: 1,
     pages: [
       {
-        text: 'Fast geschafft! Jeder Stein ist zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.',
+        text: 'Fast geschafft! Alle Kanten und Ecken sind zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.',
         cube: apply(headstandStart, ['x2']),
         moves: ['x2'],
       },

@@ -31,6 +31,16 @@ test('deletes the stars after asking', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'noch offen' })).toHaveCount(9)
 })
 
+test('deletes the smiles of the stars, too', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => localStorage.setItem('wuerfelmaus', JSON.stringify({ stars: [1], smiles: [1] })))
+  await page.goto('./#/einstellungen')
+  await button(page, 'Sterne löschen').click()
+  await button(page, 'Ja, löschen').click()
+  await page.goto('./#/lernen')
+  await expect(page.getByRole('img', { name: 'noch offen' })).toHaveCount(9)
+})
+
 test('keeps the unfinished cube when the stars are deleted', async ({ page }) => {
   await winStars(page, [0])
   await page.goto('./#/spielen')

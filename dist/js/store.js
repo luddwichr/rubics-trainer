@@ -32,12 +32,15 @@ export const readsAloud = () => load('readsAloud', true)
 export const setReadsAloud = (on) => save('readsAloud', on)
 
 export const starsWon = () => load('stars', [])
-export const clearStars = () => save('stars', [])
-export function winStar(number) {
-  if (!starsWon().includes(number)) {
-    save('stars', [...starsWon(), number])
-  }
+/** The stations whose exercise was won without a tip */
+export const smilesWon = () => load('smiles', [])
+export function clearStars() {
+  save('stars', [])
+  save('smiles', [])
 }
+const addTo = (name, number) => save(name, [...new Set([...load(name, []), number])])
+export const winStar = (number) => addTo('stars', number)
+export const winSmile = (number) => addTo('smiles', number)
 
 /** Where the user stopped in a station: on a page or in the exercise. Only the station opened last has a place. */
 export function placeIn(station) {

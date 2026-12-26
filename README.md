@@ -7,6 +7,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 ## Features
 
 - **Lernen:** eight stations, each with a short story, moves to try and an exercise that wins a star.
+  The star smiles when the exercise is won without a tip.
   Yellow stays on top until the last station, and one short trick (the "Fahrstuhl") does most of the work.
   An extra shows a shortcut for the lift, and the tips accept it, too.
   The station opened last goes on where the user stopped, with the same page or the same cube.

@@ -3,11 +3,13 @@ import type { Page } from '@playwright/test'
 import { apply } from '../dist/js/cube.js'
 // @ts-expect-error The app is plain JavaScript without types.
 import { exerciseFor } from '../dist/js/lessons.js'
+// @ts-expect-error The app is plain JavaScript without types.
+import { solve } from '../dist/js/solver.js'
 import { BESIDE, RIGHT, countPlayed, expect, interruptNextSwipe, skipReading, swipe, test, turnUntil } from './fixtures'
 
 test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
   await page.goto('./#/lernen/0')
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.getByRole('button', { name: 'Weiter' }).click()
   }
   const words = page.locator('.move-words')
@@ -305,6 +307,87 @@ test('a station starts from the front again once its exercise is won', async ({ 
   await turnUntil(page, /Juhu/)
   await openStation(page, 1)
   await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
+})
+
+/** Opens the exercise of the first flower with a cube that one turn finishes, and with the given stars. */
+async function openAlmostDone(page: Page, won: { stars?: number[]; smiles?: number[] } = {}) {
+  await page.goto('./#/lernen')
+  const state = apply(
+    exerciseFor(1, () => ['R', 'U', 'F']),
+    ['R'],
+  )
+  await page.evaluate(
+    (stored) => {
+      localStorage.setItem('wuerfelmaus', JSON.stringify(stored))
+    },
+    { ...won, place: { station: 1, exercise: { state } } },
+  )
+  await page.goto('./#/lernen/1/ueben')
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+}
+
+const keyFor = (move: string) =>
+  move.endsWith("'") ? `Shift+${move.charAt(0).toUpperCase()}` : move.charAt(0).toLowerCase()
+
+async function askForTip(page: Page) {
+  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
+}
+
+async function expectStar(page: Page, name: string) {
+  await page.goto('./#/lernen')
+  await expect(page.getByRole('listitem').nth(1).getByRole('img', { name, exact: true })).toBeVisible()
+}
+
+test('an exercise without a tip makes the star smile', async ({ page }) => {
+  await openAlmostDone(page)
+  await page.keyboard.press('Shift+R')
+  await expect(page.getByText('Das hast du ganz ohne Tipp geschafft!')).toBeVisible()
+  await expectStar(page, 'ohne Tipp geschafft')
+})
+
+test('an exercise with a tip wins a star that does not smile, also after a reload', async ({ page }) => {
+  await openAlmostDone(page)
+  await askForTip(page)
+  await page.reload()
+  await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
+  await page.keyboard.press('Shift+R')
+  await expect(page.getByText('Schaffst du es auch ohne Tipp?')).toBeVisible()
+  await expectStar(page, 'geschafft')
+})
+
+test('"Neu anfangen" gives a new chance for a smile after a tip', async ({ page }) => {
+  await openAlmostDone(page)
+  await askForTip(page)
+  await page.getByRole('button', { name: 'Neu anfangen' }).click()
+  await expect(page.getByRole('button', { name: 'Tipp', exact: true })).toBeVisible()
+  const { steps }: { steps: { moves: string[] }[] } = solve([...(await keptCube(page))], 1)
+  const moves = steps.flatMap((step) => step.moves)
+  let cube = await keptCube(page)
+  for (const move of moves.slice(0, -1)) {
+    await page.keyboard.press(keyFor(move))
+    cube = apply(cube.split(''), [move]).join('')
+    await expect.poll(() => keptCube(page)).toBe(cube)
+  }
+  await page.keyboard.press(keyFor(moves.at(-1)!))
+  await expect(page.getByText('Das hast du ganz ohne Tipp geschafft!')).toBeVisible()
+})
+
+test('the star of the first station smiles, because the station has no exercise', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => localStorage.setItem('wuerfelmaus', JSON.stringify({ stars: [0] })))
+  await page.goto('./#/lernen')
+  const first = page.getByRole('listitem').first()
+  await expect(first.getByRole('img', { name: 'ohne Tipp geschafft' })).toBeVisible()
+})
+
+test('a star keeps its smile when the exercise is won again with a tip', async ({ page }) => {
+  await openAlmostDone(page, { stars: [1], smiles: [1] })
+  await askForTip(page)
+  await page.keyboard.press('Shift+R')
+  await expect(page.getByText('Juhu, geschafft!')).toBeVisible()
+  await expect(page.getByText('Schaffst du es auch ohne Tipp?')).toBeHidden()
+  await expectStar(page, 'ohne Tipp geschafft')
 })
 
 test('"Neu anfangen" brings a new cube into the exercise', async ({ page }) => {

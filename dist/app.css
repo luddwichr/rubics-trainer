@@ -873,6 +873,11 @@ main {
   stroke: var(--cheese-edge);
   stroke-width: 1.4;
 }
+.star .smile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
 
 /* Camera and painting */
 

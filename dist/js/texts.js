@@ -69,7 +69,7 @@ export const STEP_TEXTS = {
   cornerStuck: 'Hole die Ecke mit dem Fahrstuhl nach oben.',
 
   edgeHold:
-    'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe zuerst den ganzen Würfel.',
+    'Die blinkende Kante hat kein Gelb. Die Kante gehört in den mittleren Stock. Drehe den ganzen Würfel, bis die passende Mitte vorne ist.',
   edgeMatch: 'Drehe oben, bis die Kante vorne zur Mitte passt.',
   runUpLeft: 'Schaue von oben auf die Kante. Diese Farbe gehört nach rechts. Zuerst nimmt die Kante Anlauf nach links.',
   runUpRight:
@@ -116,6 +116,8 @@ export const SAY = {
   journeyDone: 'Du hast alle Sterne! Jetzt kannst du den Würfel ganz allein lösen.',
   yourTurn: 'Jetzt bist du dran!',
   starWon: 'Juhu, geschafft! Du bekommst einen Stern.',
+  wonAlone: 'Das hast du ganz ohne Tipp geschafft! Dein Stern lacht.',
+  tryAlone: 'Schaffst du es auch ohne Tipp? Dann lacht dein Stern.',
   lastStarWon: 'Juhu! Das ganze Haus ist aufgeräumt. Du kannst den Zauberwürfel lösen!',
 
   slipped: 'Hoppla, das war ein anderer Zug. Schaue auf den Pfeil.',

@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
 import {
   EDGES,
+  F,
   MOVES,
   SOLVED,
   apply,
+  center,
   colorsOf,
   findPiece,
   findProblem,
@@ -226,6 +228,26 @@ describe('solver', () => {
         }
       }
     })
+  })
+
+  it('the tip about a new edge for the middle turns the cube until the matching middle is in front', () => {
+    const fits = (state, piece) => {
+      const [, side] = findPiece(state, piece)
+      return state[side] === center(state, F)
+    }
+    let count = 0
+    for (let seed = 0; seed < 20; seed++) {
+      let state = scrambled(seed)
+      for (const { text, moves, piece } of solve(state).steps) {
+        const after = apply(state, moves)
+        if (text === 'edgeHold') {
+          count++
+          assert.ok(!fits(state, piece) && fits(after, piece), `cube ${seed}`)
+        }
+        state = after
+      }
+    }
+    assert.ok(count > 0)
   })
 
   it('works however the cube is held', () => {

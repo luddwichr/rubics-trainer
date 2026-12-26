@@ -16,6 +16,7 @@ export const keyOf = (move) => move[0].toUpperCase()
  * Always: the mouse shows every single move, and a wrong one swings back.
  * Without it the user turns freely and asks for tips.
  * hasCard: whether the user can open the card with the tricks of the current station.
+ * onTip: what happens when the user asks for a tip.
  * idleText: what the mouse says without a tip, as a list of texts.
  * doneText and doneButtons: what comes after the last move.
  */
@@ -188,6 +189,7 @@ export class Game {
     this.showsTip = true
     this.cardStage = null
     this.praise = []
+    this.options.onTip?.()
     this.cube.look()
     this.render()
   }

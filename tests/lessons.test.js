@@ -99,6 +99,14 @@ describe('lessons', () => {
     }
   })
 
+  it('the page about the plan shows two finished floors below a grey roof', () => {
+    const { cube } = FIRST_MEETING.pages.find(({ text }) => text.includes('von unten nach oben'))
+    for (const slot of [...EDGES, ...CORNERS]) {
+      const home = colorsOf(SOLVED, slot)
+      assert.deepEqual(colorsOf(cube, slot), home.includes('y') ? slot.map(() => 'x') : home)
+    }
+  })
+
   it('the headstand lesson starts with seven stages done and ends with a solved cube', () => {
     const headstand = LESSONS[7].pages
     const last = headstand.at(-1)
@@ -117,6 +125,20 @@ describe('lessons', () => {
     const { cube, piece } = LESSONS[1].pages[1]
     assert.deepEqual(findPiece(cube, piece), EDGES[5])
     assert.ok(slotDone(cube, EDGES[5]))
+  })
+
+  it('the page about the next side of the cross needs a turn of the top to bring the glowing leaf home', () => {
+    const { cube, piece, moves } = LESSONS[1].pages.at(-1)
+    const isHome = (state) => slotDone(state, findPiece(state, piece))
+    assert.ok(isHome(apply(cube, moves)))
+    assert.ok(
+      !isHome(
+        apply(
+          cube,
+          moves.filter((move) => move !== 'U'),
+        ),
+      ),
+    )
   })
 
   it('the page about swapped colors shows the corner above its place, each color on the side of the other', () => {
@@ -180,6 +202,12 @@ describe('lessons', () => {
   it('the page about the yellow dot shows only the dot, and a hook after the trick', () => {
     assert.deepEqual(yellowOnTop(CROSS.cube), [4])
     assert.equal(yellowOnTop(apply(CROSS.cube, CROSS.moves)).length, 3)
+  })
+
+  it('the page about turning on shows fewer than two fitting edges, and two after the turn', () => {
+    const { cube, moves } = LESSONS[5].pages[1]
+    assert.ok(doneTopEdges(cube).filter(Boolean).length < 2)
+    assert.equal(doneTopEdges(apply(cube, moves)).filter(Boolean).length, 2)
   })
 
   it('the page about two opposite edges shows them, and two neighbors after the trick', () => {
