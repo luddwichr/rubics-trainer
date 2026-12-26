@@ -20,6 +20,8 @@ This has these effects:
   The risk is low, because the app does not contain them.
   The recorder only loads one pinned version of the model and our own voice samples.
 - `renovate.jsonc` turns off updates for both, so **nothing reports new vulnerabilities in them**.
+- `qwen-tts` needs `onnxruntime`, which has no packages for Python 3.15 as of December 2026.
+  So the recorder stays on Python 3.14, and `renovate.jsonc` turns off updates of Python for it.
 - `override-dependencies` in `scripts/tts/pyproject.toml` leaves out `gradio`, which only the demo page of `qwen-tts` needs.
   Otherwise `gradio` would bring in a `pillow` with known vulnerabilities.
 
@@ -31,7 +33,8 @@ This has these effects:
    `generate.py` still needs.
    Remove `override-dependencies`, and `torchaudio` if nothing needs it anymore.
 3. Change `record` and `record_speaker` in `scripts/tts/generate.py` to the new API.
-4. Remove the rule for `accelerate` and `transformers` from `renovate.jsonc`.
+4. Remove the rule for `accelerate` and `transformers` and the one for `python` from `renovate.jsonc`.
+   `onnxruntime` goes with `qwen-tts`, so it no longer holds Python back.
 5. Finish as described below.
 
 ### Once a new qwen-tts supports transformers 5
@@ -41,7 +44,9 @@ This has these effects:
    Also remove `accelerate`, unless `qwen-tts` still requires an exact version of it.
 3. Remove `override-dependencies` if `gradio` then allows a `pillow` without known vulnerabilities.
    Keeping it is fine too, because it saves 36 packages.
-4. Finish as described below.
+4. Remove the rule for `python` from `renovate.jsonc` if `onnxruntime` supports the newest Python by then.
+   Otherwise keep the rule, and move its bullet from "Current state" to a new item.
+5. Finish as described below.
 
 ### Finish
 

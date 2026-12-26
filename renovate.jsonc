@@ -35,6 +35,14 @@
       "enabled": false,
     },
     {
+      // qwen-tts needs onnxruntime, which has no packages for Python 3.15.
+      // Python counts as a minor update, so it would also block the shared PR below.
+      // BACKLOG.md says when this rule can go.
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["python"],
+      "enabled": false,
+    },
+    {
       // One PR for everything that should not break anything, across all files.
       // It also keeps versions together that appear in several files, like the one of Playwright.
       "groupName": "minor and patch dependencies",
