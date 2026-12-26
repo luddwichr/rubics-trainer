@@ -30,7 +30,16 @@ const VIEWS: { view: string; screen?: string; prepare?: (page: Page) => Promise<
     screen: 'with a mixed cube',
     prepare: async (page) => {
       await page.keyboard.press('r')
-      await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Merkzettel' })).toBeVisible()
+    },
+  },
+  {
+    view: '#/spielen',
+    screen: 'with the card of a station',
+    prepare: async (page) => {
+      await page.keyboard.press('r')
+      await tap(page, 'Merkzettel')
+      await expect(page.locator('.trick-card')).toBeVisible()
     },
   },
   { view: '#/mein-wuerfel' },
@@ -98,7 +107,7 @@ test('pressing a button does not move what is around it', async ({ page }) => {
   const tops = () =>
     page.locator('.panel > *').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top))
   await page.keyboard.press('r')
-  await expect(page.getByRole('button', { name: 'Umdrehen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Merkzettel' })).toBeVisible()
   const buttonTop = () => button.evaluate((node) => node.getBoundingClientRect().top)
   const before = await tops()
   const restingTop = await buttonTop()
@@ -426,6 +435,7 @@ for (const view of ['#/lernen/3/ueben', '#/spielen']) {
       [740, 360],
       [799, 375],
       [800, 375],
+      [843, 390],
       [800, 600],
       [900, 600],
       [844, 390],

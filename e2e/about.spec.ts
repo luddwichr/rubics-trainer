@@ -5,10 +5,24 @@ test('tells about offline use, the home screen and the use of AI, also on a phon
   await page.goto('./')
   await page.getByRole('link', { name: 'Über die App' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Über die App' })).toBeVisible()
-  for (const name of ['Ohne Internet', 'Auf dem Startbildschirm', 'Mit KI gemacht']) {
+  for (const name of ['Ohne Internet', 'Auf dem Startbildschirm', 'Mit der Tastatur', 'Mit KI gemacht']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   await expect(page.getByText('Qwen3-TTS (1.7B)')).toBeVisible()
+})
+
+test('tells which keys turn the cube', async ({ page }) => {
+  await page.goto('./#/ueber')
+  await expect(page.getByRole('listitem')).toHaveText([
+    'R rechts hoch',
+    'L links runter',
+    'U oben nach links',
+    'D unten nach rechts',
+    'F vorne rechts herum',
+    'B hinten nach links',
+    'Y ganzer Würfel nach links',
+    'X auf den Kopf stellen',
+  ])
 })
 
 for (const [name, address] of [

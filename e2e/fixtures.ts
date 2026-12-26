@@ -82,6 +82,22 @@ export function listRecordings(page: Page) {
 /** Two spots on the right side of the front, in cube coordinates */
 export const RIGHT = { low: [1, -0.8, 1.5], high: [1, 0.8, 1.5] }
 
+/** Next to the cube, from below it to above it */
+export const BESIDE = { low: [-2.6, -2, 1.5], middle: [-2.6, 0, 1.5], high: [-2.6, 2, 1.5] }
+
+/** The system takes over the next touch, for example for a gesture of its own. */
+export const interruptNextSwipe = (page: Page) =>
+  page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        e.stopImmediatePropagation()
+        canvas.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId }))
+      },
+      { capture: true, once: true },
+    )
+  })
+
 /** Swipes from one spot of the cube to another, given in cube coordinates. */
 export async function swipe(page: Page, from: number[], to: number[]) {
   const { start, end } = await page.evaluate(

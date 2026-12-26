@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { apply } from '../dist/js/cube.js'
 // @ts-expect-error The app is plain JavaScript without types.
 import { exerciseFor } from '../dist/js/lessons.js'
-import { RIGHT, countPlayed, expect, skipReading, swipe, test, turnUntil } from './fixtures'
+import { BESIDE, RIGHT, countPlayed, expect, interruptNextSwipe, skipReading, swipe, test, turnUntil } from './fixtures'
 
 test('the first station teaches all turns with swipes in the direction of the arrow', async ({ page }) => {
   await page.goto('./#/lernen/0')
@@ -245,7 +245,10 @@ async function openStation(page: Page, station: number) {
 const keptCube = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('wuerfelmaus')!).place.exercise.state.join('') as string)
 
-/** Makes the first turn of an exercise and returns the cube after it. */
+/**
+ * Makes the first turn of an exercise and returns the cube after it.
+ * Not for station 1, because one turn can be enough to finish a random cube there.
+ */
 async function startExercise(page: Page) {
   await page.getByRole('button', { name: 'Tipp', exact: true }).click()
   await page.getByRole('button', { name: 'Dreh!' }).click()
@@ -264,18 +267,18 @@ test('a station opens on the page where the user stopped, also after a reload', 
 })
 
 test('a station opens its unfinished exercise with the same cube, also after a reload', async ({ page }) => {
-  await page.goto('./#/lernen/1/ueben')
+  await page.goto('./#/lernen/2/ueben')
   const cube = await startExercise(page)
   await page.goto('./#/')
   await page.reload()
-  await openStation(page, 1)
+  await openStation(page, 2)
   await expect(page.getByText('Jetzt bist du dran!')).toBeVisible()
   expect(await keptCube(page)).toBe(cube)
   await turnUntil(page, /Juhu/)
 })
 
 test('"Erklären" starts on the first page and keeps the cube of the exercise', async ({ page }) => {
-  await page.goto('./#/lernen/1/ueben')
+  await page.goto('./#/lernen/2/ueben')
   const cube = await startExercise(page)
   await page.getByRole('button', { name: 'Erklären' }).click()
   await expect(page.getByRole('list', { name: 'Seite 1 von' })).toBeVisible()
@@ -410,21 +413,19 @@ test('short swipes do not add up to a headstand in an exercise with a tip', asyn
   await expect(undo).toBeEnabled()
 })
 
+test('a long swipe next to the cube turns it upside down in an exercise without a tip', async ({ page }) => {
+  await page.goto('./#/lernen/8/ueben')
+  const undo = page.getByRole('button', { name: 'Zug zurück' })
+  await expect(undo).toBeDisabled()
+  await swipe(page, BESIDE.low, BESIDE.high)
+  await expect(undo).toBeEnabled()
+})
+
 test('an interrupted swipe does not turn the cube upside down later', async ({ page }) => {
   await page.goto('./#/lernen/8/ueben')
   await page.getByRole('button', { name: 'Tipp', exact: true }).click()
   await expect(page.locator('.move-words')).toHaveText('auf den Kopf stellen')
-  // The system takes over the touch, for example for a gesture of its own.
-  await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
-    canvas.addEventListener(
-      'pointerup',
-      (e) => {
-        e.stopImmediatePropagation()
-        canvas.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId }))
-      },
-      { capture: true, once: true },
-    )
-  })
+  await interruptNextSwipe(page)
   await swipe(page, FRONT.low, FRONT.high)
   await swipe(page, [0, -0.3, 1.5], [0, 0.3, 1.5])
   await expect(page.getByRole('button', { name: 'Zug zurück' })).toBeDisabled()

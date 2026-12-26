@@ -23,12 +23,13 @@ export function showPlay({ cube, panel }) {
       state: saved?.state ?? SOLVED,
       saved: saved?.guide,
       path: true,
+      hasCard: true,
       idleText: ({ stage }) => [nextText(LESSONS[stage].title), LESSONS[stage].goal],
       doneText: () => (wasMixed ? SAY.playDone : SAY.playTidy),
       onDone: () => wasMixed && confetti(),
       onChange: (state, guide) => save('play', { state, guide }),
       doneButtons: () => [mix('main')],
-      moreButtons: () => [button('Umdrehen', () => game.make('x2'), { iconName: 'flip' }), mix()],
+      moreButtons: () => [mix()],
     },
   )
   return () => game.stop()

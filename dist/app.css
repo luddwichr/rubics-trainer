@@ -587,6 +587,9 @@ main {
   padding: var(--space-xs) var(--space-s);
   font-size: var(--text-xs);
 }
+.toolbar [aria-expanded='true'] {
+  --edge: var(--ink);
+}
 .toolbar .main {
   flex-grow: 5;
   flex-direction: row;
@@ -670,6 +673,23 @@ main {
 .about {
   display: grid;
   gap: var(--space-m);
+}
+.keys {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.keys kbd {
+  display: inline-block;
+  min-width: 2em;
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  font: inherit;
+  font-weight: bold;
+  text-align: center;
 }
 .panel .about h2 {
   margin-top: var(--space-m);
@@ -993,7 +1013,8 @@ main {
   display: grid;
   gap: var(--space-l);
 }
-.sheet > li {
+.sheet > li,
+.trick-card {
   display: grid;
   gap: var(--space-m);
   padding: var(--space-l) var(--space-xl);
@@ -1033,7 +1054,7 @@ main {
 .sheet .pictures svg {
   width: 64px;
 }
-.sheet h3 {
+:is(.sheet, .trick-card) h3 {
   font-size: var(--text-m);
 }
 .shortcut {
@@ -1182,7 +1203,7 @@ main {
     height: 100%;
   }
 }
-@media (max-width: 389px) {
+@media (max-width: 389px), (min-aspect-ratio: 1/1) and (min-width: 480px) and (max-width: 843px) {
   .toolbar {
     gap: var(--space-xs);
   }

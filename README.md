@@ -11,6 +11,9 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
   An extra shows a shortcut for the lift, and the tips accept it, too.
   The station opened last goes on where the user stopped, with the same page or the same cube.
 - **Spielen:** mix the cube, swipe to turn it, and ask for a tip at any time.
+  A long swipe up or down next to the cube turns it upside down.
+  Keys turn the cube, too, and "Über die App" lists them.
+  A card shows the tricks of the current station while the cube stays in sight.
   After a wrong turn, the tips lead back.
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
   Painting also works with the keyboard.
@@ -73,6 +76,7 @@ Other modules work on the page:
 
 - `main.js` starts the app and opens the view that belongs to the address
 - `ui.js` holds the building blocks of the page
+- `trick-card.js` shows tricks as pictures with words
 - `game.js` runs exercises, free play and the solving of a real cube
 - `speech.js` plays the recordings
 - `store.js` remembers settings, stars, unfinished cubes and the place in the lessons

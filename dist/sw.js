@@ -30,6 +30,7 @@ const ASSETS = [
   './js/speech.js',
   './js/store.js',
   './js/texts.js',
+  './js/trick-card.js',
   './js/ui.js',
   './js/views/about.js',
   './js/views/cheatsheet.js',

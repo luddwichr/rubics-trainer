@@ -1,30 +1,10 @@
 // All tricks on one page, to look at next to a real cube, to try on the cube of the app, or to print.
 
 import { LESSONS, helpPage, trickPages } from '../lessons.js'
-import { TRICK_PARTS, TRICKS } from '../solver.js'
-import { MOVE_TEXTS, TRICK_NAMES } from '../texts.js'
-import {
-  button,
-  buttons,
-  cubePicture,
-  el,
-  keepFocus,
-  movePicture,
-  moveStrip,
-  partClassesOf,
-  roofPictures,
-} from '../ui.js'
-
-function trickStrip(trick) {
-  const partClasses = partClassesOf(TRICK_PARTS[trick])
-  return el(
-    'ol',
-    { class: 'strip labelled' },
-    TRICKS[trick].map((move, i) =>
-      el('li', { class: partClasses[i] }, movePicture(move), el('span', {}, MOVE_TEXTS[move])),
-    ),
-  )
-}
+import { TRICK_PARTS } from '../solver.js'
+import { TRICK_NAMES } from '../texts.js'
+import { trickStrip } from '../trick-card.js'
+import { button, buttons, cubePicture, el, keepFocus, moveStrip, roofPictures } from '../ui.js'
 
 /** How long after the last turn a tap still belongs to the button "Dreh!", in milliseconds */
 const LATE_TAP = 700

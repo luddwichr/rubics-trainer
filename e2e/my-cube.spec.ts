@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 import { B, D, F, L, R, SOLVED, U, apply, parse } from '../dist/js/cube.js'
 // @ts-expect-error The app is plain JavaScript without types.
 import { CLIPS } from '../dist/js/clips.js'
-import { RIGHT, expect, listRecordings, swipe, test, turnUntil } from './fixtures'
+import { BESIDE, RIGHT, expect, listRecordings, swipe, test, turnUntil } from './fixtures'
 
 const MIXED: (keyof typeof STICKER)[] = apply(SOLVED, parse("R U F' L D' B R' U' F L' D B'"))
 const SIDES: number[] = [F, R, B, L, U, D] // the order in which the app asks for the sides
@@ -148,6 +148,20 @@ test('the cube can be painted with the keyboard alone', async ({ page }) => {
     await expect(colors.getByRole('button', { name: 'Rot, 2' })).toBeVisible({ timeout: 300 })
   }).toPass()
   await expect(colors.getByRole('button', { name: 'Grün, 9' })).toBeVisible()
+})
+
+test('a long swipe does not turn the cube upside down while painting', async ({ page }) => {
+  await page.goto('./#/mein-wuerfel')
+  await page.getByRole('button', { name: 'Selbst anmalen' }).click()
+  for (const key of ['ArrowRight', 'ArrowRight', '6']) {
+    await page.keyboard.press(key)
+  }
+  await expect(page.getByRole('button', { name: 'Rot, 2' })).toBeVisible()
+  await swipe(page, BESIDE.high, BESIDE.low)
+  // The mark is still on the same square, so green replaces red.
+  await page.keyboard.press('3')
+  await expect(page.getByRole('button', { name: 'Grün, 2' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Rot, 1' })).toBeVisible()
 })
 
 test('explains what is wrong with a painted cube', async ({ page }) => {

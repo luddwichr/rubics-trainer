@@ -5,13 +5,17 @@ import { apply, inverse } from './cube.js'
 import { Guide } from './guide.js'
 import { LESSONS } from './lessons.js'
 import { SAY, STEP_TEXTS, praiseText } from './texts.js'
+import { trickCard } from './trick-card.js'
 import { button, buttons, el, keepFocus, moveStrip, showMoves, speech, toolbar } from './ui.js'
 
-const KEYS = 'rludfb'
+/** What the keys turn. Together with Shift, they turn the other way. */
+export const KEY_MOVES = ['R', 'L', 'U', 'D', 'F', 'B', 'y', 'x2']
+export const keyOf = (move) => move[0].toUpperCase()
 
 /**
  * Always: the mouse shows every single move, and a wrong one swings back.
  * Without it the user turns freely and asks for tips.
+ * hasCard: whether the user can open the card with the tricks of the current station.
  * idleText: what the mouse says without a tip, as a list of texts.
  * doneText and doneButtons: what comes after the last move.
  */
@@ -41,6 +45,7 @@ export class Game {
     this.praise = []
     this.showsTip = Boolean(this.options.always)
     this.slipped = false
+    this.cardStage = null
     this.guide = saved ? Guide.restore(saved) : new Guide(state, this.options.goal)
     this.cube.setState(state)
     this.render()
@@ -57,6 +62,7 @@ export class Game {
     if (!this.options.always && followed && guide.planNumber !== planNumber) {
       this.showsTip = false
     }
+    this.closeDoneCard()
     this.options.onChange?.(this.cube.state, guide)
     this.render()
     if (guide.finished && !finished) {
@@ -82,6 +88,7 @@ export class Game {
       this.guide = guide
       this.slipped = false
       this.praise = []
+      this.closeDoneCard()
       this.options.onChange?.(this.cube.state, guide)
       this.render()
     }
@@ -101,11 +108,15 @@ export class Game {
   }
 
   turnByKey(e) {
-    const key = e.key.toLowerCase()
-    if (e.ctrlKey || e.metaKey || e.altKey || key.length !== 1 || !KEYS.includes(key) || this.cube.isBusy) {
+    const move = KEY_MOVES.find((name) => keyOf(name) === e.key.toUpperCase())
+    if (e.ctrlKey || e.metaKey || e.altKey || !move || this.cube.isBusy) {
       return
     }
-    this.cube.turn(key.toUpperCase() + (e.shiftKey ? "'" : ''))
+    this.cube.turn(e.shiftKey ? inverse(move) : move)
+  }
+
+  get isCardOpen() {
+    return this.cardStage !== null
   }
 
   get text() {
@@ -129,16 +140,36 @@ export class Game {
     keepFocus(this.panel, () =>
       this.panel.replaceChildren(
         this.options.path ? stagePath(guide.stage) : '',
-        speech(this.text),
+        this.isCardOpen ? trickCard(this.cardStage) : speech(this.text),
         hint ? moveStrip(hint.moves, hint.index) : '',
         guide.finished ? buttons(this.options.doneButtons()) : toolbar(this.turnButtons(hint)),
       ),
     )
     if (hint?.index) {
       showMoves(this.panel)
-    } else {
+    } else if (!this.isCardOpen) {
       this.panel.scrollTop = 0
     }
+  }
+
+  cardButton() {
+    const toggle = button('Merkzettel', () => this.toggleCard(), { iconName: 'list' })
+    toggle.setAttribute('aria-expanded', String(this.isCardOpen))
+    return toggle
+  }
+
+  /** The card stays when a new plan starts at an earlier station. */
+  closeDoneCard() {
+    if (this.isCardOpen && this.guide.stage > this.cardStage) {
+      this.cardStage = null
+    }
+  }
+
+  toggleCard() {
+    this.cardStage = this.isCardOpen ? null : this.guide.stage
+    this.showsTip = false
+    this.render()
+    this.panel.scrollTop = 0
   }
 
   turnButtons(hint) {
@@ -148,12 +179,14 @@ export class Game {
     return [
       button('Zug zurück', () => this.undo(), { iconName: 'undo', disabled: !this.history.length }),
       main,
+      this.options.hasCard && this.cardButton(),
       this.options.moreButtons?.(),
     ]
   }
 
   showTip() {
     this.showsTip = true
+    this.cardStage = null
     this.praise = []
     this.cube.look()
     this.render()

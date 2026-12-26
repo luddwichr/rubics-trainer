@@ -2,6 +2,8 @@
 // The mouse does not speak here.
 
 import { SOLVED } from '../cube.js'
+import { KEY_MOVES, keyOf } from '../game.js'
+import { MOVE_TEXTS } from '../texts.js'
 import { buttons, el, linkButton } from '../ui.js'
 
 const GUIDE = 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'
@@ -37,6 +39,14 @@ export function showAbout({ cube, panel }) {
         'Du kannst die Würfelmaus auf den Startbildschirm legen. Dann startet die Würfelmaus wie jede andere App. Die Anleitungen zeigen, wie das geht.',
       ),
       buttons(linkOut('Android mit Chrome', INSTALL_ANDROID), linkOut('iPhone mit Safari', INSTALL_IPHONE)),
+      el('h2', {}, 'Mit der Tastatur'),
+      el('p', {}, 'Beim Spielen und Üben drehen diese Tasten den Würfel:'),
+      el(
+        'ul',
+        { class: 'keys' },
+        KEY_MOVES.map((move) => el('li', {}, el('kbd', {}, keyOf(move)), ` ${MOVE_TEXTS[move]}`)),
+      ),
+      el('p', {}, 'Mit der Umschalttaste geht es andersherum.'),
       el('h2', {}, 'Mit KI gemacht'),
       el(
         'p',

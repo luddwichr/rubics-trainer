@@ -9,6 +9,9 @@ export const HOME = { yaw: -0.52, pitch: 0.5 }
 const FROM_BELOW = { yaw: -0.52, pitch: -0.62 }
 const STEEPEST = 1.25
 
+/** The turn of the whole cube that a look around to the side stands for */
+const sideMove = (quarters) => (quarters > 0 ? "y'" : 'y')
+
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
 
 export class CubeView {
@@ -164,7 +167,7 @@ export class CubeView {
     this.onCancel()
     return this.exclusively(async () => {
       // Longer series, like mixing, do not need to swing back first.
-      if (moves.length === 1 && !(await this.swingTo(this.rest))) {
+      if ((moves.length === 1 || this.isPastTop) && !(await this.swingTo(this.rest))) {
         return false
       }
       for (const move of moves) {
@@ -252,6 +255,19 @@ export class CubeView {
     return this.arrow === 'x2'
   }
 
+  /** While painting, every turn to the side counts, too, but the cube stays the right way up. */
+  get canTurnOver() {
+    return this.canTurn && !this.accepts
+  }
+
+  /** Without an arrow for it, only a long swipe past the top or bottom counts, so the user can still look at both. */
+  isHeadstand(tilt) {
+    if (this.asksForHeadstand) {
+      return Math.abs(tilt) > QUARTER / 2
+    }
+    return this.canTurnOver && Math.abs(tilt) > QUARTER && Math.abs(this.camera.pitch) > QUARTER
+  }
+
   dragSlice(dx, dy) {
     const { drag } = this
     const { axis, layer, along, unit } = drag.turn
@@ -263,7 +279,7 @@ export class CubeView {
     const { yaw, pitch } = this.drag
     const speed = 4.2 / Math.min(this.canvas.clientWidth, this.canvas.clientHeight)
     this.camera.yaw = yaw + dx * speed
-    const steepest = this.asksForHeadstand ? Math.PI : STEEPEST
+    const steepest = this.asksForHeadstand || this.canTurnOver ? Math.PI : STEEPEST
     this.camera.pitch = Math.max(-steepest, Math.min(steepest, pitch + dy * speed))
   }
 
@@ -343,28 +359,41 @@ export class CubeView {
    */
   finishLook(drag) {
     const tilt = this.camera.pitch - drag.pitch
-    if (this.asksForHeadstand && Math.abs(tilt) > QUARTER / 2) {
+    const quarters = Math.round((this.camera.yaw - this.rest.yaw) / QUARTER)
+    if (this.isHeadstand(tilt)) {
+      // Seen from the other side, the same way to the side is the opposite turn.
+      const sideways = this.asksForHeadstand ? 0 : -quarters
       this.finishHeadstand(Math.sign(tilt))
+      this.turnSideways(sideways)
+      this.swingTo(this.rest)
       return
     }
-    const quarters = Math.round((this.camera.yaw - this.rest.yaw) / QUARTER)
-    const move = quarters > 0 ? "y'" : 'y'
-    const isFree = !this.accepts
-    const counts = isFree || (Math.abs(quarters) === 1 && this.accepts(move))
-    const count = counts ? Math.abs(quarters) : 0
-    for (let i = 0; i < count; i++) {
+    if (!this.accepts || (Math.abs(quarters) === 1 && this.accepts(sideMove(quarters)))) {
+      this.turnSideways(quarters)
+    }
+    this.swingBack()
+  }
+
+  turnSideways(quarters) {
+    const move = sideMove(quarters)
+    for (let i = 0; i < Math.abs(quarters); i++) {
       this.camera.yaw -= Math.sign(quarters) * QUARTER
       this.setState(apply(this.state, [move]))
       this.onMove?.(move)
     }
-    this.swingBack()
   }
 
   /** Only a user who turns freely keeps looking from where the finger let go. */
   swingBack() {
     if (this.accepts || this.asksForHeadstand) {
       this.swingTo(this.rest)
+    } else if (this.isPastTop) {
+      this.swingTo({ yaw: this.camera.yaw, pitch: Math.sign(this.camera.pitch) * STEEPEST })
     }
+  }
+
+  get isPastTop() {
+    return Math.abs(this.camera.pitch) > STEEPEST
   }
 
   /** The camera has gone around the cube, so it goes back while the state turns, which looks the same. */
@@ -373,6 +402,5 @@ export class CubeView {
     this.camera.yaw *= -1
     this.setState(apply(this.state, ['x2']))
     this.onMove?.('x2')
-    this.swingTo(this.rest)
   }
 }

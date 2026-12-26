@@ -29,6 +29,8 @@ A trainer for early-reader children who want to solve the magic cube.
 - Use strict TypeScript in `e2e/` and `scripts/`: no `any`, and casts only at real boundaries (JSON, DOM).
 - Dev tools are pinned to exact versions in `devDependencies`.
   Add new ones only when the user agrees.
+- Design for phones from 360x640 px.
+  On smaller ones, everything has to stay reachable, but it may need scrolling.
 - Keep the app accessible.
   axe checks labels, keyboard use and contrast in `e2e/page.spec.ts`, down to 320 px width.
 
