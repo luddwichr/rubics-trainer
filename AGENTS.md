@@ -131,9 +131,11 @@ A trainer for early-reader children who want to solve the magic cube.
   Don't stop for small gains, mention those in your report.
 - Watch the speed of the app and of the tooling.
   The app has to start fast and turn the cube smoothly on a phone, without draining its battery.
-  On the machine of the user, `npm run test:all` takes about 30 seconds and the slowest e2e test about 10 seconds.
-  The verify hook shows the user how long each run took.
-  When a run or a test takes half as long again, or a change makes the app or the tooling clearly slower, tell the user
-  and propose a fix.
-  Rule out first that something else kept the machine busy.
+  There is no limit for the whole of `npm run test:all`, because its time grows with the number of tests.
+  Two rules apply instead:
+  - No e2e test takes longer than about 10 seconds on the machine of the user.
+  - A change does not make the app, the tooling or the existing tests clearly slower.
+- When something breaks these rules, tell the user and propose a fix.
+  Rule out first that new tests or a busy machine are the reason.
+  Load from outside the dev container does not show up in `ps`.
   Leave a cause that is not obvious to the agent `performance-analyst`.

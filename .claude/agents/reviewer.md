@@ -27,7 +27,7 @@ Check:
    Look for work in every frame, drawing that goes on while nothing moves, forced layouts, and more to load at the
    start.
 8. **Speed of the tests**, if the step changes tests, their setup or the drawing of the cube.
-   Run the changed specs and compare their times with the time budget in `AGENTS.md`.
+   Run the changed specs and compare their times with the speed rules in `AGENTS.md`.
    Look for repeated page loads, long solving in e2e tests and variants that belong into unit tests.
 
 To check a suspicion, probe the running app with the skill `explore-app` or run single spec files.
