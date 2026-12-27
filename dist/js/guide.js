@@ -63,7 +63,7 @@ export class Guide {
   isTwiceTheOtherWay(move) {
     const { moves } = this.step
     const at = this.moveIndex
-    return moves[at] === inverse(move) && moves[at + 1] === moves[at] && moves[at - 1] !== moves[at]
+    return moves[at] === inverse(move) && moves[at + 1] === moves[at]
   }
 
   accepts(move) {
