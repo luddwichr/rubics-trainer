@@ -1,7 +1,7 @@
 # Die Würfelmaus
 
 A trainer for early-reader children who want to solve the magic cube.
-`README.md` describes the features, the commands and the modules.
+`README.md` describes the features and the commands.
 
 ## Implementation rules
 
@@ -18,7 +18,6 @@ A trainer for early-reader children who want to solve the magic cube.
   Build elements with `el()` from `dist/js/ui.js`, never with innerHTML.
 - Use the tokens in `:root` of `dist/app.css` for spacing, font size, radius, borders and colors.
 - Logic goes into the modules without page access, where unit tests cover it.
-  "Code" in `README.md` lists them.
 - Views never import each other.
 - Keep the abstraction level within a function consistent.
   Extract functions where it improves readability or avoids repetition.
@@ -66,58 +65,17 @@ A trainer for early-reader children who want to solve the magic cube.
 
 ## Testing
 
-- Unit tests (`tests/`, `node:test`) cover the modules without page access.
-  E2e tests (`e2e/`, Playwright) cover the features as a user uses them.
+- Read `docs/testing.md` before you add, change or review tests.
 - Every behaviour change adds or updates a test.
-- Let the name of a test say what is expected.
-  Unit tests and e2e tests of edge cases test one behaviour each.
-- An e2e journey may check several things on its way, because every page load costs time.
-  Name its parts with `test.step`, and use `expect.soft` for independent checks of the same screen.
-- Before a test checks that nothing happens, it checks that the state before was reached.
-- Assert on public results, not on internals.
-- Variants of a rule belong into unit tests.
-  The e2e test only shows that the rule is wired up.
-- The e2e tests have to work for an app with the same behaviour in another technology.
-  They only rely on roles, accessible names, German texts, addresses, the data in `localStorage` and a few test ids.
-  Never use CSS classes, or modules of the app inside the page.
-  Add a `data-testid` only where no role, name or text identifies an element, and never put a changing value into it.
-- Specs use the page objects in `e2e/pages/`, which `e2e/fixtures.ts` provides as fixtures.
-  A page object names elements and what a user does with them.
-  It may wait with `expect`, but what a test proves stays in the spec.
-- `StoredData.seed()` stores data before the first page opens, which saves a page load.
-- Cubes that several tests use are in `test-data/cubes.ts`, for unit tests and e2e tests.
-  Import the modules of the app through `test-data/app.ts`, which adds the types.
-- Use web-first assertions and no fixed waits.
-- Every e2e test fails when the browser console shows a message (`e2e/fixtures.ts`).
-  When a test provokes a message, allow just this one with `expectedMessage`.
+- E2e tests use the page objects in `e2e/pages/`, and never CSS classes or modules of the app inside the page.
+- Never loosen the comparison of the pictures or lower the coverage minimum to get a change through.
 
 ## Worktrees
 
 - Only work in a worktree when the user asks for it or the session already runs in one.
-- Enter it with `claude --worktree`, the tool EnterWorktree or `isolation: "worktree"` of a subagent.
-  After a plain `git worktree add`, the verify hook does not test it, because it follows the folder of the session.
 - When you work in a worktree, NEVER edit files of the main checkout or of another worktree.
   This also covers shell commands that write there.
-  Only the main session brings changes over, after it left the worktree, as described below.
-- Run `npm ci` first, which takes a few seconds.
-  Never link `node_modules`, because the verify hook keeps its state in there.
-- A worktree starts from the last local commit.
-  Uncommitted changes of the main checkout are missing, so tell the user when the task needs them.
-- Each worktree has its own port for `npm run serve` and the e2e tests, see `scripts/port.ts`.
-- Look into another worktree with `git -C <folder>` and absolute paths, never with `cd`.
-  The verify hook would take that folder for the one you work in.
-- Run `npm run tts` in one worktree at a time, because all share the Python environment of the voice.
-- Verify hooks of parallel agents slow each other down, so don't compare their times with other runs.
-- Run `npm run test:all` yourself before you leave a worktree with ExitWorktree.
-  The verify hook only checks the folder you are in when you stop.
-- To bring uncommitted changes into the main checkout:
-  1. Run `git add -A` in the worktree, and save `git diff --cached --binary HEAD` as a patch outside of it.
-  2. Leave with ExitWorktree and keep the worktree.
-     If you cannot leave, name the patch to the user and stop here.
-  3. Run `git apply` with the patch in the main checkout, without `--3way`, which would stage the changes.
-     If it fails, nothing was changed, so report the conflict to the user.
-  4. If both sides changed texts, leave `dist/js/clips.js` out with `--exclude` and run `npm run tts` afterwards.
-- Never remove a worktree that holds changes unless the user asks.
+- Load the skill `worktree` before you enter one, work in one or bring its changes over.
 
 ## Working as an agent
 

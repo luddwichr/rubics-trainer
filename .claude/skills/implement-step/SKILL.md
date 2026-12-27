@@ -21,7 +21,7 @@ Rules for every subagent of the session:
   Check `git status` before you start an implementer there, because earlier steps may be uncommitted.
   An implementer in a worktree leaves its changes there uncommitted, and its report names the folder.
   Let the `reviewer` review that folder without `cd`.
-  Then bring the changes into the main checkout as described under "Worktrees" in `AGENTS.md`.
+  Then bring the changes into the main checkout as described in the skill `worktree`.
 - Use opus for judgment and sonnet for mechanical work, and pass it as `model` in the Agent call.
   Without it, the model of the agent's frontmatter applies (`implementer`: sonnet, `reviewer`: opus).
 

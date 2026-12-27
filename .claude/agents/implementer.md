@@ -11,6 +11,7 @@ Follow the rules and the way of working in `AGENTS.md`, which is already in your
 This file adds only what is specific to you.
 
 - Read the e2e spec and the unit tests of the area before you change code.
+- Read `docs/testing.md` before you add or change tests.
 - Load the skill `prose-style` before you write or edit comments or docs.
 - If the brief leaves a decision open that affects the outcome (behaviour, words of the mouse, visual design), do not
   guess.

@@ -83,61 +83,14 @@ It needs Linux with `notify-send`.
 The rules for coding agents are in `AGENTS.md`.
 In a git worktree, `npm run serve` uses another port and prints the address.
 
+[docs/testing.md](docs/testing.md) explains the tests, the coverage and the pictures.
+[docs/voice.md](docs/voice.md) explains how to record the texts of the mouse and the raven.
+
 [Renovate](https://docs.renovatebot.com/) opens pull requests for new versions, as set up in `renovate.jsonc`.
 Minor and patch updates share one pull request, and each major update gets its own.
 A version in the Dockerfile needs a `# renovate:` comment above it, otherwise Renovate does not see it.
 When a pull request changes `scripts/tts/`, `.github/workflows/tts.yml` checks that recording still works.
 Listen to the two recordings it attaches before you merge, because the test cannot judge the sound.
-
-## Code
-
-`dist/js/` holds these modules without any page access, which the unit tests in `tests/` cover:
-
-- `cube.js`: the cube
-- `solver.js`: the way to solve it
-- `guide.js`: the helper that follows the user's moves
-- `lessons.js`: the lessons
-- `texts.js`: all other words of the mouse and the raven
-- `pick.js`: the random choice of a sentence
-- `flight.js`: the way of the butterfly
-- `scan-colors.js`: the color recognition
-- `store.js`: what the browser remembers, like settings, stars, unfinished cubes and the place in the lessons
-
-Other modules work on the page:
-
-- `main.js` starts the app and opens the view that belongs to the address
-- `ui.js` holds the building blocks of the page
-- `trick-card.js` shows tricks as pictures with words
-- `game.js` runs exercises, free play and the solving of a real cube
-- `speech.js` plays the recordings
-- `renderer.js` draws the cube with WebGL
-- `cube-view.js` turns swipes into moves
-- `raven.js` lets the raven talk
-- `butterfly.js` moves the butterfly
-- `views/` holds one module per view
-
-`sw.js` lists every file for offline use, and a test fails when one is missing.
-The end-to-end tests are in `e2e/`, with one spec file per feature.
-
-## Voice
-
-`dist/audio/` holds one recording for each text of the mouse and the raven.
-`dist/js/clips.js` says which one belongs to which text.
-A test fails when a text has no recording.
-After a change to a text, record what is new and listen to it:
-
-```sh
-npm run tts
-```
-
-This needs [uv](https://docs.astral.sh/uv/) and `ffmpeg`.
-`npm run test:tts` only records one sentence of each speaker to `test-results/tts/`, to check the setup.
-The first run downloads several GB for the speech model [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS).
-The model runs on the processor, without a graphics card.
-`scripts/tts/voice.json` pins it.
-`voice.wav` and `raven.wav` are the samples whose voices it copies, for the mouse and the raven.
-If the model pronounces a word wrongly, add how to spell it for the model under `pronunciations` in `voice.json`.
-If a recording sounds wrong otherwise, count its text up under `retakes` in `voice.json` and run the command again.
 
 ## License
 

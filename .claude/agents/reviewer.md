@@ -18,7 +18,7 @@ Check:
 2. **Brief**: does it do what the step and the decisions of the brief say, no less and no more (YAGNI)?
    Is replaced code deleted?
    Is the README still right?
-3. **`AGENTS.md` rules**, also for `tests/` and `e2e/`.
+3. **Rules** in `AGENTS.md`, and those in `docs/testing.md` if the step changes tests.
 4. **Prose**: do changed comments and docs follow the skill `prose-style`?
 5. **Words**: is the German correct, short and simple enough for a child in first grade?
 6. **UI**, if the step changes it: explore it with the skill `explore-app`, also at 360x640 px.
