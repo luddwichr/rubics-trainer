@@ -1,4 +1,8 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test as base } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { App } from './pages/app'
 import { Cheatsheet } from './pages/cheatsheet'
 import { Cube } from './pages/cube'
@@ -13,12 +17,16 @@ import { StoredData } from './support/stored-data'
 
 export { expect } from '@playwright/test'
 
+/** The folder for the coverage of each test, set by scripts/coverage.ts */
+const COVERAGE = process.env['E2E_COVERAGE']
+
 interface Options {
   /** A message that the browser console shows in this test, followed by the address it is about */
   expectedMessage: RegExp | null
 }
 
 interface Fixtures {
+  coverage: void
   cleanConsole: void
   /** What every view has: the bar, the panel and the stage */
   app: App
@@ -34,9 +42,40 @@ interface Fixtures {
   stored: StoredData
 }
 
+/** Writes files like the ones of Node, which know the code that ran by its place in the source. */
+async function measureCoverage(page: Page, folder: string, use: () => Promise<void>) {
+  await mkdir(folder, { recursive: true })
+  const start = () => page.coverage.startJSCoverage({ resetOnNavigation: false })
+  const save = async () => {
+    const entries = await page.coverage.stopJSCoverage()
+    const result = entries.map(({ url, scriptId, functions }) => ({ url, scriptId, functions }))
+    await writeFile(join(folder, `e2e-${randomUUID()}.json`), JSON.stringify({ result }))
+  }
+  // The browser forgets what ran before a reload.
+  const reload = page.reload.bind(page)
+  page.reload = async (options) => {
+    await save()
+    await start()
+    return reload(options)
+  }
+  await start()
+  await use()
+  await save()
+}
+
 /** Fails every test in which the browser console shows a message. */
 export const test = base.extend<Options & Fixtures>({
   expectedMessage: [null, { option: true }],
+  coverage: [
+    async ({ page }, use) => {
+      if (COVERAGE) {
+        await measureCoverage(page, COVERAGE, use)
+      } else {
+        await use()
+      }
+    },
+    { auto: true },
+  ],
   cleanConsole: [
     async ({ page, expectedMessage }, use) => {
       const messages: string[] = []

@@ -49,6 +49,7 @@ npx playwright install chromium   # browser for the tests
 npm run serve                     # http://127.0.0.1:4174/rubics-trainer/
 npm run test:all                  # format, lint, types, unit tests, end-to-end tests
 npm run check                     # the same without the end-to-end tests
+npm run test:coverage             # all tests, and which code of the app they reach
 npm run format
 ```
 
