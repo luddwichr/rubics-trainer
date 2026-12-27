@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:unit": "node --test tests/",
     "test:e2e": "playwright test",
+    "screenshots": "playwright test e2e/screenshots.spec.ts --update-snapshots=changed --reporter=list",
     "test:coverage": "node scripts/coverage.ts",
     "test:tts": "uv run --locked --project scripts/tts scripts/tts/smoke_test.py test-results/tts",
     "check:static": "npm run format:check && npm run lint && npm run typecheck",

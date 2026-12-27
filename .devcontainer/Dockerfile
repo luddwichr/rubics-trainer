@@ -55,6 +55,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     # npm run tts writes the recordings with it
     ffmpeg \
+    # draws the check marks in the pictures in docs/, like in .github/workflows/pages.yml
+    fonts-dejavu-core \
     # the official Node.js binaries link against it since Node 26, the slim image doesn't ship it
     libatomic1 \
     && apt-get clean && rm -rf /var/lib/apt/lists/*

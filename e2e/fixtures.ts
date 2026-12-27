@@ -21,6 +21,8 @@ export { expect } from '@playwright/test'
 const COVERAGE = process.env['E2E_COVERAGE']
 
 interface Options {
+  /** Draws the cube with all pixels of the screen, which takes much longer. Only for pictures that people look at. */
+  isSharp: boolean
   /** A message that the browser console shows in this test, followed by the address it is about */
   expectedMessage: RegExp | null
 }
@@ -65,6 +67,7 @@ async function measureCoverage(page: Page, folder: string, use: () => Promise<vo
 
 /** Fails every test in which the browser console shows a message. */
 export const test = base.extend<Options & Fixtures>({
+  isSharp: [false, { option: true }],
   expectedMessage: [null, { option: true }],
   coverage: [
     async ({ page }, use) => {
@@ -77,7 +80,7 @@ export const test = base.extend<Options & Fixtures>({
     { auto: true },
   ],
   cleanConsole: [
-    async ({ page, expectedMessage }, use) => {
+    async ({ page, isSharp, expectedMessage }, use) => {
       const messages: string[] = []
       // The first belongs to serviceWorkers: 'block', the second to screenshots of WebGL
       const known = /Service Worker registration blocked by Playwright|GPU stall due to ReadPixels/
@@ -96,9 +99,11 @@ export const test = base.extend<Options & Fixtures>({
       })
       // Most of the time goes into drawing in software, so the cube is drawn with fewer pixels.
       // Every WebGL call still runs, and its errors still reach the console.
-      await page.addInitScript(() => {
-        Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.1 })
-      })
+      if (!isSharp) {
+        await page.addInitScript(() => {
+          Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.1 })
+        })
+      }
       await use()
       base.expect(messages, 'browser console messages').toEqual([])
     },

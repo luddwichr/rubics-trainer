@@ -18,6 +18,7 @@
     {
       // The date in the tag is no version for Renovate, so it needs help to find newer images.
       // It counts as a patch, which puts it into the shared PR below.
+      // The Dockerfile and the workflow both name the image, and a unit test fails when only one of them changes.
       "matchDatasources": ["docker"],
       "matchPackageNames": ["docker.io/library/debian"],
       "versioning": "regex:^(?<compatibility>trixie)-(?<patch>\\d+)-slim$",

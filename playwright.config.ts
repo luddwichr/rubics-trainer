@@ -8,6 +8,12 @@ const isCI = !!process.env['CI']
 
 export default defineConfig({
   testDir: './e2e',
+  // README.md shows the pictures that e2e/screenshots.spec.ts compares.
+  snapshotPathTemplate: 'docs/{arg}{ext}',
+  // Otherwise the first run without a picture stores a new one, and the next run passes with it.
+  updateSnapshots: 'none',
+  // No budget for differences, because an "l" instead of an "i" only changes a few pixels.
+  expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 0, scale: 'device' } },
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,

@@ -34,6 +34,26 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
 - **Private and offline:** camera pictures never leave the device.
   The app can be installed and works without internet.
 
+## Tour
+
+From left to right: the start page, the stations of "Lernen", a page of a lesson, and a tip in "Spielen".
+
+<img src="docs/start.png" width="195" alt="Start page: the mixed cube between tree and raven, Pippa asks for help, and a menu leads to all parts of the app">
+<img src="docs/stations.png" width="195" alt="The stations: four have a star, three of the stars smile, and the next station is yellow">
+<img src="docs/lesson.png" width="195" alt="Lesson about the lift: an arrow on the cube shows the next move, and four small pictures show the whole trick">
+<img src="docs/tip.png" width="195" alt="Tip while playing: three of eight stations are done, and an arrow on the cube shows the move that Pippa explains">
+
+"Mein Würfel" while a real cube is painted, the "Merkzettel" with all tricks, the settings, and "Über die App":
+
+<img src="docs/painting.png" width="195" alt="Painting a real cube: the front has its colors, the other sides are still grey, and each color button counts its squares">
+<img src="docs/sheet.png" width="195" alt="Sheet with all tricks: a picture shows how to hold the cube, and small pictures show each move of the lift">
+<img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, and a button that deletes the stars">
+<img src="docs/about.png" width="195" alt="About the app: offline use, the home screen and the keys">
+
+On a wide screen, the cube is next to the text, here with the card that shows the trick of the station:
+
+<img src="docs/wide.png" width="800" alt="Playing on a wide screen: the cube on the left, and the card with the moves of the current station on the right">
+
 ## Use
 
 GitHub Pages serves the `dist` folder as it is.
@@ -50,6 +70,7 @@ npm run serve                     # http://127.0.0.1:4174/rubics-trainer/
 npm run test:all                  # format, lint, types, unit tests, end-to-end tests
 npm run check                     # the same without the end-to-end tests
 npm run test:coverage             # all tests, and which code of the app they reach
+npm run screenshots               # renews the pictures in docs/ that have changed
 npm run format
 ```
 

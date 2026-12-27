@@ -12,12 +12,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The same image as in .devcontainer/Dockerfile, because other fonts and libraries change the pictures in docs/
+    container: docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
     timeout-minutes: 15
     # A newer run of the same branch cancels an older one here, so the older one cannot deploy after it
     concurrency:
       group: test-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
+      # The slim image has neither git and the certificates for it, nor the library that Node 26 needs.
+      # DejaVu draws the check marks in the pictures, because Andika has none.
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core git libatomic1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
