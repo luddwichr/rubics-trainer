@@ -16,7 +16,8 @@ This file adds only what is specific to you.
   guess.
   Stop and report the open question with a recommendation.
 - If missing tooling or configuration slows you down a lot, stop and report it as described in `AGENTS.md`.
-- Keep new tests fast, and compare the times that Playwright prints with the speed rules in `AGENTS.md`.
+- Keep new tests fast, and compare their times with the speed rules in `AGENTS.md`.
+  Playwright only prints times with `--reporter=list`.
 - Before your report is delivered, a hook formats and runs `npm run test:all`.
   If it fails, the report is refused with the output.
   Fix the failure and report again.

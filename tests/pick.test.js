@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { pickOther } from '../dist/js/pick.js'
 import { RAVEN_TEXTS } from '../dist/js/texts.js'
-import { seededRandom } from './helpers.js'
+import { seededRandom } from '../test-data/cubes.ts'
 
 describe('the sentences of the raven', () => {
   it('never come twice in a row', () => {

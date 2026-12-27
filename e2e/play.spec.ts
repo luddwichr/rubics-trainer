@@ -1,266 +1,188 @@
-import type { Page } from '@playwright/test'
-// @ts-expect-error The app is plain JavaScript without types.
-import { SOLVED, apply, parse } from '../dist/js/cube.js'
-// @ts-expect-error The app is plain JavaScript without types.
-import { exerciseFor } from '../dist/js/lessons.js'
-import { BESIDE, RIGHT, expect, interruptNextSwipe, swipe, test, turnUntil } from './fixtures'
+import { SOLVED, apply } from '../test-data/app'
+import { LIFT_STATION, ONE_TURN_LEFT, almostDone } from '../test-data/cubes'
+import { SPOTS } from './pages/cube'
+import { expect, test } from './fixtures'
 
-test('mixes the cube and finds the way home with tips', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await page.getByRole('button', { name: 'Mischen' }).click()
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await turnUntil(page, /Juhu, du hast es geschafft/)
+const { front, beside, above } = SPOTS
+
+test('mixes the cube and finds the way home with tips', async ({ play }) => {
+  await play.open('#/spielen')
+  await play.mix.click()
+  await expect(play.mixedText).toBeVisible()
+  await play.turnUntil('Juhu, du hast es geschafft')
 })
 
-test('takes back a turn', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await swipe(page, RIGHT.low, RIGHT.high)
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await page.getByRole('button', { name: 'Zug zurück' }).click()
-  await expect(page.getByText('Hier ist alles ordentlich')).toBeVisible()
-})
-
-test('keeps the mixed cube over a reload', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await swipe(page, RIGHT.low, RIGHT.high)
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
+test('turns by swipe and by key, takes a turn back, and keeps the mixed cube over a reload', async ({
+  page,
+  cube,
+  play,
+  stored,
+}) => {
+  await play.open('#/spielen')
+  await expect(play.tidyText).toBeVisible()
+  const tidy = await cube.screenshot()
+  await cube.swipe(front.rightColumn.low, front.rightColumn.slightlyHigher)
+  await expect.poll(() => cube.screenshot(), 'a turn that stops early swings back').toBe(tidy)
+  await cube.swipe(front.rightColumn.low, front.rightColumn.high)
+  await expect(play.mixedText).toBeVisible()
+  await play.undo.click()
+  await expect(play.tidyText).toBeVisible()
+  await cube.press('R')
+  await expect(play.mixedText).toBeVisible()
+  await cube.press("R'")
+  await expect(play.tidyText).toBeVisible()
+  await cube.press('R')
+  await expect(play.mixedText).toBeVisible()
+  expect((await stored.read()).play, 'the format of the seeds').toEqual({
+    state: apply(SOLVED, 'R'),
+    guide: expect.anything(),
+  })
   await page.reload()
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
+  await expect(play.mixedText).toBeVisible()
 })
 
-test('turns the cube with the keyboard', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await page.keyboard.press('r')
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await page.keyboard.press('Shift+R')
-  await expect(page.getByText('Hier ist alles ordentlich')).toBeVisible()
+test('the keys X and Y turn the whole cube, and Y with Shift the other way', async ({ cube, play, stored }) => {
+  await stored.seed({ play: { state: LIFT_STATION } })
+  await play.open('#/spielen')
+  let state = LIFT_STATION
+  for (const move of ['x2', 'y', 'x2', "y'"]) {
+    await cube.press(move)
+    state = apply(state, [move])
+    await expect.poll(() => stored.playCube(), move).toEqual(state)
+  }
 })
 
-test('shows the start of a new text on small phones', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('./#/spielen')
-  await page.keyboard.press('r')
-  await page.keyboard.press('u')
-  const panel = page.locator('.panel')
-  await panel.evaluate((node) => node.scrollTo(0, node.scrollHeight))
-  await page.getByRole('button', { name: 'Zug zurück' }).click()
-  await expect.poll(() => panel.evaluate((node) => node.scrollTop)).toBe(0)
+test('on a small phone, a turn brings the pictures of a tip into sight, and taking it back shows the text from its start', async ({
+  page,
+  app,
+  play,
+  stored,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  // A trick with a long text
+  const state = almostDone(5)
+  await stored.seed({ play: { state }, place: { station: 5, exercise: { state } } })
+  for (const address of ['#/spielen', '#/lernen/5/ueben']) {
+    await test.step(address, async () => {
+      await play.open(address)
+      await play.tip.click()
+      await expect(play.words).toHaveText('vorne rechts herum')
+      expect((await play.movesInSight()).pictures).toBe(false)
+      await play.turn.click()
+      await expect(play.words).toHaveText('rechts hoch')
+      expect(await play.movesInSight()).toEqual({ pictures: true, words: true })
+      expect(await app.panelScroll()).toBeGreaterThan(0)
+      await play.undo.click()
+      await expect(play.words).toHaveText('vorne rechts herum')
+      expect(await app.panelScroll()).toBe(0)
+    })
+  }
 })
 
-test('a tip leads back after a wrong turn', async ({ page }) => {
-  await page.goto('./#/spielen')
-  const oneTurnLeft = apply(SOLVED, "U'")
-  await page.evaluate((state) => localStorage.setItem('wuerfelmaus', JSON.stringify({ play: { state } })), oneTurnLeft)
-  await page.reload()
-  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
+test('a tip leads back after a wrong turn, and then to the end with confetti', async ({
+  page,
+  app,
+  cube,
+  play,
+  stored,
+}) => {
+  await stored.seed({ play: { state: ONE_TURN_LEFT } })
+  await play.open('#/spielen')
+  await play.tip.click()
   const tip = page.getByText('Drehe oben, bis alle vier Kanten zu ihren Seiten passen.')
   await expect(tip).toBeVisible()
-  await swipe(page, RIGHT.low, RIGHT.high)
+  await cube.swipe(front.rightColumn.low, front.rightColumn.high)
   await expect(page.getByText('Komm, wir drehen den Zug zurück.')).toBeVisible()
-  await page.getByRole('button', { name: 'Dreh!' }).click()
+  await play.turn.click()
   await expect(tip).toBeVisible()
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(async () => {
+    await play.turn.click({ timeout: 300 })
+    await expect(page.getByText('Juhu, du hast es geschafft')).toBeVisible({ timeout: 300 })
+  }).toPass()
+  expect(await app.countAnimations(), 'confetti').toBeGreaterThan(50)
 })
 
-/** Presses a key and waits for the end of the turn, because the cube ignores keys while it turns. */
-async function pressAndTurn(page: Page, key: string) {
-  const savedCube = () => page.evaluate(() => localStorage.getItem('wuerfelmaus'))
-  const before = await savedCube()
-  await page.keyboard.press(key)
-  await expect.poll(savedCube).not.toBe(before)
-}
-
-test('the keyboard focus goes from "Tipp" to "Dreh!" and stays there', async ({ page }) => {
-  await page.goto('./#/spielen')
-  const fiveLiftsLeft = apply(SOLVED, parse("R U R' U'"))
-  await page.evaluate(
-    (state) => localStorage.setItem('wuerfelmaus', JSON.stringify({ play: { state } })),
-    fiveLiftsLeft,
-  )
-  await page.reload()
-  await page.getByRole('button', { name: 'Tipp', exact: true }).focus()
+test('the keyboard focus goes from "Tipp" to "Dreh!" and stays there', async ({ page, play, stored }) => {
+  await stored.seed({ play: { state: LIFT_STATION } })
+  await play.open('#/spielen')
+  await play.tip.focus()
   await page.keyboard.press('Enter')
-  const turn = page.getByRole('button', { name: 'Dreh!' })
-  await expect(turn).toBeFocused()
-  await pressAndTurn(page, 'Enter')
-  await expect(turn).toBeFocused()
+  await expect(play.turn).toBeFocused()
+  await play.turnByKey('Enter')
+  await expect(play.turn).toBeFocused()
 })
 
-test('the keyboard focus stays on "Zug zurück" and goes to the main button once it is gone', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await pressAndTurn(page, 'r')
-  await pressAndTurn(page, 'u')
-  const undo = page.getByRole('button', { name: 'Zug zurück' })
-  await undo.focus()
-  await pressAndTurn(page, 'Enter')
-  await expect(undo).toBeFocused()
-  await pressAndTurn(page, 'Enter')
-  await expect(page.getByRole('button', { name: 'Mischen' })).toBeFocused()
+test('the keyboard focus stays on "Zug zurück" and goes to the main button once it is gone', async ({ app, play }) => {
+  await play.open('#/spielen')
+  await play.turnByKey('r')
+  await expect(play.mixedText).toBeVisible()
+  await expect(app.focusedInPanel, 'turning by key does not move the focus into the panel').toHaveCount(0)
+  await play.turnByKey('u')
+  await play.undo.focus()
+  await play.turnByKey('Enter')
+  await expect(play.undo).toBeFocused()
+  await play.turnByKey('Enter')
+  await expect(play.mix).toBeFocused()
 })
 
-test('turning by key does not move the focus into the panel', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await page.keyboard.press('r')
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await expect(page.locator('.panel :focus')).toHaveCount(0)
-})
+test.describe('swipes next to the cube on a phone', () => {
+  test.use({ viewport: { width: 412, height: 780 } })
 
-/** Opens "Spielen" with the given cube. */
-async function playWith(page: Page, state: string[]) {
-  await page.goto('./#/spielen')
-  await page.evaluate((cube) => localStorage.setItem('wuerfelmaus', JSON.stringify({ play: { state: cube } })), state)
-  await page.reload()
-}
-
-const LIFT_STATION = apply(SOLVED, parse("R U R' U'"))
-const FLOWER_ONE_TURN_AWAY = apply(
-  exerciseFor(1, () => ['R', 'U', 'F']),
-  'R',
-)
-const openCard = (page: Page) => page.getByRole('button', { name: 'Merkzettel' }).click()
-
-test('the card shows the trick of the current station and closes again', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  await openCard(page)
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeVisible()
-  await expect(page.locator('.trick-card').getByRole('listitem')).toHaveCount(4)
-  await page.getByRole('button', { name: 'Merkzettel' }).click()
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-})
-
-test('the card keeps its place while the user turns', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 })
-  await playWith(page, LIFT_STATION)
-  await openCard(page)
-  const panel = page.locator('.panel')
-  const scrollTop = () => panel.evaluate((node) => node.scrollTop)
-  await panel.evaluate((node) => node.scrollTo(0, 60))
-  expect(await scrollTop()).toBe(60)
-  await pressAndTurn(page, 'r')
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeAttached()
-  expect(await scrollTop()).toBe(60)
-})
-
-test('the card stays when a new plan starts at an earlier station', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  await openCard(page)
-  // After more than 12 turns off the plan, the mouse makes a new one.
-  for (const key of 'rfdrfdrfdrfdrf') {
-    await pressAndTurn(page, key)
-  }
-  await expect(page.getByRole('list', { name: '0 von 8 geschafft' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeVisible()
-})
-
-test('the card closes when its station is done', async ({ page }) => {
-  await playWith(page, FLOWER_ONE_TURN_AWAY)
-  await openCard(page)
-  await expect(page.getByRole('heading', { name: '1. Die Blume' })).toBeVisible()
-  await page.keyboard.press('Shift+R')
-  await expect(page.getByText('Fertig: Die Blume')).toBeVisible()
-  await expect(page.getByRole('heading', { name: '1. Die Blume' })).toBeHidden()
-})
-
-test('a tip takes the place of the card', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  await openCard(page)
-  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Dreh!' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeHidden()
-})
-
-test('the card takes the place of a tip', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  await page.getByRole('button', { name: 'Tipp', exact: true }).click()
-  await openCard(page)
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Tipp', exact: true })).toBeVisible()
-})
-
-test('the keyboard focus stays on "Merkzettel"', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  const toggle = page.getByRole('button', { name: 'Merkzettel' })
-  await toggle.press('Enter')
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(toggle).toBeFocused()
-})
-
-const savedCube = (page: Page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('wuerfelmaus')!).play.state as string[])
-
-for (const [way, from, to] of [
-  ['up', BESIDE.low, BESIDE.high],
-  ['down', BESIDE.high, BESIDE.low],
-] as const) {
-  test(`a long swipe ${way} next to the cube turns it upside down`, async ({ page }) => {
-    await page.setViewportSize({ width: 412, height: 780 })
-    await playWith(page, LIFT_STATION)
-    await swipe(page, from, to)
-    await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, ['x2']))
+  test.beforeEach(async ({ play, stored }) => {
+    await stored.seed({ play: { state: LIFT_STATION } })
+    await play.open('#/spielen')
   })
-}
 
-test('a short swipe next to the cube only looks at it from below', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 780 })
-  await playWith(page, LIFT_STATION)
-  await swipe(page, BESIDE.low, BESIDE.middle)
-  await page.keyboard.press('u')
-  await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, 'U'))
-})
-
-test('several short swipes next to the cube do not add up to turning it upside down', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 780 })
-  await playWith(page, LIFT_STATION)
-  for (let i = 0; i < 3; i++) {
-    await swipe(page, BESIDE.high, BESIDE.middle)
-  }
-  await page.keyboard.press('u')
-  await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, 'U'))
-})
-
-test('after an interrupted long swipe, a short one to the side does not turn the cube upside down', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 412, height: 780 })
-  await playWith(page, LIFT_STATION)
-  await interruptNextSwipe(page)
-  await swipe(page, BESIDE.high, BESIDE.low)
-  await swipe(page, BESIDE.middle, [-2.2, 0, 1.5])
-  await page.keyboard.press('u')
-  await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, 'U'))
-})
-
-test('a long diagonal swipe turns the cube upside down and to the side', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 780 })
-  await playWith(page, LIFT_STATION)
-  await swipe(page, BESIDE.low, [0.4, 2, 1.5])
-  await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, ['x2', 'y']))
-})
-
-test('taking back the turn that mixed the cube closes the card', async ({ page }) => {
-  await page.goto('./#/spielen')
-  await pressAndTurn(page, 'r')
-  await openCard(page)
-  await page.getByRole('button', { name: 'Zug zurück' }).click()
-  await expect(page.getByText('Hier ist alles ordentlich')).toBeVisible()
-  await expect(page.getByRole('heading', { name: '1. Die Blume' })).toBeHidden()
-})
-
-test('mixing closes the card', async ({ page }) => {
-  await playWith(page, LIFT_STATION)
-  await openCard(page)
-  await page.getByRole('button', { name: 'Mischen' }).click()
-  await expect(page.getByText('Als Nächstes kommt:')).toBeVisible()
-  await expect(page.getByRole('heading', { name: '3. Der Fahrstuhl' })).toBeHidden()
-})
-
-for (const [key, move] of [
-  ['x', 'x2'],
-  ['y', 'y'],
-  ['Shift+Y', "y'"],
-] as const) {
-  test(`the key ${key} turns the whole cube`, async ({ page }) => {
-    await playWith(page, LIFT_STATION)
-    await page.keyboard.press(key)
-    await expect.poll(() => savedCube(page)).toEqual(apply(LIFT_STATION, [move]))
+  test('a long one up or down turns the cube upside down', async ({ cube, stored }) => {
+    await cube.swipe(beside.low, beside.high)
+    await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, ['x2']))
+    await cube.swipe(beside.high, beside.low)
+    await expect.poll(() => stored.playCube()).toEqual(LIFT_STATION)
   })
-}
+
+  test('a long diagonal one turns the cube upside down and to the side', async ({ cube, stored }) => {
+    await cube.swipe(beside.low, above)
+    await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, ['x2', 'y']))
+  })
+
+  test('short ones only look at the cube from below or above, and do not add up', async ({ cube, play, stored }) => {
+    await expect(play.mixedText).toBeVisible()
+    const before = await cube.screenshot()
+    await cube.swipe(beside.low, beside.middle)
+    expect(await cube.screenshot(), 'the user looks from below').not.toBe(before)
+    await cube.press('U')
+    await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U'))
+
+    for (let i = 0; i < 3; i++) {
+      await cube.swipe(beside.high, beside.middle)
+    }
+    await cube.press('U')
+    await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U U'))
+  })
+
+  test('an interrupted long one swings back to a view from above, and does not turn the cube upside down later', async ({
+    cube,
+    play,
+    stored,
+  }) => {
+    await expect(play.mixedText).toBeVisible()
+    const start = await cube.screenshot()
+    // A swipe past the top that is too short to turn the cube upside down swings back to the same view.
+    await cube.swipe(beside.high, beside.middle)
+    const fromAbove = await cube.screenshot()
+    expect(fromAbove).not.toBe(start)
+    await cube.press('U')
+    await expect(play.undo).toBeEnabled()
+    await play.undo.click()
+    await expect.poll(() => cube.screenshot()).toBe(start)
+
+    await cube.interruptNextSwipe()
+    await cube.swipe(beside.high, beside.low)
+    await expect.poll(() => cube.screenshot(), 'the view swings back').toBe(fromAbove)
+    await cube.swipe(beside.middle, beside.closer)
+    await cube.press('U')
+    await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U'))
+  })
+})

@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict'
+import { afterEach, beforeEach, describe, it } from 'node:test'
+
+const refuse = () => {
+  throw new DOMException('Not allowed', 'SecurityError')
+}
+
+/** Stands in for the storage of a browser. */
+function useStorage(storage) {
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...storage })
+}
+
+let visits = 0
+/** Opens the app again, which only knows what the browser has stored. */
+const visit = () => import(`../dist/js/store.js?visit=${++visits}`)
+
+describe('store', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  let storage
+
+  beforeEach(() => {
+    const items = new Map()
+    storage = { getItem: (key) => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) }
+    useStorage({ value: storage })
+  })
+
+  afterEach(() => {
+    delete globalThis.localStorage
+    if (original) {
+      Object.defineProperty(globalThis, 'localStorage', original)
+    }
+  })
+
+  it('starts with reading aloud, without stars and without a place', async () => {
+    const store = await visit()
+    assert.equal(store.readsAloud(), true)
+    assert.deepEqual(store.starsWon(), [])
+    assert.deepEqual(store.smilesWon(), [])
+    assert.deepEqual(store.placeIn(1), {})
+    assert.equal(store.load('mine'), undefined)
+  })
+
+  it('remembers everything until the next visit', async () => {
+    const first = await visit()
+    first.setReadsAloud(false)
+    first.winStar(1)
+    first.save('mine', { state: ['y'] })
+    const next = await visit()
+    assert.equal(next.readsAloud(), false)
+    assert.deepEqual(next.starsWon(), [1])
+    assert.deepEqual(next.load('mine'), { state: ['y'] })
+  })
+
+  it('gives the fallback for what was deleted', async () => {
+    const store = await visit()
+    store.save('mine', { state: ['y'] })
+    store.save('mine', null)
+    assert.equal(store.load('mine', 'nothing'), 'nothing')
+  })
+
+  describe('stars and smiles', () => {
+    it('count once for each station, also when it is won again', async () => {
+      const store = await visit()
+      for (const station of [1, 2, 1]) {
+        store.winStar(station)
+      }
+      store.winSmile(2)
+      store.winSmile(2)
+      assert.deepEqual(store.starsWon(), [1, 2])
+      assert.deepEqual(store.smilesWon(), [2])
+    })
+
+    it('go away together, and everything else stays', async () => {
+      const store = await visit()
+      store.winStar(1)
+      store.winSmile(1)
+      store.save('mine', { state: ['y'] })
+      store.clearStars()
+      assert.deepEqual(store.starsWon(), [])
+      assert.deepEqual(store.smilesWon(), [])
+      assert.deepEqual(store.load('mine'), { state: ['y'] })
+    })
+  })
+
+  describe('the place in the lessons', () => {
+    it('is a page or an exercise of one station', async () => {
+      const store = await visit()
+      store.keepPage(2, 3)
+      assert.equal(store.placeIn(2).page, 3)
+      store.keepExercise(2, { state: ['y'] })
+      assert.deepEqual(store.placeIn(2).exercise, { state: ['y'] })
+      assert.equal(store.placeIn(2).page, undefined)
+    })
+
+    it('only exists in the station that was opened last', async () => {
+      const store = await visit()
+      store.keepPage(2, 3)
+      assert.deepEqual(store.placeIn(1), {})
+      store.keepPage(1, 1)
+      assert.deepEqual(store.placeIn(2), {})
+    })
+
+    it('can be forgotten', async () => {
+      const store = await visit()
+      store.keepPage(2, 3)
+      store.forgetPlace()
+      assert.deepEqual(store.placeIn(2), {})
+    })
+  })
+
+  describe('when the browser does not help', () => {
+    it('starts from the front with broken data, and remembers again after that', async () => {
+      useStorage({ value: { ...storage, getItem: () => '{"stars":[1' } })
+      const store = await visit()
+      assert.deepEqual(store.starsWon(), [])
+      store.winStar(2)
+      useStorage({ value: storage })
+      assert.deepEqual((await visit()).starsWon(), [2])
+    })
+
+    it('remembers for this visit what the browser refuses to store, next to what it has stored before', async () => {
+      const store = await visit()
+      store.winStar(1)
+      useStorage({ value: { ...storage, setItem: refuse } })
+      store.winStar(2)
+      store.setReadsAloud(false)
+      assert.deepEqual(store.starsWon(), [1, 2])
+      assert.equal(store.readsAloud(), false)
+      assert.deepEqual((await visit()).starsWon(), [1])
+    })
+
+    it('stores all of that as soon as the browser allows it again', async () => {
+      const store = await visit()
+      useStorage({ value: { ...storage, setItem: refuse } })
+      store.winStar(1)
+      useStorage({ value: storage })
+      store.winStar(2)
+      store.winStar(3)
+      assert.deepEqual(store.starsWon(), [1, 2, 3])
+      assert.deepEqual((await visit()).starsWon(), [1, 2, 3])
+    })
+
+    it('works for this visit when the browser allows no storage at all', async () => {
+      useStorage({ get: refuse })
+      const store = await visit()
+      assert.deepEqual(store.starsWon(), [])
+      store.winStar(1)
+      assert.deepEqual(store.starsWon(), [1])
+    })
+  })
+})

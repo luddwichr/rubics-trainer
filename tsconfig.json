@@ -1,5 +1,5 @@
 {
-  // The app itself is plain JavaScript in dist. TypeScript covers the e2e suite and tooling.
+  // The app itself is plain JavaScript in dist. TypeScript covers the e2e suite, the shared test data and tooling.
   "compilerOptions": {
     "target": "ES2025",
     "lib": ["ES2025", "DOM"],
@@ -26,5 +26,5 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false
   },
-  "include": ["e2e/**/*.ts", "scripts/**/*.ts", ".claude/*.ts", "*.config.ts"]
+  "include": ["e2e/**/*.ts", "scripts/**/*.ts", "test-data/**/*.ts", ".claude/*.ts", "*.config.ts"]
 }

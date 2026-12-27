@@ -79,6 +79,7 @@ Listen to the two recordings it attaches before you merge, because the test cann
 - `pick.js`: the random choice of a sentence
 - `flight.js`: the way of the butterfly
 - `scan-colors.js`: the color recognition
+- `store.js`: what the browser remembers, like settings, stars, unfinished cubes and the place in the lessons
 
 Other modules work on the page:
 
@@ -87,7 +88,6 @@ Other modules work on the page:
 - `trick-card.js` shows tricks as pictures with words
 - `game.js` runs exercises, free play and the solving of a real cube
 - `speech.js` plays the recordings
-- `store.js` remembers settings, stars, unfinished cubes and the place in the lessons
 - `renderer.js` draws the cube with WebGL
 - `cube-view.js` turns swipes into moves
 - `raven.js` lets the raven talk
@@ -95,7 +95,7 @@ Other modules work on the page:
 - `views/` holds one module per view
 
 `sw.js` lists every file for offline use, and a test fails when one is missing.
-The end-to-end tests are in `e2e/`.
+The end-to-end tests are in `e2e/`, with one spec file per feature.
 
 ## Voice
 

@@ -97,7 +97,7 @@ const inStickerOrder = (shots) => FACES.flatMap((face) => shots[SHOTS.findIndex(
 function scan({ panel, stage, open }) {
   const video = el('video', { playsinline: true, autoplay: true })
   video.muted = true
-  const cells = Array.from({ length: 9 }, () => el('i'))
+  const cells = Array.from({ length: 9 }, () => el('i', { 'data-testid': 'camera-sticker' }))
   const grid = el('div', { class: 'grid', 'aria-hidden': 'true' }, cells)
   const layer = el('div', { class: 'camera' }, video, grid)
   const canvas = el('canvas', { width: PICTURE_SIZE, height: PICTURE_SIZE })

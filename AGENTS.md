@@ -26,13 +26,15 @@ A trainer for early-reader children who want to solve the magic cube.
   Delete the code a change replaces.
 - Use curly braces and a new line for every if / else / for.
   `npm run lint` enforces this, and all other formatting is up to oxfmt.
-- Use strict TypeScript in `e2e/` and `scripts/`: no `any`, and casts only at real boundaries (JSON, DOM).
+- Use strict TypeScript in `e2e/`, `test-data/` and `scripts/`: no `any`, and casts only at real boundaries (JSON, DOM).
 - Dev tools are pinned to exact versions in `devDependencies`.
   Add new ones only when the user agrees.
 - Design for phones from 360x640 px.
-  On smaller ones, everything has to stay reachable, but it may need scrolling.
+  On smaller ones, down to 320 px width, everything has to stay reachable, but it may need scrolling.
+  Tests use 360x640 px as the smallest size.
+  At 320 px, `e2e/layout.spec.ts` only checks that nothing is cut off at the side.
 - Keep the app accessible.
-  axe checks labels, keyboard use and contrast in `e2e/page.spec.ts`, down to 320 px width.
+  axe checks labels, contrast and the size of what the user taps in `e2e/layout.spec.ts`, at 360 px width.
 
 ## Comments and docs
 
@@ -67,14 +69,27 @@ A trainer for early-reader children who want to solve the magic cube.
 - Unit tests (`tests/`, `node:test`) cover the modules without page access.
   E2e tests (`e2e/`, Playwright) cover the features as a user uses them.
 - Every behaviour change adds or updates a test.
-- Test one behaviour per test, and let the name say what is expected.
-  Use helpers instead of copied data.
+- Let the name of a test say what is expected.
+  Unit tests and e2e tests of edge cases test one behaviour each.
+- An e2e journey may check several things on its way, because every page load costs time.
+  Name its parts with `test.step`, and use `expect.soft` for independent checks of the same screen.
+- Before a test checks that nothing happens, it checks that the state before was reached.
 - Assert on public results, not on internals.
 - Variants of a rule belong into unit tests.
   The e2e test only shows that the rule is wired up.
-- Find elements by role and visible text first, and by CSS class only where nothing visible identifies them.
+- The e2e tests have to work for an app with the same behaviour in another technology.
+  They only rely on roles, accessible names, German texts, addresses, the data in `localStorage` and a few test ids.
+  Never use CSS classes, or modules of the app inside the page.
+  Add a `data-testid` only where no role, name or text identifies an element, and never put a changing value into it.
+- Specs use the page objects in `e2e/pages/`, which `e2e/fixtures.ts` provides as fixtures.
+  A page object names elements and what a user does with them.
+  It may wait with `expect`, but what a test proves stays in the spec.
+- `StoredData.seed()` stores data before the first page opens, which saves a page load.
+- Cubes that several tests use are in `test-data/cubes.ts`, for unit tests and e2e tests.
+  Import the modules of the app through `test-data/app.ts`, which adds the types.
 - Use web-first assertions and no fixed waits.
 - Every e2e test fails when the browser console shows a message (`e2e/fixtures.ts`).
+  When a test provokes a message, allow just this one with `expectedMessage`.
 
 ## Worktrees
 

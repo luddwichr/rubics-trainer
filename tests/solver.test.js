@@ -1,124 +1,29 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
 import {
+  CORNERS,
   EDGES,
   F,
-  MOVES,
   SOLVED,
   apply,
   center,
   colorsOf,
   findPiece,
-  findProblem,
-  followArrow,
+  homeColor,
   inverseAll,
   isSolved,
-  moveFor,
   parse,
-  scramble,
+  sameColors,
   slotDone,
 } from '../dist/js/cube.js'
 import { TRICKS, nextPlan, solve, stagesDone } from '../dist/js/solver.js'
-import { scrambled, seededRandom } from './helpers.js'
+import { scrambled } from '../test-data/cubes.ts'
 
 const TOP_EDGES = EDGES.slice(0, 4)
 const isLeafOnTop = (state, slot) => TOP_EDGES.includes(slot) && state[slot[0]] === 'w'
 const isLeafPlaced = (state, slot) => isLeafOnTop(state, slot) || slotDone(state, slot)
 /** The slots of the leaves that are on top, or already in their place at the bottom */
 const placedLeaves = (state) => EDGES.filter((slot) => colorsOf(state, slot).includes('w') && isLeafPlaced(state, slot))
-
-const repeat = (moves, count) => Array(count).fill(moves).join(' ')
-
-describe('cube', () => {
-  it('every move done four times leads back to the start', () => {
-    const start = scrambled(1)
-    for (const move of Object.keys(MOVES)) {
-      assert.deepEqual(apply(start, [move, move, move, move]), start, move)
-    }
-  })
-
-  it('knows the order of well-known move sequences', () => {
-    assert.ok(isSolved(apply(SOLVED, repeat("R U R' U'", 6))))
-    assert.ok(!isSolved(apply(SOLVED, repeat("R U R' U'", 3))))
-    assert.ok(isSolved(apply(SOLVED, repeat("R U R' U R U2 R'", 6))))
-  })
-
-  it('a whole turn equals the turns of its three slices', () => {
-    const start = scrambled(2)
-    assert.deepEqual(apply(start, 'x'), apply(start, "R M' L'"))
-    assert.deepEqual(apply(start, 'y'), apply(start, "U E' D'"))
-    assert.deepEqual(apply(start, 'z'), apply(start, "F S B'"))
-  })
-
-  it('undoes a sequence with its inverse', () => {
-    const moves = scramble(30, seededRandom(3))
-    assert.deepEqual(apply(apply(SOLVED, moves), inverseAll(moves)), SOLVED)
-  })
-
-  it('an arrow key leads to the next sticker of the front and skips the middle', () => {
-    assert.deepEqual(followArrow(18, 'ArrowRight'), { sticker: 19, turn: null })
-    assert.deepEqual(followArrow(18, 'ArrowDown'), { sticker: 21, turn: null })
-    assert.deepEqual(followArrow(21, 'ArrowRight'), { sticker: 23, turn: null })
-    assert.deepEqual(followArrow(25, 'ArrowUp'), { sticker: 19, turn: null })
-  })
-
-  it('an arrow key past the edge leads to the touching sticker of the next side', () => {
-    // Pairs of stickers that touch across an edge of the front
-    const crossings = [
-      ['ArrowUp', 18, 6],
-      ['ArrowDown', 26, 29],
-      ['ArrowLeft', 21, 41],
-      ['ArrowRight', 23, 12],
-    ]
-    const numbered = SOLVED.map((_, i) => i)
-    for (const [key, from, to] of crossings) {
-      const { sticker, turn } = followArrow(from, key)
-      assert.equal(apply(numbered, [turn])[sticker], to, key)
-    }
-  })
-
-  it('other keys lead nowhere', () => {
-    assert.equal(followArrow(18, 'a'), null)
-  })
-
-  it('finds the name of a swiped move', () => {
-    assert.equal(moveFor(0, 1, -1), 'R')
-    assert.equal(moveFor(1, -1, 1), 'D')
-    assert.equal(moveFor(0, 0, -1), "M'")
-  })
-})
-
-describe('findProblem', () => {
-  it('accepts every cube that can be reached by turning', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      assert.equal(findProblem(apply(scrambled(seed), ['x', "z'"])), null)
-    }
-  })
-
-  const problemWith = (changes) => findProblem(Object.assign([...SOLVED], changes))
-
-  it('reports a sticker without a color', () => {
-    assert.deepEqual(problemWith({ 0: 'x' }), { kind: 'empty' })
-  })
-
-  it('reports a color with the wrong count', () => {
-    assert.deepEqual(problemWith({ 0: 'r' }), { kind: 'count', color: 'y', count: 8 })
-  })
-
-  it('reports a twisted piece', () => {
-    assert.deepEqual(problemWith({ 7: 'g', 19: 'y' }), { kind: 'twist' })
-    assert.deepEqual(problemWith({ 8: 'o', 9: 'g', 20: 'y' }), { kind: 'twist' })
-  })
-
-  it('reports two swapped pieces like a twisted one', () => {
-    assert.deepEqual(problemWith({ 19: 'o', 10: 'g' }), { kind: 'twist' })
-    assert.deepEqual(problemWith({ 7: 'w', 28: 'y' }), { kind: 'twist' })
-  })
-
-  it('reports pieces that no cube has', () => {
-    assert.deepEqual(problemWith({ 1: 'w', 28: 'y' }), { kind: 'piece' })
-  })
-})
 
 describe('solver', () => {
   describe('with 1000 scrambled cubes', () => {
@@ -145,7 +50,7 @@ describe('solver', () => {
       return { seed, plans, count }
     }
 
-    // All tests share the runs, which take a few seconds.
+    // All tests share the runs, because making them takes longest.
     before(() => {
       runs = Array.from({ length: 1000 }, (_, seed) => run(seed))
     })
@@ -230,24 +135,76 @@ describe('solver', () => {
     })
   })
 
+  /** All steps to a solved cube for some mixed cubes, each with the cube before and after it */
+  const stepsOfSomeCubes = () =>
+    Array.from({ length: 20 }, (_, seed) => {
+      let state = scrambled(seed)
+      return solve(state).steps.map((step) => {
+        const earlier = state
+        state = apply(state, step.moves)
+        return { ...step, earlier, after: state, name: `cube ${seed}, ${step.text}` }
+      })
+    }).flat()
+
   it('the tip about a new edge for the middle turns the cube until the matching middle is in front', () => {
     const fits = (state, piece) => {
       const [, side] = findPiece(state, piece)
       return state[side] === center(state, F)
     }
-    let count = 0
-    for (let seed = 0; seed < 20; seed++) {
-      let state = scrambled(seed)
-      for (const { text, moves, piece } of solve(state).steps) {
-        const after = apply(state, moves)
-        if (text === 'edgeHold') {
-          count++
-          assert.ok(!fits(state, piece) && fits(after, piece), `cube ${seed}`)
-        }
-        state = after
+    const holds = stepsOfSomeCubes().filter(({ text }) => text === 'edgeHold')
+    assert.ok(holds.length)
+    for (const { earlier, after, piece, name } of holds) {
+      assert.ok(!fits(earlier, piece) && fits(after, piece), name)
+    }
+  })
+
+  it('the glowing corner or edge ends up where its text says', () => {
+    const [top, , , , bottom] = CORNERS
+    const places = {
+      cornerAbove: [top],
+      cornerStuckHold: [bottom],
+      cornerStuck: CORNERS.slice(0, 4),
+      edgeStuckHold: [EDGES[8]],
+      swapHold: [top],
+      twistHold: [bottom],
+      twistNext: [bottom],
+    }
+    const found = new Set()
+    for (const { text, after, piece, name } of stepsOfSomeCubes()) {
+      if (text in places) {
+        found.add(text)
+        assert.ok(places[text].includes(findPiece(after, piece)), name)
       }
     }
-    assert.ok(count > 0)
+    assert.deepEqual([...found].toSorted(), Object.keys(places).toSorted())
+  })
+
+  it('the tips name the hook or the bar that is really on top, before and after it is turned', () => {
+    const steps = stepsOfSomeCubes().filter(({ text }) => /^(bar|hook|door)/.test(text))
+    const yellowEdges = (state) => TOP_EDGES.map(([i]) => state[i] === 'y')
+    for (const { text, earlier, name } of steps) {
+      const [right, front, left, back] = yellowEdges(earlier)
+      const shape = right !== left ? 'hook' : right || front ? 'bar' : 'dot'
+      assert.ok(text.toLowerCase().includes(shape), name)
+      if (text === 'doorHook') {
+        assert.ok(left && back, name)
+      }
+      if (text === 'doorBar') {
+        assert.ok(left && right, name)
+      }
+    }
+    assert.equal(new Set(steps.map(({ text }) => text)).size, 5)
+  })
+
+  it('takes a corner that is already above its place before others that need turns first', () => {
+    const [above] = CORNERS
+    const place = CORNERS[4]
+    const setUps = stepsOfSomeCubes().filter(({ text }) => ['cornerHold', 'cornerAbove'].includes(text))
+    assert.ok(setUps.length)
+    for (const { earlier, name } of setUps) {
+      const home = place.map((i) => homeColor(earlier, i))
+      assert.ok(!sameColors(colorsOf(earlier, above), home), name)
+    }
   })
 
   it('works however the cube is held', () => {

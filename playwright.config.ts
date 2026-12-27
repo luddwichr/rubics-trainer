@@ -14,7 +14,7 @@ export default defineConfig({
   // Drawing in software needs several threads per worker.
   // On a machine with many threads, more workers only add load, but the small one in CI gets faster with all of them.
   workers: isCI ? '100%' : '40%',
-  reporter: isCI ? 'github' : 'list',
+  reporter: isCI ? 'github' : 'failures',
   projects: [
     {
       name: 'chromium',

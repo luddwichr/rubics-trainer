@@ -4,7 +4,7 @@ const PAGE = './'
 // js/speech.js keeps the recordings in here
 const AUDIO_CACHE = `${PREFIX}audio`
 // Every file of the app except the recordings, so it works offline.
-// e2e/page.spec.ts checks that no file in dist is missing.
+// e2e/offline.spec.ts checks that no file in dist is missing.
 const ASSETS = [
   PAGE,
   './app.css',

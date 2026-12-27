@@ -15,7 +15,8 @@ From another directory, the CLI looks for Chrome and fails.
    If the port is in use, the server is already running.
 2. `npx playwright cli open http://127.0.0.1:4174/rubics-trainer/`, then `npx playwright cli resize 390 844` for a phone.
    In a worktree, use the port that the server printed.
-   The narrowest supported width is 320.
+   The app is designed for phones from 360x640 px.
+   At 320 px width, everything only has to stay reachable by scrolling down.
 3. Views by address: `#/lernen`, `#/lernen/<0-9>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
    `#/merkzettel`, `#/einstellungen`, `#/ueber`.
    Number 9 is the shortcut, which has no exercise.
@@ -29,4 +30,4 @@ From another directory, the CLI looks for Chrome and fails.
 8. Done: `npx playwright cli close`, and stop the background command of the server if you started it.
 
 The camera and the sound cannot be judged this way.
-`e2e/my-cube.spec.ts` shows how to fake a camera, and recordings are for the user to listen to.
+`e2e/support/fake-camera.ts` shows how to fake a camera, and recordings are for the user to listen to.

@@ -253,7 +253,7 @@ export function moveStrip(moves, index, parts = [moves]) {
   const state = (i) => (i < index ? 'done' : i === index ? 'now' : '')
   return el(
     'div',
-    { class: 'moves' },
+    { class: 'moves', 'data-testid': 'moves' },
     count > 1 && el('p', { class: 'round-count' }, `Runde ${current + 1} von ${count}`),
     strip(shown, (i) => `${state(from + i)} ${partClasses[i] ?? ''}`),
     el('p', { class: 'move-words' }, moves[index] ? MOVE_TEXTS[moves[index]] : 'Geschafft!'),
@@ -285,7 +285,7 @@ export function cubePicture(state, piece = []) {
   const sticker = (i, kind) => svg('polygon', { class: `${kind} ${state[i]}`, points: stickerCorners(STICKERS[i]) })
   return svg(
     'svg',
-    { class: 'cube-picture', viewBox: '-2.2 -2.45 4.4 4.9', 'aria-hidden': 'true' },
+    { class: 'cube-picture', viewBox: '-2.2 -2.45 4.4 4.9', 'aria-hidden': 'true', 'data-testid': 'cube-picture' },
     visible.map((i) => sticker(i, 'sticker')),
     // On top, so that no neighbor covers the frame
     visible.filter((i) => framed.includes(i)).map((i) => sticker(i, 'sticker framed')),

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { SOLVED, apply } from '../dist/js/cube.js'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../dist/js/scan-colors.js'
-import { scrambled, seededRandom } from './helpers.js'
+import { scrambled, seededRandom } from '../test-data/cubes.ts'
 
 const STICKER = {
   y: [240, 215, 40],
@@ -11,11 +12,10 @@ const STICKER = {
   b: [25, 80, 190],
   r: [190, 30, 45],
 }
-const random = seededRandom(1)
 
 /** Photographs a cube: each side in its own light, with some noise on every sticker. */
-function photograph(state, { warmth = 0, noise = 14 }) {
-  const brightness = Array.from({ length: 6 }, () => 0.65 + random() * 0.35)
+function photograph(state, random, { warmth = 0, noise = 14, brightest = 1 } = {}) {
+  const brightness = Array.from({ length: 6 }, () => brightest * (0.65 + random() * 0.35))
   return state.map((c, i) => {
     const light = brightness[Math.floor(i / 9)]
     const tint = [1 + warmth, 1, 1 - warmth]
@@ -59,20 +59,25 @@ describe('reading colors', () => {
     daylight: {},
     'warm lamp': { warmth: 0.18 },
     'cold light': { warmth: -0.12 },
+    'a dark room': { brightest: 0.25, noise: 10 },
   })) {
     it(`reads mixed cubes in ${name}`, () => {
+      const random = seededRandom(1)
       for (let i = 0; i < 40; i++) {
         const state = scrambled(i)
-        assert.deepEqual(readColors(photograph(state, light)), state)
+        assert.deepEqual(readColors(photograph(state, random, light)), state)
       }
     })
   }
 
-  it('ignores a logo on the white middle', () => {
-    const state = scrambled(1)
-    const samples = photograph(state, {})
-    samples[3 * 9 + 4] = [90, 60, 140]
-    assert.deepEqual(readColors(samples), state)
+  it('ignores an orange logo on the white middle in cold light', () => {
+    const random = seededRandom(1)
+    for (let i = 0; i < 40; i++) {
+      const state = scrambled(i)
+      const samples = photograph(state, random, { warmth: -0.12 })
+      samples[3 * 9 + 4] = [240, 120, 30]
+      assert.deepEqual(readColors(samples), state)
+    }
   })
 
   it('guesses single colors', () => {
@@ -93,5 +98,18 @@ describe('straighten', () => {
       const state = scrambled(i)
       assert.deepEqual(straighten(tilt(tilt(state, 0), 3)), state)
     }
+  })
+
+  it('turns as few sides as possible when several ways make a real cube', () => {
+    const state = apply(SOLVED, 'R U')
+    for (let face = 0; face < 6; face++) {
+      assert.deepEqual(straighten(tilt(state, face)), state, `side ${face}`)
+    }
+  })
+
+  it('changes nothing when no side was held at an angle, but a color is wrong', () => {
+    // Two edges with one color swapped, so the cube has two pieces that do not exist.
+    const misread = Object.assign([...SOLVED], { 1: 'w', 28: 'y' })
+    assert.deepEqual(straighten(misread), misread)
   })
 })

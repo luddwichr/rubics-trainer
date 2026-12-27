@@ -21,8 +21,8 @@ Check:
 3. **`AGENTS.md` rules**, also for `tests/` and `e2e/`.
 4. **Prose**: do changed comments and docs follow the skill `prose-style`?
 5. **Words**: is the German correct, short and simple enough for a child in first grade?
-6. **UI**, if the step changes it: explore it with the skill `explore-app`, also at 320 px width.
-   Check keyboard use and that nothing scrolls horizontally.
+6. **UI**, if the step changes it: explore it with the skill `explore-app`, also at 360x640 px.
+   Check keyboard use, and that nothing is cut off at the side at 320 px width.
 7. **Speed of the app**, if the step changes what it loads, draws or calculates.
    Look for work in every frame, drawing that goes on while nothing moves, forced layouts, and more to load at the
    start.
