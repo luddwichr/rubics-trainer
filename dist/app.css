@@ -153,6 +153,7 @@ button {
 /* Shared by several parts */
 
 .about,
+.about-content,
 .stations,
 .shortcut,
 .example,
@@ -699,9 +700,32 @@ main {
   font-weight: bold;
   text-align: center;
 }
-.panel .about h2 {
-  margin-top: var(--space-m);
+.about details {
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+}
+.about summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  min-height: var(--touch-l);
+  padding: var(--space-s) var(--space-l);
+  border-radius: var(--radius-l);
+  cursor: pointer;
+}
+.about h2 {
   text-align: left;
+}
+/* Safari shows its own triangle without this */
+.about summary::-webkit-details-marker {
+  display: none;
+}
+.about [open] .icon {
+  rotate: 90deg;
+}
+.about-content {
+  padding: var(--space-xs) var(--space-l) var(--space-l);
 }
 
 /* Pictures of moves */

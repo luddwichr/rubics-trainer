@@ -1,0 +1,21 @@
+import { View } from './view'
+
+/** "Über die App" */
+export class About extends View {
+  readonly titles = this.page.getByRole('heading', { level: 2 })
+  readonly keys = this.page.getByRole('listitem')
+
+  async openAbout() {
+    await this.open('#/ueber')
+  }
+
+  title(name: string) {
+    return this.titles.filter({ hasText: name })
+  }
+
+  async openAllEntries() {
+    for (const title of await this.titles.all()) {
+      await title.click()
+    }
+  }
+}

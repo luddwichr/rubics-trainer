@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test as base } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { About } from './pages/about'
 import { App } from './pages/app'
 import { Cheatsheet } from './pages/cheatsheet'
 import { Cube } from './pages/cube'
@@ -38,6 +39,7 @@ interface Fixtures {
   myCube: MyCube
   cheatsheet: Cheatsheet
   settings: Settings
+  about: About
   scenery: Scenery
   camera: FakeCamera
   sound: Sound
@@ -116,6 +118,7 @@ export const test = base.extend<Options & Fixtures>({
   myCube: async ({ page }, use) => use(new MyCube(page)),
   cheatsheet: async ({ page }, use) => use(new Cheatsheet(page)),
   settings: async ({ page }, use) => use(new Settings(page)),
+  about: async ({ page }, use) => use(new About(page)),
   scenery: async ({ page }, use) => use(new Scenery(page)),
   camera: async ({ page }, use) => use(new FakeCamera(page)),
   sound: async ({ page }, use) => use(new Sound(page)),

@@ -24,8 +24,11 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
   Every trick can be tried on the cube, move by move.
 - **Einstellungen:** for grown-ups, to turn off the automatic reading or delete the stars.
 - **Über die App:** for grown-ups, about offline use, installation and the use of AI.
-  It also links to a [guide for beginners](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner)
-  on Wikibooks and to the source code.
+  Each topic opens with a tap.
+  The view also links to the source code and to guides for beginners on
+  [Wikibooks](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner),
+  [CubeSolve](https://cubesolve.com/wie-man-einen-zauberwurfel-rubiks-cube-lost-de/) and
+  [Ruwix](https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/).
 - **Reads aloud** everything Pippa says, with recordings that sound the same on every device.
   It starts by itself, and a button reads the text again.
 - **A breeze** moves the tree, and a butterfly flies around, unless the device asks for less movement.
@@ -48,7 +51,7 @@ From left to right: the start page, the stations of "Lernen", a page of a lesson
 <img src="docs/painting.png" width="195" alt="Painting a real cube: the front has its colors, the other sides are still grey, and each color button counts its squares">
 <img src="docs/sheet.png" width="195" alt="Sheet with all tricks: a picture shows how to hold the cube, and small pictures show each move of the lift">
 <img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, and a button that deletes the stars">
-<img src="docs/about.png" width="195" alt="About the app: offline use, the home screen and the keys">
+<img src="docs/about.png" width="195" alt="About the app: what it does, and a list of topics that open with a tap">
 
 On a wide screen, the cube is next to the text, here with the card that shows the trick of the station:
 

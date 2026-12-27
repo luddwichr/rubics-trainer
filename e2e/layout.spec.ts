@@ -23,7 +23,6 @@ test.describe('on a small phone, axe finds no problem and nothing is cut off at 
     ['#/lernen/0', 'Das bunte Haus'],
     ['#/lernen/9', 'Die Abkürzung'],
     ['#/einstellungen', 'Einstellungen'],
-    ['#/ueber', 'Über die App'],
   ] as const) {
     test(`"${title}"`, async ({ page, app }) => {
       await app.open(address)
@@ -32,6 +31,14 @@ test.describe('on a small phone, axe finds no problem and nothing is cut off at 
       await checkScreen(page, app, title)
     })
   }
+
+  test('"Über die App"', async ({ page, app, about }) => {
+    await about.openAbout()
+    await expect(app.title).toHaveText('Über die App')
+    await checkScreen(page, app, 'with closed entries')
+    await about.openAllEntries()
+    await checkScreen(page, app, 'with open entries')
+  })
 
   test('the pages of a station', async ({ page, app, lessons }) => {
     await app.open('#/lernen/4')
