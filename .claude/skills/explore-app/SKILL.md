@@ -9,12 +9,13 @@ description: Explore the app by hand with the Playwright CLI - check a UI change
 Run every command from the repository root, because `.playwright/cli.config.json` there selects the installed Chromium.
 From another directory, the CLI looks for Chrome and fails.
 
-1. Start `npm run serve` as a background command.
+1. Start `PORT=4175 npm run serve` as a background command.
+   The e2e tests reuse a server on their own port 4174, and fail when it stops while they run.
    There is no build, so a reload shows every change.
-   It prints the address, which has port 4174 in the main checkout and another fixed port in each worktree.
    If the port is in use, the server is already running.
-2. `npx playwright cli open http://127.0.0.1:4174/rubics-trainer/`, then `npx playwright cli resize 390 844` for a phone.
-   In a worktree, use the port that the server printed.
+   In a worktree, set `PORT` to another free port, because 4175 shows the main checkout.
+2. `npx playwright cli open http://127.0.0.1:4175/rubics-trainer/`, then `npx playwright cli resize 390 844` for a phone.
+   In a worktree, use the port you chose there.
    The app is designed for phones from 360x640 px.
    At 320 px width, everything only has to stay reachable by scrolling down.
 3. Views by address: `#/lernen`, `#/lernen/<0-9>`, `#/lernen/<1-8>/ueben`, `#/spielen`, `#/mein-wuerfel`,
