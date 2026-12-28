@@ -1,10 +1,19 @@
 import { defineConfig, devices } from '@playwright/test'
-import { PORT } from './scripts/port.ts'
+import { E2E_BUILD } from './e2e/support/build.ts'
+import { lockE2e } from './scripts/e2e-lock.ts'
+import { PORT as APP_PORT } from './scripts/port.ts'
 import { BASE_PATH, HOST } from './scripts/serve.ts'
 
+// Not the port of `npm run serve`, which serves dist/
+const PORT = process.env['PORT'] ? APP_PORT : APP_PORT + 4
 // Tests open pages with relative URLs, like './', so they stay under this path.
 const BASE_URL = `http://${HOST}:${PORT}${BASE_PATH}`
 const isCI = !!process.env['CI']
+
+// Not in globalSetup, because Playwright looks for a running server before that.
+await lockE2e()
+// The server and the workers inherit it.
+process.env['DIST'] ??= E2E_BUILD
 
 export default defineConfig({
   testDir: './e2e',

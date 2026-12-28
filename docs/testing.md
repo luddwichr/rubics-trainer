@@ -30,9 +30,13 @@
 
 ## Build
 
-The e2e tests run against the build in `dist/`, and every start of Playwright builds it first.
-So don't start the tests twice at the same time in one checkout.
-`npm run build` and `npm run serve` empty `dist/` as well, so don't start them while the tests run.
+Every start of Playwright builds the app into `node_modules/.cache/e2e-build` and serves it on a port of its own.
+So `npm run build`, `npm run serve` and `npm run dev` don't disturb the tests.
+With the variable `DIST`, the tests use the build in that folder instead.
+The workflow does this to test `dist/` before it deploys it.
+A second start in the same checkout waits until the first one has ended, see `scripts/e2e-lock.ts`.
+It gives up after 3 minutes, for example while the UI mode of Playwright is open.
+Worktrees don't wait for each other.
 `e2e/support/deployment.ts` deploys a second version on a server of its own, to test updates.
 
 ## Coverage

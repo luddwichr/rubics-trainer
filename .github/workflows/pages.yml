@@ -33,8 +33,11 @@ jobs:
       - run: npm run check:static
       # Runs all tests, and also fails when they reach too little of the app
       - run: npm run test:coverage
-      # Builds dist/ and checks updates and offline use with exactly the files that the job below deploys
+      - run: npm run build
+      # Checks updates and offline use with exactly the files that the job below deploys
       - run: npx playwright test e2e/offline.spec.ts
+        env:
+          DIST: dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
