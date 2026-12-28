@@ -48,11 +48,19 @@ const MEASURABLE: BuildOptions = {
   rolldownOptions: { treeshake: false, output: { minify: false } },
 }
 
+// The view "Über die App" shows both.
+// The workflow sets GITHUB_SHA, so builds on other machines have no commit.
+const VERSION_INFO = {
+  'import.meta.env.COMMIT': JSON.stringify(process.env['GITHUB_SHA']?.slice(0, 7) ?? 'lokal'),
+  'import.meta.env.BUILD_TIME': JSON.stringify(new Date().toISOString()),
+}
+
 export default defineConfig(({ mode }) => ({
   root: 'src',
   publicDir: '../public',
   // GitHub Pages serves the app from this sub-path, so a path that only works at the root also fails in development.
   base: BASE_PATH,
+  define: VERSION_INFO,
   // Not the port of scripts/serve.ts, because the service worker of a build would answer there.
   server: { port: PORT + 1, strictPort: true },
   build: {

@@ -24,7 +24,7 @@ The app is plain HTML, CSS and JavaScript modules, without runtime dependencies,
   It also says what to do when no piece fits.
   Every trick can be tried on the cube, move by move.
 - **Einstellungen:** for grown-ups, to turn off the automatic reading or delete the stars.
-- **Über die App:** for grown-ups, about offline use, installation and the use of AI.
+- **Über die App:** for grown-ups, about offline use, installation, the use of AI and the version.
   Each topic opens with a tap.
   The view also links to the source code and to guides for beginners on
   [Wikibooks](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner),

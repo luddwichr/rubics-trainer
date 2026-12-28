@@ -28,6 +28,10 @@ const entry = (title, ...content) =>
 export function showAbout({ cube, panel }) {
   cube.setState(SOLVED)
   cube.spinning = true
+  const buildTime = new Date(import.meta.env.BUILD_TIME).toLocaleString('de-DE', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  })
   panel.append(
     el(
       'section',
@@ -86,6 +90,7 @@ export function showAbout({ cube, panel }) {
         ),
         buttons(linkOut('Quelltext auf GitHub', REPOSITORY)),
       ),
+      entry('Version', el('p', {}, `Erstellt am ${buildTime} Uhr`), el('p', {}, `Commit: ${import.meta.env.COMMIT}`)),
     ),
   )
 }

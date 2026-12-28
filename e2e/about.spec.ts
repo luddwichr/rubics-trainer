@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 
-test('tells about other guides, offline use, the home screen, the keys and the use of AI, also on a phone held sideways', async ({
+test('tells about other guides, offline use, the home screen, the keys, the use of AI and the version, also on a phone held sideways', async ({
   page,
   app,
   about,
@@ -15,9 +15,12 @@ test('tells about other guides, offline use, the home screen, the keys and the u
     'Auf dem Startbildschirm',
     'Mit der Tastatur',
     'Mit KI gemacht',
+    'Version',
   ])
   await about.openAllEntries()
   await expect(page.getByText('Qwen3-TTS (1.7B)')).toBeVisible()
+  await expect(page.getByText(/^Erstellt am \d{1,2}\. \p{L}+ \d{4} um \d{2}:\d{2} Uhr$/u)).toBeVisible()
+  await expect(page.getByText(`Commit: ${process.env['GITHUB_SHA']?.slice(0, 7) ?? 'lokal'}`)).toBeVisible()
   await expect(about.keys).toHaveText([
     'R rechts hoch',
     'L links runter',
