@@ -2,6 +2,7 @@ import { SOLVED } from '../src/app/cube'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { expect, test } from './fixtures'
+import { sidesOf } from './support/fake-camera'
 import { recordingOf } from './support/sound'
 
 test('the cube can be painted with the keyboard alone, which keeps its focus', async ({ page, myCube }) => {
@@ -62,6 +63,114 @@ test('"Fertig" shakes, the phone vibrates, and the mouse says what is wrong with
     expect(await countVibrations()).toBe(time)
     await expect.poll(() => recordings.filter((file) => file === recordingOf(problem))).toHaveLength(time)
   }
+})
+
+test('a twisted piece comes into sight and blinks until the user paints, also after turns of the whole cube', async ({
+  page,
+  camera,
+  cube,
+  myCube,
+  sound,
+}) => {
+  // The edge at the bottom left is flipped, which nobody sees from the front.
+  const flipped = Object.assign([...SOLVED], { 30: 'r', 43: 'w' })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await myCube.photographCube(camera, sidesOf(flipped))
+  await expect(page.getByText('Der blinkende Stein ist verdreht.')).toBeVisible()
+  const recordings = sound.listRequests()
+  const blinks = await cube.watchBlinking()
+  expect(await blinks(), 'the cube has turned to show the piece').toBe(true)
+
+  await cube.swipe(SPOTS.farRight, SPOTS.center)
+  expect(await blinks(), 'the piece is out of sight after a swipe').toBe(false)
+  await cube.swipe(SPOTS.center, SPOTS.farRight)
+  expect(await blinks(), 'back in sight').toBe(true)
+  await myCube.button('Umdrehen').click()
+  expect(await blinks(), 'upside down').toBe(true)
+  await cube.swipe(SPOTS.center, SPOTS.above)
+  expect(await blinks(), 'seen from below').toBe(false)
+  await myCube.done.click()
+  expect(await blinks(), 'the user sees the cube from above again').toBe(true)
+
+  await cube.tap(SPOTS.front.topRightSticker)
+  await expect(myCube.color('Weiß')).toHaveText('10')
+  await expect(page.getByText('Sieht dein Würfel genauso aus?'), 'nothing blinks any more').toBeVisible()
+  expect(await blinks()).toBe(false)
+  expect(recordings, 'the text from before is not read out again').not.toContain(
+    recordingOf('Sieht dein Würfel genauso'),
+  )
+})
+
+test('a twisted piece stays marked next to the mark of the keyboard, and the cube is right after painting it', async ({
+  page,
+  camera,
+  cube,
+  myCube,
+}) => {
+  // The edge between the top and the front is flipped.
+  const flipped = Object.assign([...SOLVED], { 7: 'g', 19: 'y' })
+  await myCube.photographCube(camera, sidesOf(flipped))
+  await expect(page.getByText('Der blinkende Stein ist verdreht.')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  const bothMarks = await cube.screenshot()
+  // The square is green already, so only the mark of the piece can disappear.
+  await page.keyboard.press('3')
+  expect(await cube.screenshot()).not.toBe(bothMarks)
+
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('3')
+  await expect(myCube.color('Grün')).toHaveText('10')
+  await page.keyboard.press('ArrowUp')
+  // Keys do not count while the cube is still turning.
+  await expect(async () => {
+    await page.keyboard.press('1')
+    await expect(myCube.color('Gelb')).toHaveText('9', { timeout: 300 })
+  }).toPass()
+  await myCube.tapDoneDuringTurn()
+  await expect(myCube.solvedText).toBeVisible()
+})
+
+test('"Fertig" during a turn of the cube counts once after the turn, but not after leaving', async ({
+  page,
+  app,
+  cube,
+  myCube,
+}) => {
+  const countVibrations = await myCube.watchVibration()
+  await myCube.openPainting()
+  await myCube.tapDoneDuringTurn()
+  await expect(page.getByText('Ein paar Felder sind noch grau.')).toBeVisible()
+  expect(await countVibrations()).toBe(1)
+
+  const pictureAfter = await cube.stopTime()
+  await myCube.tapDoneDuringTurn()
+  await app.back.click()
+  await expect(app.entry('Lernen')).toBeVisible()
+  for (let i = 0; i < 6; i++) {
+    await pictureAfter(1000)
+  }
+  expect(await countVibrations()).toBe(1)
+})
+
+test('"Neu anfangen" deletes a cube that is not finished, which comes before one that is being solved', async ({
+  page,
+  myCube,
+  stored,
+}) => {
+  await stored.seed({ mine: { state: ONE_TURN_LEFT } })
+  await myCube.openStart()
+  await myCube.restart.click()
+  await myCube.paint.click()
+  await myCube.paintFirstSquare('r')
+  await expect(myCube.color('Rot')).toHaveText('2')
+  await page.reload()
+  await expect(myCube.fromBeforeText).toBeVisible()
+  await myCube.restart.click()
+  await expect(myCube.startText).toBeVisible()
+  await myCube.paint.click()
+  await expect(myCube.color('Rot')).toHaveText('1')
+  await page.reload()
+  await expect(page.getByText('Dann machen wir weiter.'), 'nothing was painted').toBeVisible()
 })
 
 test('painting starts at the top of the panel on small phones', async ({ page, app, myCube }) => {

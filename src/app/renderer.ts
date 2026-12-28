@@ -164,6 +164,10 @@ export function project(canvas: HTMLCanvasElement, spot: Vector, camera: Camera)
   return [((a / -c / x + 1) / 2) * canvas.clientWidth, ((1 - b / -c / y) / 2) * canvas.clientHeight]
 }
 
+/** Whether the user sees the side that points this way, and not just a sliver of it */
+export const isInSight = ([x, y, z]: Vector, { yaw, pitch }: Camera) =>
+  Math.cos(pitch) * (z * Math.cos(yaw) - x * Math.sin(yaw)) + y * Math.sin(pitch) > 0.25
+
 /* Shapes */
 
 type Vertex = readonly number[]

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import { ALL_CENTERS, CENTERS } from '../src/app/cube.ts'
+import { blankDraft, paintSticker } from '../src/app/draft.ts'
 import type { SavedCube } from '../src/app/store.ts'
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
@@ -15,6 +16,7 @@ function useStorage(storage: { value: Storage } | { get: () => never }) {
 }
 
 const CUBE: SavedCube = { state: ['y'] }
+const DRAFT = paintSticker(blankDraft(CENTERS), 0, 'r')
 
 let visits = 0
 /** Opens the app again, which only knows what the browser has stored. */
@@ -62,6 +64,25 @@ describe('store', () => {
     assert.deepEqual(first.myCenters(), CENTERS)
     first.save('centers', ALL_CENTERS[1]!)
     assert.deepEqual((await visit()).myCenters(), ALL_CENTERS[1])
+  })
+
+  it('forgets a cube that was shown for other middles, but not when the same ones are chosen', async () => {
+    const store = await visit()
+    store.save('draft', DRAFT)
+    store.chooseCenters([...CENTERS])
+    assert.deepEqual((await visit()).load('draft'), DRAFT)
+    store.chooseCenters(ALL_CENTERS[1]!)
+    assert.equal(store.load('draft'), undefined)
+    assert.deepEqual(store.myCenters(), ALL_CENTERS[1])
+  })
+
+  it('describes everything it remembers, together with the version', async () => {
+    const store = await visit()
+    store.winStar(1)
+    store.save('draft', DRAFT)
+    const text = store.describeAll('v1')
+    assert.deepEqual(JSON.parse(text), { version: 'v1', stars: [1], draft: DRAFT })
+    assert.doesNotMatch(text, /\n/)
   })
 
   it('forgets what was deleted', async () => {
@@ -139,6 +160,7 @@ describe('store', () => {
       store.setReadsAloud(false)
       assert.deepEqual(store.starsWon(), [1, 2])
       assert.equal(store.readsAloud(), false)
+      assert.deepEqual(JSON.parse(store.describeAll('v1')), { version: 'v1', stars: [1, 2], readsAloud: false })
       assert.deepEqual((await visit()).starsWon(), [1])
     })
 

@@ -1,8 +1,20 @@
 // The cube on the page: shows a state, plays moves, and turns swipes and taps into moves.
 
-import { AXES, MOVES, SOLVED, apply, axisOf, findPiece, inverse, isWholeTurn, moveFor, vector } from './cube.ts'
+import {
+  AXES,
+  MOVES,
+  SOLVED,
+  STICKERS,
+  apply,
+  axisOf,
+  findPiece,
+  inverse,
+  isWholeTurn,
+  moveFor,
+  vector,
+} from './cube.ts'
 import type { Axis, Move, Piece, State } from './cube.ts'
-import { Renderer, cross, project } from './renderer.ts'
+import { Renderer, cross, isInSight, project } from './renderer.ts'
 import type { Camera, Hit, Turning } from './renderer.ts'
 import { calm } from './ui.ts'
 
@@ -131,6 +143,11 @@ export class CubeView {
   updateGlow() {
     this.glow = new Set([...this.stickers, ...findPiece(this.state, this.piece)])
     this.refresh()
+  }
+
+  /** Whether the user sees one of the stickers, from where the camera is */
+  shows(stickers: readonly number[]) {
+    return stickers.some((i) => isInSight(STICKERS[i]!.n, this.camera))
   }
 
   look(fromBelow = false) {

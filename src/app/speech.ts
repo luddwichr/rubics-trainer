@@ -105,6 +105,11 @@ export function readOut(texts: string[], onEnd?: () => void) {
   }
 }
 
+/** Counts the texts as read, so that they come back to the page in silence. */
+export function skipReading(texts: string[]) {
+  shown = texts
+}
+
 /**
  * Some browsers only allow sound during the tap itself, which is over when the next view opens.
  * So every tap and key prepares it, and reads what had to wait.

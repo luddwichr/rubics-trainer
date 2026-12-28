@@ -4,7 +4,7 @@
 import { ALL_CENTERS, B, L, R, solvedCube } from '../cube.ts'
 import type { Color } from '../cube.ts'
 import { LESSONS } from '../lessons.ts'
-import { clearStars, myCenters, readsAloud, save, setReadsAloud, starsWon } from '../store.ts'
+import { chooseCenters, clearStars, myCenters, readsAloud, setReadsAloud, starsWon } from '../store.ts'
 import { COLOR_NAMES } from '../texts.ts'
 import { button, buttons, el } from '../ui.ts'
 import type { App } from '../view.ts'
@@ -89,7 +89,7 @@ export function showSettings({ cube, panel }: App) {
   panel.append(
     readingToggle(),
     centersChoice((centers) => {
-      save('centers', centers)
+      chooseCenters(centers)
       cube.setState(solvedCube(centers))
     }),
     status,

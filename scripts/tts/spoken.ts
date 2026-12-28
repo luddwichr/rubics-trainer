@@ -4,15 +4,16 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ALL_CENTERS, COLORS, FACES } from '../../src/app/cube.ts'
+import { ALL_CENTERS, COLORS, EDGES, FACES } from '../../src/app/cube.ts'
 import type { Problem } from '../../src/app/cube.ts'
 import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/app/lessons.ts'
 import { RAVEN_TEXTS, SAY, STEP_TEXTS, nextText, praiseText, problemText, shotText } from '../../src/app/texts.ts'
 
 const problems: Problem[] = [
   { kind: 'empty' },
-  { kind: 'piece' },
-  { kind: 'twist' },
+  { kind: 'piece', stickers: EDGES[0]! },
+  { kind: 'twist', stickers: EDGES[0]! },
+  { kind: 'twist', stickers: [] },
   ...COLORS.flatMap((color) => [8, 10].map((count) => ({ kind: 'count' as const, color, count }))),
 ]
 

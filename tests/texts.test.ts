@@ -26,4 +26,9 @@ describe('texts', () => {
     assert.match(problemText({ kind: 'count', color: 'r', count: 10 }), /^Zu viele Felder sind rot\./)
     assert.match(problemText({ kind: 'count', color: 'g', count: 8 }), /^Zu wenige Felder sind grün\./)
   })
+
+  it('the mouse only talks about a blinking piece when it is clear which one is twisted', () => {
+    assert.match(problemText({ kind: 'twist', stickers: [7, 19] }), /^Fast! Der blinkende Stein ist verdreht\./)
+    assert.doesNotMatch(problemText({ kind: 'twist', stickers: [] }), /blink/)
+  })
 })

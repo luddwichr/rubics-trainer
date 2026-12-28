@@ -33,10 +33,13 @@ test.describe('on a small phone, axe finds no problem and nothing is cut off at 
   }
 
   test('"Über die App"', async ({ page, app, about }) => {
+    await about.removeClipboard()
     await about.openAbout()
     await expect(app.title).toHaveText('Über die App')
     await checkScreen(page, app, 'with closed entries')
     await about.openAllEntries()
+    await about.copy.click()
+    await expect(about.data).toBeVisible()
     await checkScreen(page, app, 'with open entries')
   })
 

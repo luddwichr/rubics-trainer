@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
-import { ALL_CENTERS, apply, solvedCube } from '../src/app/cube'
+import { ALL_CENTERS, BLANK, apply, solvedCube } from '../src/app/cube'
+import { COLOR_NAMES } from '../src/app/texts'
 import { MIXED } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { SHOWN, sidesOf } from './support/fake-camera'
@@ -19,7 +20,7 @@ test('reads a real cube, also with a side that is tilted, and goes on with it af
   await myCube.photographCube(camera, SHOWN.with(4, tilted))
   await expect(myCube.turn).toBeVisible()
   // Every single sticker counts, and the page shows them only as a drawing.
-  expect(await stored.read(), 'the format of the seeds').toEqual({ mine: { state: MIXED } })
+  expect(await stored.read(), 'the format of the seeds').toEqual({ mine: { state: MIXED }, draft: null })
 
   await page.reload()
   const question = page.getByText('Dann machen wir weiter.')
@@ -30,6 +31,67 @@ test('reads a real cube, also with a side that is tilted, and goes on with it af
   await expect(question, 'the old cube stays until there is a new one').toBeVisible()
   await myCube.goOn.click()
   await myCube.turnUntil('Fertig: Die Blume')
+})
+
+test('photos and painting go together, the newest counts, and everything is kept over a reload', async ({
+  page,
+  camera,
+  cube,
+  myCube,
+  stored,
+}) => {
+  const front = SHOWN[0]!
+  const wrong = front[0] === 'r' ? 'g' : 'r'
+  // The camera sees the top left sticker of the front in a wrong color.
+  const sides = SHOWN.with(0, front.with(0, wrong))
+  await camera.install(sides)
+  await myCube.openPainting()
+
+  await test.step('a painted field stays with its sticker when the cube is turned', async () => {
+    await cube.swipe(SPOTS.farRight, SPOTS.center)
+    await myCube.paintFirstSquare('w')
+    // The swipe has brought the right side to the front.
+    const state = BLANK.with(9, 'w')
+    const nothing = [null, null, null, null, null, null]
+    expect(await stored.read(), 'the format of the seeds').toEqual({ draft: { state, photos: nothing, painted: [9] } })
+  })
+
+  await test.step('the photo of a side replaces what was painted there', async () => {
+    await myCube.useCamera.click()
+    await myCube.photographSides(camera, sides, [0, 1])
+    await expect(myCube.finishedPhotos).toHaveCount(2)
+    const { draft } = await stored.read()
+    expect(draft?.painted).toEqual([])
+    expect(draft?.state.slice(9, 18)).toEqual(SHOWN[1])
+  })
+
+  await test.step('painting corrects the photo', async () => {
+    await myCube.button('Anmalen').click()
+    await myCube.paintFirstSquare(front[0]!)
+  })
+
+  await page.reload()
+  await expect(myCube.fromBeforeText).toBeVisible()
+  await myCube.goOn.click()
+
+  await test.step('the camera goes on with the first side that is missing', async () => {
+    await myCube.useCamera.click()
+    await expect(page.getByText('Zeige mir die blaue Mitte.')).toBeVisible()
+    await myCube.photographSides(camera, sides, [2, 3, 4, 5])
+    await expect(page.getByText('Sieht dein Würfel genauso aus?')).toBeVisible()
+  })
+
+  await test.step('a side of a complete cube can be photographed again', async () => {
+    await myCube.useCamera.click()
+    await expect(page.getByText('Welche Seite möchtest du neu fotografieren?')).toBeVisible()
+    await expect(myCube.photo, 'no side can be replaced by accident').toBeDisabled()
+    await myCube.photos.nth(5).click()
+    await myCube.photographSides(camera, sides, [5])
+    await expect(page.getByText('Sieht dein Würfel genauso aus?')).toBeVisible()
+    await myCube.done.click()
+    await expect(myCube.turn).toBeVisible()
+    expect(await stored.read()).toEqual({ mine: { state: MIXED }, draft: null })
+  })
 })
 
 test('asks for the sides in the order of the chosen colors', async ({ page, camera, myCube, stored }) => {
@@ -167,12 +229,20 @@ test('keeps the photos when the camera is refused while the app is hidden', asyn
   await expect(myCube.finishedPhotos).toHaveCount(1)
 })
 
-test('offers to paint the cube when a camera that has stopped does not start again', async ({ camera, myCube }) => {
+test('keeps the photo and offers to paint the cube when a camera that has stopped does not start again', async ({
+  camera,
+  myCube,
+}) => {
   await myCube.takeFirstPhoto(camera)
   await camera.refuse()
   await camera.end()
   await expect(myCube.noCameraText).toBeVisible()
-  await expect(myCube.paint).toBeVisible()
+  await myCube.paint.click()
+  const front = SHOWN[0]!
+  const color = front.find((c) => c !== 'g')!
+  // One more for the middle of its own side
+  const count = front.filter((c) => c === color).length + 1
+  await expect(myCube.color(COLOR_NAMES[color]), 'the photo is kept').toHaveText(String(count))
 })
 
 test('gives up on a camera that stops after every start', async ({ camera, myCube }) => {

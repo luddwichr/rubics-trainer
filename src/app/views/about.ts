@@ -3,8 +3,9 @@
 
 import { SOLVED } from '../cube.ts'
 import { KEY_MOVES, keyOf } from '../game.ts'
+import { describeAll } from '../store.ts'
 import { MOVE_TEXTS } from '../texts.ts'
-import { buttons, el, icon, linkButton } from '../ui.ts'
+import { button, buttons, el, icon, linkButton } from '../ui.ts'
 import type { Child } from '../ui.ts'
 import type { App } from '../view.ts'
 
@@ -26,6 +27,31 @@ const entry = (title: string, ...content: Child[]) =>
     el('summary', {}, icon('next'), el('h2', {}, title)),
     el('div', { class: 'about-content' }, content),
   )
+
+/** Copies what the app remembers, or shows it to copy by hand, because browsers only allow copying over HTTPS. */
+function copyData() {
+  const status = el('p', { role: 'status' })
+  const byHand = el('div', {})
+
+  async function copy() {
+    const data = describeAll(`${import.meta.env.COMMIT}, ${import.meta.env.BUILD_TIME}`)
+    try {
+      await navigator.clipboard.writeText(data)
+      status.textContent = 'Die Daten sind kopiert.'
+      byHand.replaceChildren()
+    } catch {
+      status.textContent = 'Der Browser erlaubt das Kopieren nicht.'
+      showData(data)
+    }
+  }
+  function showData(data: string) {
+    const field = el('textarea', { readonly: true, rows: 5 }, data)
+    byHand.replaceChildren(el('label', { class: 'data' }, 'Kopiere die Daten von Hand:', field))
+    field.focus()
+    field.select()
+  }
+  return [buttons(button('Daten kopieren', copy)), status, byHand]
+}
 
 export function showAbout({ cube, panel }: App) {
   cube.setState(SOLVED)
@@ -91,6 +117,15 @@ export function showAbout({ cube, panel }: App) {
           'Die Stimmen hat das Sprachmodell Qwen3-TTS (1.7B) auf einem eigenen Rechner erzeugt. Auch ein Großteil des Codes ist mit KI entstanden.',
         ),
         buttons(linkOut('Quelltext auf GitHub', REPOSITORY)),
+      ),
+      entry(
+        'Fehler finden',
+        el(
+          'p',
+          {},
+          'Die gespeicherten Daten helfen, einen Fehler in der App zu finden. Die App kopiert die Daten nur und verschickt nichts.',
+        ),
+        copyData(),
       ),
       entry('Version', el('p', {}, `Erstellt am ${buildTime} Uhr`), el('p', {}, `Commit: ${import.meta.env.COMMIT}`)),
     ),

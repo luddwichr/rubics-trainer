@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import type { ElementHandle } from '@playwright/test'
 import { COLORS, F, apply, center, followArrow, solvedCube } from '../../src/app/cube'
 import type { Color, State } from '../../src/app/cube'
 import { COLOR_NAMES } from '../../src/app/texts'
@@ -36,6 +37,7 @@ export class MyCube extends Turns {
   readonly noCameraText = this.page.getByText('Ich kann durch deine Kamera nichts sehen.')
 
   readonly colors = this.page.getByRole('group', { name: 'Farben' }).getByRole('button')
+  readonly fromBeforeText = this.page.getByText('Hier ist dein Würfel von vorhin.')
   readonly startText = this.page.getByText('Zeige mir deinen Würfel!')
   readonly solvedText = this.page.getByText('Juhu! Dein Würfel ist fertig')
 
@@ -135,13 +137,24 @@ export class MyCube extends Turns {
     await camera.install(sides)
     await this.openStart()
     await this.useCamera.click()
-    for (const [i, side] of sides.entries()) {
-      await camera.showSide(i)
-      await expect.poll(() => this.seenColors()).toEqual(side)
-      await this.photo.click()
-    }
+    await this.photographSides(camera, sides, [0, 1, 2, 3, 4, 5])
     await expect(this.page.getByText('Sieht dein Würfel genauso aus?')).toBeVisible()
     await this.done.click()
+  }
+
+  /** Takes photos of some of the sides, one after the other. */
+  async photographSides(camera: FakeCamera, sides: Color[][], indexes: readonly number[]) {
+    for (const i of indexes) {
+      await camera.showSide(i)
+      await expect.poll(() => this.seenColors()).toEqual(sides[i])
+      await this.photo.click()
+    }
+  }
+
+  /** Paints the square at the top left of the front. The first arrow key only shows the mark there. */
+  async paintFirstSquare(color: Color) {
+    await this.page.keyboard.press('ArrowRight')
+    await this.page.keyboard.press(String(COLORS.indexOf(color) + 1))
   }
 
   async takeFirstPhoto(camera: FakeCamera) {
@@ -176,6 +189,19 @@ export class MyCube extends Turns {
       }
     })
     return () => this.page.evaluate(() => (window as unknown as { vibrations: number }).vibrations)
+  }
+
+  /** Turns the cube upside down and taps "Fertig" twice before the first frame of the turn. */
+  async tapDoneDuringTurn() {
+    const done = await this.done.elementHandle()
+    await this.button('Umdrehen').evaluate(
+      (flip: HTMLElement, button) => {
+        flip.click()
+        button!.click()
+        button!.click()
+      },
+      done as ElementHandle<HTMLElement> | null,
+    )
   }
 
   /** Taps "Fertig" and returns the buttons that move right after it. The shaking is over too soon to look later. */

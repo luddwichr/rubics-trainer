@@ -165,12 +165,26 @@ export const FACES = [U, R, F, D, L, B]
 export const center = <T>(state: readonly T[], face: number) => state[face * 9 + 4]!
 /** The color of the side that a sticker is on */
 export const homeColor = <T>(state: readonly T[], i: number) => center(state, Math.floor(i / 9))
+export const sideOf = <T>(state: readonly T[], face: number) => state.slice(face * 9, face * 9 + 9)
 export const isSolved = (state: State) => state.every((c, i) => c === homeColor(state, i))
 
 /** Only the middles have a color, everything else is still open. */
 export const blankCube = (centers: readonly Color[]): State =>
   solvedCube(centers).map((c, i) => (i % 9 === 4 ? c : 'x'))
 export const BLANK = blankCube(CENTERS)
+
+/**
+ * The turn of the whole cube that brings one of the stickers of a piece to the top, the front or the right.
+ * These are the sides that the user sees, so it returns null if a sticker is there already.
+ */
+export function turnToShow(stickers: readonly number[]): Move | null {
+  const faces = stickers.map((i) => Math.floor(i / 9))
+  if ([U, F, R].some((face) => faces.includes(face))) {
+    return null
+  }
+  // Every other piece has a sticker on the left or at the back.
+  return faces.includes(L) ? "y'" : 'y'
+}
 
 const ARROWS = new Map<string, { down: number; right: number; turn: Move }>([
   ['ArrowUp', { down: -1, right: 0, turn: "x'" }],
@@ -251,19 +265,29 @@ const namesOf = (slots: readonly Slot[]) => slots.map((slot) => slot.map((i) => 
 const CORNER_NAMES = namesOf(CORNERS)
 const EDGE_NAMES = namesOf(EDGES)
 
+const homeFaces = (state: State) => new Map(FACES.map((face) => [center(state, face), face]))
+
+/**
+ * Which piece sits in a slot, and how far it is twisted.
+ * The piece is -1 if no cube has a piece like this.
+ */
+function readPiece(state: State, slot: Slot, names: readonly string[], home: ReadonlyMap<Sticker, number>) {
+  const name = slot.map((i) => home.get(state[i]!)).join('')
+  const turned = slot.map((_, t) => name.slice(t) + name.slice(0, t))
+  const twisted = turned.findIndex((text) => names.includes(text))
+  return { piece: names.indexOf(turned[twisted] ?? ''), twisted }
+}
+
 /**
  * Which piece sits in which slot, and how far all of them are twisted.
  * Null if a piece is missing.
  */
 function readPieces(state: State, slots: readonly Slot[], names: readonly string[]) {
-  const home = new Map(FACES.map((face) => [center(state, face), face]))
+  const home = homeFaces(state)
   const pieces: number[] = []
   let twist = 0
   for (const slot of slots) {
-    const name = slot.map((i) => home.get(state[i]!)).join('')
-    const turned = slot.map((_, t) => name.slice(t) + name.slice(0, t))
-    const twisted = turned.findIndex((text) => names.includes(text))
-    const piece = names.indexOf(turned[twisted] ?? '')
+    const { piece, twisted } = readPiece(state, slot, names, home)
     if (piece < 0 || pieces.includes(piece)) {
       return null
     }
@@ -272,22 +296,72 @@ function readPieces(state: State, slots: readonly Slot[], names: readonly string
   }
   return { pieces, twist }
 }
+type Pieces = NonNullable<ReturnType<typeof readPieces>>
+
+const readCorners = (state: State) => readPieces(state, CORNERS, CORNER_NAMES)
+const readEdges = (state: State) => readPieces(state, EDGES, EDGE_NAMES)
+const areCornersTwisted = ({ twist }: Pieces) => twist % 3 !== 0
+const areEdgesFlipped = ({ twist }: Pieces) => twist % 2 !== 0
+const canBeSolved = (corners: Pieces, edges: Pieces) =>
+  !areCornersTwisted(corners) &&
+  !areEdgesFlipped(edges) &&
+  oddPermutation(corners.pieces) === oddPermutation(edges.pieces)
+
+/** The slots with pieces that no cube has, and with all copies of a piece that is there more than once */
+function findImpossible(state: State, slots: readonly Slot[], names: readonly string[]) {
+  const home = homeFaces(state)
+  const pieces = slots.map((slot) => readPiece(state, slot, names, home).piece)
+  return slots.filter((_, i) => pieces[i]! < 0 || pieces.indexOf(pieces[i]!) !== pieces.lastIndexOf(pieces[i]!))
+}
+
+/** A piece with yellow only has to show yellow on the yellow side, because the last layer gets its order at the end. */
+function isOff(state: State, slot: Slot) {
+  const yellow = slot.find((i) => state[i] === 'y')
+  return yellow === undefined ? !slotDone(state, slot) : homeColor(state, yellow) !== 'y'
+}
+
+/** The colors prove that something is twisted, but only a single piece that is off shows which one. */
+function findOnlyOff(state: State, slots: readonly Slot[]): Slot {
+  const [first, ...others] = slots.filter((slot) => isOff(state, slot))
+  return first && !others.length ? first : []
+}
+
+/** At most one piece, because the mouse talks about a single one. */
+function findTwisted(state: State, corners: Pieces, edges: Pieces): Slot {
+  const edge = areEdgesFlipped(edges) ? findOnlyOff(state, EDGES) : []
+  return edge.length || !areCornersTwisted(corners) ? edge : findOnlyOff(state, CORNERS)
+}
 
 /** Why no real cube can look like this */
-export type Problem = { kind: 'empty' | 'piece' | 'twist' } | { kind: 'count'; color: Color; count: number }
+export type Problem =
+  | { kind: 'empty' }
+  | { kind: 'count'; color: Color; count: number }
+  /** The stickers of all pieces that cannot be there */
+  | { kind: 'piece'; stickers: readonly number[] }
+  /** The stickers of the twisted piece, or none if it is not clear which one it is */
+  | { kind: 'twist'; stickers: readonly number[] }
 
 /**
  * Whether the pieces make a real cube.
  * Expects nine stickers of every color.
  */
-export function findWrongPieces(state: State): Problem | null {
-  const corners = readPieces(state, CORNERS, CORNER_NAMES)
-  const edges = readPieces(state, EDGES, EDGE_NAMES)
-  if (!corners || !edges) {
-    return { kind: 'piece' }
+export function isRealCube(state: State) {
+  const corners = readCorners(state)
+  if (!corners) {
+    return false
   }
-  const isTwisted = corners.twist % 3 || edges.twist % 2
-  return isTwisted || oddPermutation(corners.pieces) !== oddPermutation(edges.pieces) ? { kind: 'twist' } : null
+  const edges = readEdges(state)
+  return edges !== null && canBeSolved(corners, edges)
+}
+
+function findWrongPieces(state: State): Problem | null {
+  const corners = readCorners(state)
+  const edges = readEdges(state)
+  if (!corners || !edges) {
+    const slots = [...findImpossible(state, CORNERS, CORNER_NAMES), ...findImpossible(state, EDGES, EDGE_NAMES)]
+    return { kind: 'piece', stickers: slots.flat() }
+  }
+  return canBeSolved(corners, edges) ? null : { kind: 'twist', stickers: findTwisted(state, corners, edges) }
 }
 
 /**

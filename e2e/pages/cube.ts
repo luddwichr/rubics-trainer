@@ -117,6 +117,10 @@ export class Cube extends View {
         now += ms
         const callbacks = waiting
         waiting = []
+        if (!callbacks.length) {
+          // The browser may already have emptied a canvas that nobody draws again.
+          return 'nothing moves'
+        }
         callbacks.forEach((callback) => callback(now))
         return picture.toDataURL()
       }
@@ -125,6 +129,19 @@ export class Cube extends View {
       return new Promise((resolve) => setTimeout(resolve, 100))
     })
     return (ms: number) => this.page.evaluate((time) => (window as unknown as GlideWindow).pictureAfter(time), ms)
+  }
+
+  /** Stops the time like stopTime. Returns how to find out whether something on the cube blinks in sight. */
+  async watchBlinking() {
+    const pictureAfter = await this.stopTime()
+    return async () => {
+      // A turn or a swing of the whole cube ends first.
+      for (let i = 0; i < 6; i++) {
+        await pictureAfter(1000)
+      }
+      const pictures = [await pictureAfter(300), await pictureAfter(300), await pictureAfter(300)]
+      return new Set(pictures).size > 1
+    }
   }
 
   /** Counts the frames that the app asks for. Call it before the first page opens. */

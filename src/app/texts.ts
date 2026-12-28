@@ -133,8 +133,10 @@ export const SAY = {
 
   myCube: 'Ist dein echter Würfel durcheinander? Zeige mir deinen Würfel! Dann lösen wir den Würfel zusammen.',
   myCubeGoOn: 'Dein Würfel ist noch nicht fertig. Sieht der Würfel noch genauso aus? Dann machen wir weiter.',
+  myCubeFromBefore: 'Hier ist dein Würfel von vorhin. Möchtest du den Würfel weiter anmalen?',
   myCubeDone: 'Juhu! Dein Würfel ist fertig. Das hast du toll gemacht!',
   askForCamera: 'Gleich geht es los. Darf ich deine Kamera benutzen? Tippe auf „Zulassen“.',
+  chooseSide: 'Welche Seite möchtest du neu fotografieren? Tippe auf die Seite.',
   noCamera:
     'Ich kann durch deine Kamera nichts sehen. Frage einen Erwachsenen. Oder male den Würfel einfach selbst an.',
   paint: 'Suche dir unten eine Farbe aus. Dann tippe auf die Felder. Wische über den Würfel, um ihn zu drehen.',
@@ -174,7 +176,10 @@ export function problemText(problem: Problem) {
     return `Zu ${count > 9 ? 'viele' : 'wenige'} Felder sind ${COLOR_NAMES[color].toLowerCase()}. Es müssen genau 9 sein. Schaue noch einmal nach.`
   }
   if (problem.kind === 'piece') {
-    return 'Hier stimmt etwas nicht. So einen Stein gibt es gar nicht. Vergleiche noch einmal alle Seiten mit deinem Würfel.'
+    return 'Hier stimmt etwas nicht. Vergleiche die blinkenden Steine mit deinem Würfel.'
+  }
+  if (problem.stickers.length) {
+    return 'Fast! Der blinkende Stein ist verdreht. Sieht dein Würfel auch so aus? Dann setze den Stein richtig ein oder lasse dir dabei helfen.'
   }
   return 'Fast! Vergleiche noch einmal alle Farben. Stimmen alle Farben? Dann ist ein Stein in deinem Würfel verdreht. Frage einen Erwachsenen, ob er den Stein herausnehmen und richtig einsetzen kann.'
 }

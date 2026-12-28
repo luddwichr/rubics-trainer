@@ -3,6 +3,7 @@
 
 import { CENTERS } from './cube.ts'
 import type { Color, State } from './cube.ts'
+import type { Draft } from './draft.ts'
 import type { SavedGuide } from './guide.ts'
 
 export interface SavedCube {
@@ -25,8 +26,10 @@ interface Stored {
   place: (Place & { station: number }) | null
   /** The cube of "Spielen" */
   play: SavedCube
-  /** The user's real cube */
+  /** The user's real cube, while it is solved */
   mine: SavedCube | null
+  /** The user's real cube, while it is photographed and painted. If there is one, it is newer than the other. */
+  draft: Draft | null
 }
 
 const KEY = 'wuerfelmaus'
@@ -56,10 +59,20 @@ export function save<Name extends keyof Stored>(name: Name, value: Stored[Name])
   }
 }
 
+/** Everything that the app remembers, as a text for finding errors */
+export const describeAll = (version: string) => JSON.stringify({ version, ...read() })
+
 export const readsAloud = () => load('readsAloud') ?? true
 export const setReadsAloud = (on: boolean) => save('readsAloud', on)
 
 export const myCenters = () => load('centers') ?? CENTERS
+/** The sides of an unfinished cube were shown for the old colors, so a change deletes it. */
+export function chooseCenters(centers: readonly Color[]) {
+  if (load('draft') && centers.join() !== myCenters().join()) {
+    save('draft', null)
+  }
+  save('centers', centers)
+}
 
 export const starsWon = () => load('stars') ?? []
 /** The stations whose exercise was won without a tip */

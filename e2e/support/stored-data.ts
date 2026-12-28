@@ -16,6 +16,8 @@ interface Stored {
   centers?: readonly Color[]
   play?: { state: State; guide?: unknown }
   mine?: { state: State; guide?: unknown } | null
+  /** The real cube while it is photographed and painted */
+  draft?: { state: State; photos: readonly unknown[]; painted: readonly number[] } | null
   /** Where the user stopped in the lessons */
   place?: { station: number; page?: number; exercise?: { state: State; guide?: unknown; usedTip?: boolean } } | null
 }

@@ -20,8 +20,10 @@ export const CLIPS: Record<string, string> = {
     '96502a450363b53d.mp3',
   'Dein Würfel ist noch nicht fertig. Sieht der Würfel noch genauso aus? Dann machen wir weiter.':
     'eb52259db36c7bbb.mp3',
+  'Hier ist dein Würfel von vorhin. Möchtest du den Würfel weiter anmalen?': '919b239548dc73b0.mp3',
   'Juhu! Dein Würfel ist fertig. Das hast du toll gemacht!': 'e6074acbb5ccae63.mp3',
   'Gleich geht es los. Darf ich deine Kamera benutzen? Tippe auf „Zulassen“.': '468a363b99f23c74.mp3',
+  'Welche Seite möchtest du neu fotografieren? Tippe auf die Seite.': 'dd80cbdc7323ae40.mp3',
   'Ich kann durch deine Kamera nichts sehen. Frage einen Erwachsenen. Oder male den Würfel einfach selbst an.':
     'd56799a82f54d506.mp3',
   'Suche dir unten eine Farbe aus. Dann tippe auf die Felder. Wische über den Würfel, um ihn zu drehen.':
@@ -220,8 +222,9 @@ export const CLIPS: Record<string, string> = {
   'Gelb bleibt oben. Drehe den ganzen Würfel nach links. Zeige mir die blaue Mitte.': 'b2ab0728c2428469.mp3',
   'Drehe den Würfel wieder nach links. Zeige mir die orange Mitte.': '892783135e0e5a6d.mp3',
   'Ein paar Felder sind noch grau. Male alle grauen Felder an.': '3aaddc4aaee3545e.mp3',
-  'Hier stimmt etwas nicht. So einen Stein gibt es gar nicht. Vergleiche noch einmal alle Seiten mit deinem Würfel.':
-    '08236d97e470928f.mp3',
+  'Hier stimmt etwas nicht. Vergleiche die blinkenden Steine mit deinem Würfel.': 'a2f277cac340fae7.mp3',
+  'Fast! Der blinkende Stein ist verdreht. Sieht dein Würfel auch so aus? Dann setze den Stein richtig ein oder lasse dir dabei helfen.':
+    '07a95343a7906b92.mp3',
   'Fast! Vergleiche noch einmal alle Farben. Stimmen alle Farben? Dann ist ein Stein in deinem Würfel verdreht. Frage einen Erwachsenen, ob er den Stein herausnehmen und richtig einsetzen kann.':
     '2178a2f6f166b72a.mp3',
   'Zu wenige Felder sind gelb. Es müssen genau 9 sein. Schaue noch einmal nach.': 'deaba22cd577eb22.mp3',

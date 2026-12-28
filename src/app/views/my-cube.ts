@@ -1,10 +1,28 @@
 // A real cube comes into the app: show it to the camera or paint it, check it, then solve it together.
 
-import { B, COLORS, D, F, FACES, L, R, U, blankCube, findProblem, followArrow, isSolved, solvedCube } from '../cube.ts'
-import type { Color, Move, State } from '../cube.ts'
+import {
+  B,
+  COLORS,
+  D,
+  F,
+  L,
+  R,
+  SOLVED,
+  U,
+  apply,
+  findProblem,
+  followArrow,
+  isSolved,
+  sideOf,
+  solvedCube,
+  turnToShow,
+} from '../cube.ts'
+import type { Color, FACES, Move } from '../cube.ts'
+import { addPhoto, blankDraft, isComplete, isSideComplete, paintSticker } from '../draft.ts'
+import type { Draft } from '../draft.ts'
 import { Game } from '../game.ts'
-import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.ts'
-import type { Rgb } from '../scan-colors.ts'
+import { PICTURE_SIZE, guessColor, measureStickers } from '../scan-colors.ts'
+import { skipReading } from '../speech.ts'
 import { load, myCenters, save } from '../store.ts'
 import type { SavedCube } from '../store.ts'
 import { COLOR_NAMES, SAY, problemText, shotText } from '../texts.ts'
@@ -42,8 +60,11 @@ export function showMyCube(app: App): Leave {
       stopPart = part({ ...app, open }, ...args) ?? null
     })
   }
+  const draft = load('draft')
   const saved = load('mine')
-  if (saved) {
+  if (draft) {
+    open(askToPaintOn, draft)
+  } else if (saved) {
     open(askToGoOn, saved)
   } else {
     open(welcome)
@@ -52,13 +73,14 @@ export function showMyCube(app: App): Leave {
 }
 
 function welcome({ cube, panel, open }: PartApp) {
-  cube.setState(blankCube(myCenters()))
+  const draft = blankDraft(myCenters())
+  cube.setState(draft.state)
   cube.spinning = true
   panel.append(
     speech(SAY.myCube),
     buttons(
-      button('Kamera', () => open(scan), { kind: 'main', iconName: 'camera' }),
-      button('Selbst anmalen', () => open(paint), { iconName: 'brush' }),
+      button('Kamera', () => open(scan, draft), { kind: 'main', iconName: 'camera' }),
+      button('Selbst anmalen', () => open(paint, draft), { iconName: 'brush' }),
     ),
     el(
       'p',
@@ -68,6 +90,21 @@ function welcome({ cube, panel, open }: PartApp) {
       '.',
     ),
     el('p', { class: 'small' }, 'Die Kamera-Bilder bleiben auf diesem Gerät. Niemand sonst kann die Bilder sehen.'),
+  )
+}
+
+function askToPaintOn({ cube, panel, open }: PartApp, draft: Draft) {
+  const startAgain = () => {
+    save('draft', null)
+    open(welcome)
+  }
+  cube.setState(draft.state)
+  panel.append(
+    speech(SAY.myCubeFromBefore),
+    buttons(
+      button('Weiter', () => open(paint, draft), { kind: 'main', iconName: 'next' }),
+      button('Neu anfangen', startAgain, { iconName: 'again' }),
+    ),
   )
 }
 
@@ -112,11 +149,7 @@ function measure(video: HTMLVideoElement, grid: HTMLElement, context: CanvasRend
   return measureStickers(context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE).data)
 }
 
-/** The colors of all photos in the order of the stickers */
-const inStickerOrder = (shots: readonly Rgb[][]) =>
-  FACES.flatMap((face) => shots[SHOTS.findIndex((shot) => shot.face === face)]!)
-
-function scan({ panel, stage, open }: PartApp): Leave {
+function scan({ panel, stage, open }: PartApp, before: Draft): Leave {
   const video = el('video', { playsinline: true, autoplay: true })
   video.muted = true
   const cells = Array.from({ length: 9 }, () => el('i', { 'data-testid': 'camera-sticker' }))
@@ -125,8 +158,11 @@ function scan({ panel, stage, open }: PartApp): Leave {
   const canvas = el('canvas', { width: PICTURE_SIZE, height: PICTURE_SIZE })
   const context = canvas.getContext('2d', { willReadFrequently: true })!
   const centers = myCenters()
-  const shots: (Rgb[] | null)[] = SHOTS.map(() => null)
-  let index = 0
+  const nextOpenSide = () => SHOTS.findIndex(({ face }) => !isSideComplete(draft, face))
+  let draft = before
+  // -1 for a complete cube, until the user has chosen a side.
+  // Otherwise the photo of another side could replace the first one.
+  let index = nextOpenSide()
   let stream: MediaStream | null = null
   let isStarting = false
   let starts = 0
@@ -154,46 +190,47 @@ function scan({ panel, stage, open }: PartApp): Leave {
   }
 
   function shoot() {
+    const shot = SHOTS[index]
     const colors = look()
-    if (!colors) {
+    if (!shot || !colors) {
       return
     }
-    shots[index] = colors
+    draft = addPhoto(draft, shot.face, colors)
+    save('draft', draft)
     starts = 0
     layer.classList.remove('flash')
     void layer.offsetWidth // restarts the animation
     layer.classList.add('flash')
-    if (shots.every((shot) => shot !== null)) {
-      open(paint, straighten(readColors(inStickerOrder(shots), centers)))
+    if (isComplete(draft)) {
+      open(paint, draft)
       return
     }
-    index = shots.indexOf(null)
+    index = nextOpenSide()
     render()
   }
 
-  function shotButton(color: Color, i: number) {
-    const shot = shots[i]
+  function shotButton(face: number, i: number) {
     return el(
       'button',
       {
         type: 'button',
         class: i === index ? 'now' : '',
-        'aria-label': `Seite ${COLOR_NAMES[color]}${shot ? ', fertig' : ''}`,
+        'aria-label': `Seite ${COLOR_NAMES[centers[face]!]}${isSideComplete(draft, face) ? ', fertig' : ''}`,
         onclick: () => {
           index = i
           render()
         },
       },
-      Array.from({ length: 9 }, (_, k) => el('i', { class: k === 4 ? color : shot ? guessColor(shot[k]!) : '' })),
+      sideOf(draft.state, face).map((color) => el('i', { class: color === 'x' ? '' : color })),
     )
   }
 
   function render() {
-    const { face, moves } = SHOTS[index]!
+    const chosen = SHOTS[index]
     keepFocus(panel, () =>
       panel.replaceChildren(
-        speech(shotText(face, centers[face]!)),
-        moves.length ? strip(moves, () => 'now') : '',
+        speech(chosen ? shotText(chosen.face, centers[chosen.face]!) : SAY.chooseSide),
+        chosen?.moves.length ? strip(chosen.moves, () => 'now') : '',
         el(
           'p',
           { class: 'small' },
@@ -202,11 +239,11 @@ function scan({ panel, stage, open }: PartApp): Leave {
         el(
           'ol',
           { class: 'shots', 'aria-label': 'Deine Fotos' },
-          SHOTS.map((shot, i) => el('li', {}, shotButton(centers[shot.face]!, i))),
+          SHOTS.map((shot, i) => el('li', {}, shotButton(shot.face, i))),
         ),
         toolbar(
-          button('Foto', shoot, { kind: 'main', iconName: 'camera' }),
-          button('Anmalen', () => open(paint), { iconName: 'brush' }),
+          button('Foto', shoot, { kind: 'main', iconName: 'camera', disabled: !chosen }),
+          button('Anmalen', () => open(paint, draft), { iconName: 'brush' }),
         ),
       ),
     )
@@ -269,7 +306,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
       return
     }
     if (!works) {
-      open(noCamera)
+      open(noCamera, draft)
       focusMain(panel)
     } else if (!stream?.active || video.paused) {
       goOn()
@@ -286,36 +323,66 @@ function scan({ panel, stage, open }: PartApp): Leave {
   return stop
 }
 
-function noCamera({ cube, panel, open }: PartApp) {
+function noCamera({ cube, panel, open }: PartApp, draft: Draft) {
   cube.setState(solvedCube(myCenters()))
   panel.append(
     speech(SAY.noCamera),
     buttons(
-      button('Selbst anmalen', () => open(paint), { kind: 'main', iconName: 'brush' }),
-      button('Noch einmal', () => open(scan), { iconName: 'again' }),
+      button('Selbst anmalen', () => open(paint, draft), { kind: 'main', iconName: 'brush' }),
+      button('Noch einmal', () => open(scan, draft), { iconName: 'again' }),
     ),
   )
 }
 
 /* Painting */
 
-function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
+function paint({ cube, panel, open, quiet }: PartApp, before: Draft): Leave {
+  let draft = before
+  // For every sticker of the cube on the page, which one of the draft it is
+  let places: readonly number[] = [...SOLVED.keys()]
   let color: Color = 'w'
   // The sticker that the keyboard paints, once an arrow key was pressed
   let marked: number | null = null
-  let text = scanned ? SAY.checkScan : SAY.paint
-  cube.setState(scanned ?? blankCube(myCenters()))
+  // After "Fertig" has refused the cube, its wrong pieces blink until the user paints.
+  let isRefused = false
+  // Whether "Fertig" was pressed while the cube was turning
+  let isCheckWaiting = false
+  const startText = isComplete(draft) ? SAY.checkScan : SAY.paint
+  let text = startText
+  cube.setState(draft.state)
   cube.accepts = null
   cube.onTap = (index) => {
     if (index % 9 !== 4) {
-      paintSticker(index)
+      paintAt(index)
     }
   }
+  // Only for swipes, because turnWhole does not call it
+  cube.onMove = moveAlong
   document.addEventListener('keydown', onKey)
 
-  function paintSticker(index: number) {
-    cube.setState(cube.state.map((c, i) => (i === index ? color : c)))
+  /** The stickers of the draft and the wrong pieces have to follow every turn of the whole cube. */
+  function moveAlong(move: Move) {
+    places = apply(places, [move])
+    showMarks()
+  }
+
+  function paintAt(index: number) {
+    if (wrongStickers().length) {
+      stopTalkingAboutPieces()
+    }
+    isRefused = false
+    draft = paintSticker(draft, places[index]!, color)
+    save('draft', draft)
+    cube.setState(places.map((place) => draft.state[place]!))
+    showMarks()
     render()
+  }
+
+  /** The text about blinking pieces is wrong once they stop, but the user already knows the one from the start. */
+  function stopTalkingAboutPieces() {
+    quiet()
+    text = startText
+    skipReading([text])
   }
 
   function onKey(e: KeyboardEvent) {
@@ -330,7 +397,7 @@ function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
       moveMark(next)
     } else if (picked && marked !== null && !cube.isBusy) {
       color = picked
-      paintSticker(marked)
+      paintAt(marked)
     }
   }
 
@@ -340,30 +407,58 @@ function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
     }
     if (marked === null) {
       marked = F * 9
-      showMark()
+      showMarks()
       return
     }
     marked = sticker
     if (turn) {
       await turnWhole(turn, 260)
     } else {
-      showMark()
+      showMarks()
     }
   }
 
-  function showMark() {
-    cube.point({ stickers: marked === null ? [] : [marked] })
+  function wrongStickers() {
+    const problem = isRefused ? findProblem(cube.state) : null
+    return problem && 'stickers' in problem ? problem.stickers : []
   }
 
-  /** Hides the mark meanwhile, because it stays in front while the stickers move on. */
+  function showMarks() {
+    cube.point({ stickers: marked === null ? wrongStickers() : [marked, ...wrongStickers()] })
+  }
+
+  /** Turns the whole cube if all wrong pieces are out of sight. */
+  function bringWrongPiecesToSight() {
+    const stickers = wrongStickers()
+    if (!stickers.length || cube.shows(stickers)) {
+      return
+    }
+    const turn = turnToShow(stickers)
+    if (turn) {
+      turnWhole(turn)
+    } else {
+      cube.look()
+    }
+  }
+
+  /** Hides the mark of the keyboard meanwhile, because it stays in front while the stickers move on. */
   async function turnWhole(move: Move, duration?: number) {
-    cube.point()
-    if (await cube.play([move], duration)) {
-      showMark()
+    cube.point({ stickers: wrongStickers() })
+    if (!(await cube.play([move], duration))) {
+      return
+    }
+    moveAlong(move)
+    if (isCheckWaiting) {
+      isCheckWaiting = false
+      check()
     }
   }
 
   function check() {
+    if (cube.isBusy) {
+      isCheckWaiting = true
+      return
+    }
     const problem = findProblem(cube.state)
     if (problem) {
       text = problemText(problem)
@@ -371,7 +466,11 @@ function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
       quiet()
       render()
       refuse()
+      isRefused = true
+      showMarks()
+      bringWrongPiecesToSight()
     } else {
+      save('draft', null)
       open(solveTogether, { state: cube.state })
     }
   }
@@ -418,7 +517,7 @@ function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
         toolbar(
           button('Umdrehen', flip, { iconName: 'flip' }),
           button('Fertig', check, { kind: 'main', iconName: 'check' }),
-          button('Kamera', () => open(scan), { iconName: 'camera' }),
+          button('Kamera', () => open(scan, draft), { iconName: 'camera' }),
         ),
       ),
     )

@@ -722,11 +722,13 @@ main {
   accent-color: var(--ink);
 }
 
-.choose {
+.choose,
+.data {
   display: grid;
   gap: var(--space-m);
 }
-.choose select {
+.choose select,
+.data textarea {
   width: 100%;
   min-width: 0;
   min-height: var(--touch-l);
@@ -737,6 +739,10 @@ main {
   color: var(--ink);
   font: inherit;
   font-weight: 700;
+}
+.data textarea {
+  padding: var(--space-m);
+  font-weight: 400;
 }
 
 /* About the app */

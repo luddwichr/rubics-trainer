@@ -18,7 +18,9 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
   A card shows the tricks of the current station while the cube stays in sight.
   After a wrong turn, the tips lead back.
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
+  Photos and painting can be mixed at any time, and the newest counts.
   Painting also works with the keyboard.
+  When the colors cannot belong to a real cube, the wrong pieces blink if it is clear which ones they are.
   An unfinished cube is kept.
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
   It also says what to do when no piece fits.
@@ -26,6 +28,7 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
 - **Einstellungen:** for grown-ups, to turn off the automatic reading, choose the colors of the real cube, or delete the
   stars.
 - **Über die App:** for grown-ups, about offline use, installation, the use of AI and the version.
+  A button copies all stored data, to send them along when something does not work.
   Each topic opens with a tap.
   The view also links to the source code and to guides for beginners on
   [Wikibooks](https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner),

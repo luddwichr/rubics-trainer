@@ -15,6 +15,7 @@ test('tells about other guides, offline use, the home screen, the keys, the use 
     'Auf dem Startbildschirm',
     'Mit der Tastatur',
     'Mit KI gemacht',
+    'Fehler finden',
     'Version',
   ])
   await about.openAllEntries()
@@ -63,4 +64,28 @@ test('every link to another site opens in a new tab and is big enough to tap', a
     await expect.soft(link).toHaveAttribute('rel', 'noopener')
     expect.soft((await link.boundingBox())?.height, name).toBeGreaterThanOrEqual(44)
   }
+})
+
+test('copies all stored data together with the version', async ({ page, context, about, stored }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await stored.seed({ stars: [0, 1] })
+  await about.openAbout()
+  await about.copyData()
+  await expect(about.status).toHaveText('Die Daten sind kopiert.')
+  await expect(about.data).toBeHidden()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(JSON.parse(copied)).toEqual({ version: expect.stringMatching(/, \d{4}-/), stars: [0, 1] })
+})
+
+test('shows the data to copy by hand when the browser has no clipboard', async ({ page, about, stored }) => {
+  await about.removeClipboard()
+  await stored.seed({ stars: [0, 1] })
+  await about.openAbout()
+  await about.copyData()
+  await expect(about.status).toHaveText('Der Browser erlaubt das Kopieren nicht.')
+  await expect(about.data).toBeFocused()
+  await expect(about.data).toHaveValue(/"stars":\[0,1\]/)
+  await expect(about.data).not.toBeEditable()
+  const selected = await page.evaluate(() => getSelection()?.toString())
+  expect(selected, 'all of it is selected').toBe(await about.data.inputValue())
 })

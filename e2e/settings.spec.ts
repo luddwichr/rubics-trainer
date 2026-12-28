@@ -1,4 +1,4 @@
-import { ALL_CENTERS } from '../src/app/cube'
+import { ALL_CENTERS, BLANK } from '../src/app/cube'
 import { SAY } from '../src/app/texts'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { expect, test } from './fixtures'
@@ -131,4 +131,11 @@ test('"Mein Würfel" leads to the colors of the real cube, which are kept and us
   await myCube.paintSolved(ALL_CENTERS[1]!)
   await myCube.done.click()
   await expect(myCube.solvedText).toBeVisible()
+})
+
+test('other colors of the real cube delete the one that is not finished yet', async ({ settings, stored }) => {
+  await stored.seed({ draft: { state: BLANK, photos: [null, null, null, null, null, null], painted: [] } })
+  await settings.openSettings()
+  await settings.centers.selectOption('Rot, Blau, Orange')
+  expect(await stored.read()).toEqual({ centers: ALL_CENTERS[1], draft: null })
 })
