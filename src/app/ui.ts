@@ -187,8 +187,8 @@ const roundArrow = ({ turns }: Turn) =>
   svg(
     'g',
     { transform: turns > 0 ? 'translate(48 0) scale(-1 1)' : '' },
-    svg('path', { class: 'round', d: 'M11 29A14 14 0 1 1 35 32' }),
-    svg('path', { class: 'arrow', d: 'M41 27L38.5 41L26.5 34Z' }),
+    svg('path', { class: 'round', d: 'M10 24A14 14 0 0 1 38 25' }),
+    svg('path', { class: 'arrow', d: 'M28.6 22.7L35.8 39.8L47.4 25.3Z' }),
   )
 
 /** The arrow that turns the whole cube stands next to it, or runs around its front for a turn to the side. */
