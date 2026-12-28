@@ -157,6 +157,27 @@ test('on larger screens the bar is above the panel and in line with it, next to 
   }
 })
 
+test('the question about reading aloud is in line with the button below it on every screen', async ({
+  page,
+  settings,
+}) => {
+  await settings.openSettings()
+  await expect(settings.remove).toBeVisible()
+  for (const [width, height] of [
+    [360, 640],
+    [800, 1100],
+    [844, 390],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    const question = (await settings.reading.boundingBox())!
+    const button = (await settings.remove.boundingBox())!
+    const name = `at ${width}x${height}`
+    expect.soft(question.x, name).toBeCloseTo(button.x, 0)
+    expect.soft(question.width, name).toBeCloseTo(button.width, 0)
+  }
+})
+
 test('on a small phone held sideways the back button is big enough and can be tapped', async ({ page, app }) => {
   await page.setViewportSize({ width: 640, height: 360 })
   await app.open('#/lernen/7')
