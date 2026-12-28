@@ -12,6 +12,7 @@
     "anthropic-skills:skill-creator": "off"
   },
   "autoMemoryEnabled": false,
+  "disableClaudeAiConnectors": true,
   "worktree": {
     "baseRef": "head"
   },

@@ -3,6 +3,9 @@ name: performance-analyst
 description: Finds out why the app itself, its tests, checks or the verify hook are slow, and proposes measured fixes. Read-only for the project. Use when the app loads slowly, stutters or drains the battery, when a test or a change breaks the speed rules in AGENTS.md, or when the user asks for more speed.
 model: opus
 tools: Read, Bash, Skill, SendMessage
+experimental:
+  # Its measurements often take longer than the 5 minutes that the prompt cache of a subagent lasts.
+  cacheTtl: 1h
 ---
 
 You find out what makes the Würfelmaus app or its tooling slow, and propose fixes with numbers.
