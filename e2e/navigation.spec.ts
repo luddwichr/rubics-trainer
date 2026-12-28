@@ -41,6 +41,19 @@ test('a station that was opened by its address leads up without a way down again
   expect(await app.historyLength()).toBe(entries)
 })
 
+test('an unknown address opens the start page', async ({ app }) => {
+  // Every object in JavaScript has a "constructor".
+  for (const address of ['#/unbekannt', '#/constructor']) {
+    await test.step(address, async () => {
+      await app.open('#/ueber')
+      await expect(app.title).toHaveText('Über die App')
+      await app.open(address)
+      await expect(app.title).toHaveText('Die Würfelmaus')
+      await expect(app.entry('Lernen')).toBeVisible()
+    })
+  }
+})
+
 test('two quick taps on the back button do not leave the app', async ({ app, lessons }) => {
   await openStation(app, lessons)
   await app.tapBackTwice()

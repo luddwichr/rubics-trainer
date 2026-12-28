@@ -50,15 +50,15 @@ function route(path: string): Route {
           back: '/lernen',
         }
   }
-  const views: Record<string, Route> = {
-    lernen: { name: 'journey', show: showJourney, title: 'Lernen', back: '/' },
-    merkzettel: { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/' },
-    spielen: { name: 'game', show: showPlay, title: 'Spielen', back: '/' },
-    'mein-wuerfel': { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' },
-    einstellungen: { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' },
-    ueber: { name: 'about', show: showAbout, title: 'Über die App', back: '/' },
-  }
-  return views[part ?? ''] ?? { name: 'home', show: showHome, title: 'Die Würfelmaus' }
+  const views = new Map<string, Route>([
+    ['lernen', { name: 'journey', show: showJourney, title: 'Lernen', back: '/' }],
+    ['merkzettel', { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/' }],
+    ['spielen', { name: 'game', show: showPlay, title: 'Spielen', back: '/' }],
+    ['mein-wuerfel', { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' }],
+    ['einstellungen', { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' }],
+    ['ueber', { name: 'about', show: showAbout, title: 'Über die App', back: '/' }],
+  ])
+  return views.get(part ?? '') ?? { name: 'home', show: showHome, title: 'Die Würfelmaus' }
 }
 
 function makeCube() {
