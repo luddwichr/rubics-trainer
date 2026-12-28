@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MOVES } from '../dist/js/cube.js'
-import { solve } from '../dist/js/solver.js'
-import { MOVE_TEXTS, STEP_TEXTS, problemText } from '../dist/js/texts.js'
+import { MOVES } from '../src/js/cube.js'
+import { solve } from '../src/js/solver.js'
+import { MOVE_TEXTS, STEP_TEXTS, problemText } from '../src/js/texts.js'
 import { scrambled } from '../test-data/cubes.ts'
 
 describe('texts', () => {

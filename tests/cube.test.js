@@ -10,7 +10,7 @@ import {
   isSolved,
   moveFor,
   scramble,
-} from '../dist/js/cube.js'
+} from '../src/js/cube.js'
 import { scrambled, seededRandom } from '../test-data/cubes.ts'
 
 const repeat = (moves, count) => Array(count).fill(moves).join(' ')

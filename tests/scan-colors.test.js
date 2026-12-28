@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { SOLVED, apply } from '../dist/js/cube.js'
-import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../dist/js/scan-colors.js'
+import { SOLVED, apply } from '../src/js/cube.js'
+import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../src/js/scan-colors.js'
 import { scrambled, seededRandom } from '../test-data/cubes.ts'
 
 const STICKER = {

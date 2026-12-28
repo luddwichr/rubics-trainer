@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements one concrete, already-decided step of this project in dist/, tests/, e2e/ and scripts/. Gets a brief with scope, decisions and acceptance criteria from the main session.
+description: Implements one concrete, already-decided step of this project in src/, public/, tests/, e2e/ and scripts/. Gets a brief with scope, decisions and acceptance criteria from the main session.
 model: sonnet
 ---
 

@@ -15,9 +15,9 @@ import {
   isSolved,
   sameColors,
   slotDone,
-} from '../dist/js/cube.js'
-import { FIRST_MEETING, LESSONS, SHORTCUT, helpPage, trickPages } from '../dist/js/lessons.js'
-import { STAGE_COUNT, stagesDone } from '../dist/js/solver.js'
+} from '../src/js/cube.js'
+import { FIRST_MEETING, LESSONS, SHORTCUT, helpPage, trickPages } from '../src/js/lessons.js'
+import { STAGE_COUNT, stagesDone } from '../src/js/solver.js'
 import { CLIPS } from '../scripts/tts/spoken.ts'
 import { seededExercise } from '../test-data/cubes.ts'
 

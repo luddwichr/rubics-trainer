@@ -2,7 +2,8 @@
 
 A trainer for children who want to solve the magic cube (3×3).
 Pippa the mouse explains it in simple German, with pictures and a 3D cube to try everything on.
-The app is plain HTML, CSS and JavaScript modules, without runtime dependencies, framework, build step or backend.
+The app is plain HTML, CSS and JavaScript modules, without runtime dependencies, framework or backend.
+[Vite](https://vite.dev/) bundles it.
 
 ## Features
 
@@ -59,9 +60,10 @@ On a wide screen, the cube is next to the text, here with the card that shows th
 
 ## Use
 
-GitHub Pages serves the `dist` folder as it is.
+`npm run build` bundles the app from `src/` and `public/` into `dist/`, which GitHub Pages serves.
 The workflow in `.github/workflows/pages.yml` runs all tests on every pull request and every push to `main`.
 It deploys `main` when they pass.
+A new version starts after the app was fully closed, because a reload keeps the old one.
 In the repository settings, Pages must use "GitHub Actions" as its source.
 The camera only works over HTTPS or on `localhost`.
 The app is untested on iPhone and iPad, because no test device is available.
@@ -69,7 +71,8 @@ The app is untested on iPhone and iPad, because no test device is available.
 ```sh
 npm ci                            # dev tools: tests, type check, formatter
 npx playwright install chromium   # browser for the tests
-npm run serve                     # http://127.0.0.1:4174/rubics-trainer/
+npm run dev                       # http://localhost:4175/rubics-trainer/, shows every change at once
+npm run serve                     # the build with its service worker, on http://127.0.0.1:4174/rubics-trainer/
 npm run test:all                  # format, lint, types, unit tests, end-to-end tests
 npm run check                     # the same without the end-to-end tests
 npm run test:coverage             # all tests, and which code of the app they reach
@@ -84,7 +87,7 @@ Claude Code can show a notification of the operating system when it waits for yo
 For that, keep `scripts/notify.sh` running on the host, outside the container.
 It needs Linux with `notify-send`.
 The rules for coding agents are in `AGENTS.md`.
-In a git worktree, `npm run serve` uses another port and prints the address.
+In a git worktree, `npm run dev` and `npm run serve` use other ports and print the address.
 
 [docs/testing.md](docs/testing.md) explains the tests, the coverage and the pictures.
 [docs/voice.md](docs/voice.md) explains how to record the texts of the mouse and the raven.
@@ -99,4 +102,4 @@ Listen to the two recordings it attaches before you merge, because the test cann
 
 [MIT](LICENSE).
 The font [Andika](https://software.sil.org/andika/), made for beginning readers, is under the
-[SIL Open Font License](dist/fonts/OFL.txt).
+[SIL Open Font License](public/OFL.txt).

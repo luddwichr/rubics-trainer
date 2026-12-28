@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
-DIST = HERE.parent.parent / 'dist'
-AUDIO = DIST / 'audio'
+ROOT = HERE.parent.parent
+AUDIO = ROOT / 'public' / 'audio'
 BATCH = 8  # Clips made at the same time. More are faster, but need more memory.
 MAX_SECONDS = 24
 TOKENS_PER_SECOND = 12.5
@@ -90,13 +90,13 @@ def main() -> None:
     for file in AUDIO.iterdir():
         if file.name not in clips.values():
             file.unlink()
-    module = DIST / 'js' / 'clips.js'
+    module = ROOT / 'src' / 'js' / 'clips.js'
     module.write_text(
         '// The recording of every text of the mouse and the raven.'
         ' Made by scripts/tts/generate.py, do not change it by hand.\n\n'
         f'export const CLIPS = {json.dumps(clips, ensure_ascii=False)}\n'
     )
-    subprocess.run(['npx', 'oxfmt', module], cwd=DIST.parent, check=True)
+    subprocess.run(['npx', 'oxfmt', module], cwd=ROOT, check=True)
 
 
 if __name__ == '__main__':

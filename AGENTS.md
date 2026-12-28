@@ -5,18 +5,20 @@ A trainer for early-reader children who want to solve the magic cube.
 
 ## Implementation rules
 
-- `dist/` is the source, not a build result.
-  It holds plain HTML, CSS and JavaScript modules that GitHub Pages serves as they are.
-  There is no build step, no framework and no runtime dependency.
-- Browsers get the code as written.
+- `src/` holds plain HTML, CSS and JavaScript modules, without a framework or a runtime dependency.
+  Vite bundles them into `dist/`, which GitHub Pages serves.
+  Never change `dist/` by hand.
+- `public/` holds the files that keep their names in the build.
+  A file that only JavaScript names belongs there, because Vite does not see it.
+- Vite adds no missing features of browsers.
   Only use what is widely available across the major browsers (Baseline "Widely available").
   Anything newer needs a check that it exists, and the app has to work without it.
-- A new file in `dist/` also belongs into `dist/sw.js`.
-  A new module also belongs into the preloads of `dist/index.html`.
-- The CSP in `dist/index.html` only allows own files.
+- `src/sw.js` answers from the cache of its version, and a new version waits until the app is fully closed.
+  A mistake there can keep users on an old version, so `e2e/offline.spec.ts` has to pass before a deploy.
+- The CSP in `src/index.html` only allows own files.
   Inline scripts, inline styles and `style` attributes in markup are blocked.
-  Build elements with `el()` from `dist/js/ui.js`, never with innerHTML.
-- Use the tokens in `:root` of `dist/app.css` for spacing, font size, radius, borders and colors.
+  Build elements with `el()` from `src/js/ui.js`, never with innerHTML.
+- Use the tokens in `:root` of `src/app.css` for spacing, font size, radius, borders and colors.
 - Logic goes into the modules without page access, where unit tests cover it.
 - Views never import each other.
 - Keep the abstraction level within a function consistent.
@@ -52,16 +54,16 @@ A trainer for early-reader children who want to solve the magic cube.
   Only the raven, "Komm" and the button "Dreh!" use the short one.
 - Repeat the noun instead of a pronoun that points to an earlier sentence.
   Write "Suche eine Kante. Drehe die Kante nach oben." instead of "Drehe sie nach oben."
-- Everything the mouse says is in `dist/js/texts.js` or `dist/js/lessons.js`, never inline in a view.
+- Everything the mouse says is in `src/js/texts.js` or `src/js/lessons.js`, never inline in a view.
   `scripts/tts/spoken.ts` lists all of it.
   Texts with changing parts are split into parts with a recording each.
 - The raven speaks too, with its own voice sample `scripts/tts/raven.wav`.
-  Its texts are `RAVEN_TEXTS` in `dist/js/texts.js`.
+  Its texts are `RAVEN_TEXTS` in `src/js/texts.js`.
 - Every text has a recording, and a test fails when one is missing.
   After changing texts, run `npm run tts` yourself in the background.
   It takes about a minute for a few texts.
   You cannot judge the sound, so name the new files with their texts and let the user listen to them.
-- Never change `dist/js/clips.js` or `dist/audio/` by hand.
+- Never change `src/js/clips.js` or `public/audio/` by hand.
 
 ## Testing
 

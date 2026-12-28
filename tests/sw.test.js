@@ -4,23 +4,26 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 const SCOPE = 'https://example.org/app/'
-const FILE = new URL('../dist/sw.js', import.meta.url)
+const FILE = new URL('../src/sw.js', import.meta.url)
 const source = await readFile(FILE, 'utf8')
 
 /** Runs the service worker, and returns its listeners. */
-function startWorker({ caches, fetch }) {
+function startWorker({ caches, fetch, skipWaiting }) {
   const listeners = {}
   const worker = {
     self: {
       registration: { scope: SCOPE },
       clients: { claim: async () => {} },
-      skipWaiting: async () => {},
+      skipWaiting,
       addEventListener: (type, listener) => (listeners[type] = listener),
     },
     location: new URL(SCOPE),
     caches,
     fetch,
     URL,
+    VERSION: 'new',
+    FILES: ['app.css', 'mouse.svg'],
+    PAGE_INTEGRITY: 'sha256-page',
     Request: class extends Request {
       constructor(file, options) {
         super(new URL(file, SCOPE), options)
@@ -38,82 +41,86 @@ function startWorker({ caches, fetch }) {
  * The answer is undefined when the worker leaves the request to the browser.
  */
 function request(listeners, file, options = {}) {
-  const work = []
   let answer
-  const key = { url: new URL(file, SCOPE).href, method: 'GET', mode: 'no-cors', ...options }
   listeners.fetch({
-    request: key,
+    request: { url: new URL(file, SCOPE).href, method: 'GET', mode: 'no-cors', ...options },
     respondWith: (response) => (answer = response),
-    waitUntil: (promise) => work.push(promise),
   })
-  return { key, work, answer }
+  return answer
 }
 
-test('stores the app on the first visit, and asks the server for each file instead of the cache of the browser', async () => {
+const noNetwork = async () => Promise.reject(new Error('offline'))
+
+test('stores the page and all files, and asks the server for each one instead of the cache of the browser', async () => {
   const stored = []
   const cache = { addAll: async (requests) => stored.push(...requests) }
   let done
   startWorker({ caches: { open: async () => cache } }).install({ waitUntil: (promise) => (done = promise) })
   await done
-  const files = stored.map(({ url }) => url.replace(SCOPE, ''))
-  assert.ok(['', 'app.css', 'js/main.js'].every((file) => files.includes(file)))
+  assert.deepEqual(
+    stored.map(({ url }) => url.replace(SCOPE, '')),
+    ['', 'app.css', 'mouse.svg'],
+  )
   assert.ok(stored.every((file) => file.cache === 'no-cache'))
+  // The browser refuses a page of another version.
+  assert.equal(stored[0].integrity, 'sha256-page')
 })
 
-test('stores a new copy of a file even when the cache opens after the page has read it', async () => {
-  const stored = new Map()
-  const { promise: cache, resolve: openCache } = Promise.withResolvers()
-  const listeners = startWorker({ caches: { open: () => cache }, fetch: async () => new Response('new') })
-  const { key, work, answer } = request(listeners, 'app.css')
-
-  assert.equal(await (await answer).text(), 'new')
-  openCache({ put: async (file, response) => stored.set(file, await response.text()) })
-  await Promise.all(work)
-
-  assert.equal(stored.get(key), 'new')
+test('waits until the app is closed instead of taking over from the old version', async () => {
+  let skipped = false
+  const skipWaiting = async () => (skipped = true)
+  const cache = { addAll: async () => {} }
+  let done
+  startWorker({ caches: { open: async () => cache }, skipWaiting }).install({
+    waitUntil: (promise) => (done = promise),
+  })
+  await done
+  assert.equal(skipped, false)
 })
 
-test('answers a server error with the stored copy, and keeps that copy', async () => {
-  const puts = []
-  const cache = { match: async () => new Response('stored'), put: async (file) => puts.push(file) }
-  const fetch = async () => new Response('broken', { status: 503 })
-  const { work, answer } = request(startWorker({ caches: { open: async () => cache }, fetch }), 'app.css')
-
-  assert.equal(await (await answer).text(), 'stored')
-  await Promise.all(work)
-  assert.deepEqual(puts, [])
+test('answers from the cache of its version without asking the server', async () => {
+  const caches = { open: async (name) => ({ match: async () => new Response(name) }) }
+  const answer = request(startWorker({ caches, fetch: noNetwork }), 'app.css')
+  assert.equal(await (await answer).text(), 'wuerfelmaus-new')
 })
 
-test('opens the stored app without a network, whatever address of its page the user kept', async () => {
+test('opens the stored app, whatever address of its page the user kept', async () => {
   const cache = { match: async (key) => (key === './' ? new Response('app') : undefined) }
-  const fetch = async () => Promise.reject(new Error('offline'))
-  const listeners = startWorker({ caches: { open: async () => cache }, fetch })
+  const listeners = startWorker({ caches: { open: async () => cache }, fetch: noNetwork })
   for (const address of ['', 'index.html', '?from=home', 'index.html?from=home']) {
-    const { answer } = request(listeners, address, { mode: 'navigate' })
+    const answer = request(listeners, address, { mode: 'navigate' })
     assert.equal(await (await answer).text(), 'app', address)
   }
 })
 
-test('reports a network error for a file that was never stored', async () => {
+test('asks the server for a file that is not stored', async () => {
   const cache = { match: async () => undefined }
-  const fetch = async () => Promise.reject(new Error('offline'))
-  const { answer } = request(startWorker({ caches: { open: async () => cache }, fetch }), 'new.js')
-  assert.equal((await answer).type, 'error')
+  const fetch = async ({ url }) => new Response(`from ${url}`)
+  const answer = request(startWorker({ caches: { open: async () => cache }, fetch }), 'other.js')
+  assert.equal(await (await answer).text(), `from ${SCOPE}other.js`)
+})
+
+test('asks the server when the cache does not work', async () => {
+  const broken = async () => Promise.reject(new Error('storage'))
+  const fetch = async () => new Response('from the server')
+  for (const caches of [{ open: broken }, { open: async () => ({ match: broken }) }]) {
+    assert.equal(await (await request(startWorker({ caches, fetch }), 'app.css')).text(), 'from the server')
+  }
 })
 
 test('leaves recordings, other sites, other pages and what is not a download to the browser', () => {
   const listeners = startWorker({ caches: { open: async () => ({}) } })
-  assert.equal(request(listeners, 'audio/hello.mp3').answer, undefined)
-  assert.equal(request(listeners, 'https://example.com/app.css').answer, undefined)
-  assert.equal(request(listeners, 'icon.svg', { mode: 'navigate' }).answer, undefined)
-  assert.equal(request(listeners, 'app.css', { method: 'POST' }).answer, undefined)
+  assert.equal(request(listeners, 'audio/hello.mp3'), undefined)
+  assert.equal(request(listeners, 'https://example.com/app.css'), undefined)
+  assert.equal(request(listeners, 'icon.svg', { mode: 'navigate' }), undefined)
+  assert.equal(request(listeners, 'app.css', { method: 'POST' }), undefined)
 })
 
 test('deletes old copies of the app, but neither the recordings nor the caches of others', async () => {
-  const names = new Set(['wuerfelmaus-v0', 'wuerfelmaus-v1', 'wuerfelmaus-audio', 'other-app'])
+  const names = new Set(['wuerfelmaus-v1', 'wuerfelmaus-old', 'wuerfelmaus-new', 'wuerfelmaus-audio', 'other-app'])
   const caches = { open: async () => ({}), keys: async () => [...names], delete: async (name) => names.delete(name) }
   let done
   startWorker({ caches }).activate({ waitUntil: (promise) => (done = promise) })
   await done
-  assert.deepEqual([...names], ['wuerfelmaus-v1', 'wuerfelmaus-audio', 'other-app'])
+  assert.deepEqual([...names], ['wuerfelmaus-new', 'wuerfelmaus-audio', 'other-app'])
 })

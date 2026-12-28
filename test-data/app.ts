@@ -2,15 +2,15 @@
 // The modules have no page access, so they work in the test process.
 
 // @ts-expect-error The app is plain JavaScript without types.
-import { CLIPS as clips } from '../dist/js/clips.js'
+import { CLIPS as clips } from '../src/js/clips.js'
 // @ts-expect-error The app is plain JavaScript without types.
-import * as cube from '../dist/js/cube.js'
+import * as cube from '../src/js/cube.js'
 // @ts-expect-error The app is plain JavaScript without types.
-import { exerciseFor as makeExercise } from '../dist/js/lessons.js'
+import { exerciseFor as makeExercise } from '../src/js/lessons.js'
 // @ts-expect-error The app is plain JavaScript without types.
-import * as solver from '../dist/js/solver.js'
+import * as solver from '../src/js/solver.js'
 // @ts-expect-error The app is plain JavaScript without types.
-import { RAVEN_TEXTS as ravenTexts, SAY as say } from '../dist/js/texts.js'
+import { RAVEN_TEXTS as ravenTexts, SAY as say } from '../src/js/texts.js'
 
 export type Color = 'y' | 'w' | 'g' | 'o' | 'b' | 'r'
 /** The colors of all 54 stickers, side by side */

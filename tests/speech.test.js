@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { CLIPS } from '../dist/js/clips.js'
+import { CLIPS } from '../src/js/clips.js'
 import { CLIPS as EXPECTED, unknownRetakes } from '../scripts/tts/spoken.ts'
 
 describe('recordings', () => {
@@ -10,7 +10,7 @@ describe('recordings', () => {
   })
 
   it('the audio folder holds exactly these recordings', () => {
-    const files = readdirSync(new URL('../dist/audio', import.meta.url))
+    const files = readdirSync(new URL('../public/audio', import.meta.url))
     assert.deepEqual(files.toSorted(), Object.values(EXPECTED).toSorted())
   })
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { SOLVED, apply, inverseAll, isSolved } from '../dist/js/cube.js'
-import { Guide } from '../dist/js/guide.js'
-import { TRICKS, stagesDone } from '../dist/js/solver.js'
+import { SOLVED, apply, inverseAll, isSolved } from '../src/js/cube.js'
+import { Guide } from '../src/js/guide.js'
+import { TRICKS, stagesDone } from '../src/js/solver.js'
 import { scrambled, seededExercise } from '../test-data/cubes.ts'
 
 describe('Guide', () => {

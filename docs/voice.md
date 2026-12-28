@@ -1,7 +1,7 @@
 # Voice
 
-`dist/audio/` holds one recording for each text of the mouse and the raven.
-`dist/js/clips.js` says which one belongs to which text.
+`public/audio/` holds one recording for each text of the mouse and the raven.
+`src/js/clips.js` says which one belongs to which text.
 A test fails when a text has no recording.
 After a change to a text, record what is new and listen to it:
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { flightPath, nextSpot } from '../dist/js/flight.js'
+import { flightPath, nextSpot } from '../src/js/flight.js'
 import { seededRandom } from '../test-data/cubes.ts'
 
 const assertInScene = ({ x, y }) => assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1, `${x} ${y}`)

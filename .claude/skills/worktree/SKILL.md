@@ -15,7 +15,7 @@ description: How to work in a git worktree of this project and bring its changes
   Never link `node_modules`, because the verify hook keeps its state in there.
 - A worktree starts from the last local commit.
   Uncommitted changes of the main checkout are missing, so tell the user when the task needs them.
-- Each worktree has its own port for `npm run serve` and the e2e tests, see `scripts/port.ts`.
+- Each worktree has its own ports for `npm run dev`, `npm run serve` and the e2e tests, see `scripts/port.ts`.
 - Look into another worktree with `git -C <folder>` and absolute paths, never with `cd`.
   The verify hook would take that folder for the one you work in.
 - Run `npm run tts` in one worktree at a time, because all share the Python environment of the voice.
@@ -28,5 +28,5 @@ description: How to work in a git worktree of this project and bring its changes
      If you cannot leave, name the patch to the user and stop here.
   3. Run `git apply` with the patch in the main checkout, without `--3way`, which would stage the changes.
      If it fails, nothing was changed, so report the conflict to the user.
-  4. If both sides changed texts, leave `dist/js/clips.js` out with `--exclude` and run `npm run tts` afterwards.
+  4. If both sides changed texts, leave `src/js/clips.js` out with `--exclude` and run `npm run tts` afterwards.
 - Never remove a worktree that holds changes unless the user asks.

@@ -51,7 +51,7 @@ Those follow "Words and recordings" in `AGENTS.md`, and every change to them nee
 - Drop phrases like "used to", "previously", "this replaced", "the old behaviour" and "regression test for X".
 - Do not cite section numbers of documents, because they go stale silently.
   Reference a **file** or a **symbol** instead, or restate the reasoning inline.
-- Cross-references to stable files are fine, for example `see e2e/layout.spec.ts` or `see dist/js/texts.js`.
+- Cross-references to stable files are fine, for example `see e2e/layout.spec.ts` or `see src/js/texts.js`.
 
 ## Markdown specifics
 

@@ -15,8 +15,8 @@ import {
   parse,
   sameColors,
   slotDone,
-} from '../dist/js/cube.js'
-import { TRICKS, nextPlan, solve, stagesDone } from '../dist/js/solver.js'
+} from '../src/js/cube.js'
+import { TRICKS, nextPlan, solve, stagesDone } from '../src/js/solver.js'
 import { scrambled } from '../test-data/cubes.ts'
 
 const TOP_EDGES = EDGES.slice(0, 4)

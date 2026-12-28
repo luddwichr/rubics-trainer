@@ -1,5 +1,5 @@
 {
-  // The app itself is plain JavaScript in dist. TypeScript covers the e2e suite, the shared test data and tooling.
+  // The app itself is plain JavaScript in src. TypeScript covers the e2e suite, the shared test data and tooling.
   "compilerOptions": {
     "target": "ES2025",
     "lib": ["ES2025", "DOM"],

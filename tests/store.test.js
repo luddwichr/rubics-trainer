@@ -12,7 +12,7 @@ function useStorage(storage) {
 
 let visits = 0
 /** Opens the app again, which only knows what the browser has stored. */
-const visit = () => import(`../dist/js/store.js?visit=${++visits}`)
+const visit = () => import(`../src/js/store.js?visit=${++visits}`)
 
 describe('store', () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')

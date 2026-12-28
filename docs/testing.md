@@ -29,12 +29,21 @@
 - Every e2e test fails when the browser console shows a message (`e2e/fixtures.ts`).
   When a test provokes a message, allow just this one with `expectedMessage`.
 
+## Build
+
+The e2e tests run against the build in `dist/`, and every start of Playwright builds it first.
+So don't start the tests twice at the same time in one checkout.
+`npm run build` and `npm run serve` empty `dist/` as well, so don't start them while the tests run.
+`e2e/support/deployment.ts` deploys a second version on a server of its own, to test updates.
+
 ## Coverage
 
 `npm run test:coverage` runs all tests and lists the lines of the app that no test reaches.
+It uses a build of its own that is not minified, see the mode `coverage` in `vite.config.ts`.
 It writes a report to `coverage/index.html`.
 It fails when a test fails or the coverage is below the minimum in `scripts/coverage.ts`.
 The workflow runs it, too.
+The workflow then runs `e2e/offline.spec.ts` against the build that it deploys.
 Raise the minimum when the coverage grows, and don't lower it to get a change through.
 
 ## Pictures

@@ -5,11 +5,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 // @ts-expect-error The app is plain JavaScript without types.
-import { COLORS } from '../../dist/js/cube.js'
+import { COLORS } from '../../src/js/cube.js'
 // @ts-expect-error
-import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../dist/js/lessons.js'
+import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/js/lessons.js'
 // @ts-expect-error
-import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../dist/js/texts.js'
+import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../src/js/texts.js'
 
 type Lesson = { title: string; goal: string; pages: { text: string }[] }
 const lessons: Lesson[] = LESSONS

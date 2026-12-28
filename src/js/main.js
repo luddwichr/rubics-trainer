@@ -114,7 +114,8 @@ if (cube) {
   open()
 }
 
-if ('serviceWorker' in navigator && window.isSecureContext) {
+// The dev server has no service worker, so a reload always shows the newest code.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
   // Not every browser allows it, for example in a private window.
   // Then the app only works with a network.
   navigator.serviceWorker.register('./sw.js').catch(() => {})
