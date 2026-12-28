@@ -77,3 +77,18 @@ test('the keyboard focus goes to where the user goes on in the next view', async
   await page.keyboard.press('Enter')
   await expect(lessons.next, 'the main button').toBeFocused()
 })
+
+test('the app says that it loads until the first view is there', async ({ page, app }) => {
+  const code = Promise.withResolvers<void>()
+  await page.route(/\.js$/, async (route) => {
+    await code.promise
+    await route.continue()
+  })
+  const opened = app.open()
+  await expect(app.loading).toBeVisible()
+  await expect(app.entry('Lernen')).toBeHidden()
+  code.resolve()
+  await opened
+  await expect(app.entry('Lernen')).toBeVisible()
+  await expect(app.loading).toBeHidden()
+})

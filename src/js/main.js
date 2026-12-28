@@ -53,7 +53,7 @@ let cube
 try {
   cube = new CubeView($('#cube'))
 } catch {
-  panel.append(speech(SAY.cannotDraw))
+  panel.replaceChildren(speech(SAY.cannotDraw))
 }
 
 /** Where the user most likely goes on: the main button, the next station, or the first entry of the start page */

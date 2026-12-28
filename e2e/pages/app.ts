@@ -6,6 +6,7 @@ export class App extends View {
   readonly title = this.page.getByRole('heading', { level: 1 })
   readonly back = this.page.getByRole('link', { name: 'Zurück' })
   readonly panel = this.page.getByTestId('panel')
+  readonly loading = this.page.getByText('Die App lädt.')
   readonly readAloud = this.button('Vorlesen')
   readonly focusedInPanel = this.panel.locator(':focus')
 

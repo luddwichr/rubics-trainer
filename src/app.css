@@ -409,6 +409,45 @@ main {
   }
 }
 
+/* In index.html until main.js shows the first view */
+
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-l);
+  margin-block: auto;
+  /* A quick start shows no flicker */
+  animation: appear 0.1s 0.3s backwards;
+}
+.loading::before {
+  content: '';
+  width: var(--touch-m);
+  height: var(--touch-m);
+  border: var(--border-thick) solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: var(--radius-full);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading::before {
+    animation: spin 1s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (scripting: none) {
+  .loading {
+    display: none;
+  }
+}
+
 /* What the mouse says */
 
 .speech {

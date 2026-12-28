@@ -8,6 +8,7 @@ test('tells the user when the browser cannot draw the cube', async ({ page, app 
   await app.open()
   await expect(app.title).toHaveText('Die Würfelmaus')
   await expect(app.panel).toContainText('Dein Gerät kann den Würfel leider nicht zeichnen.')
+  await expect(app.loading).toBeHidden()
 })
 
 test('views without turns show the cube on a tablet, but not on a phone', async ({ page, app, cube }) => {
