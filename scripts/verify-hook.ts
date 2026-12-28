@@ -213,13 +213,33 @@ function isColorWarning(line: string): boolean {
   return line.includes("Warning: The 'NO_COLOR' env is ignored") || line.startsWith('(Use `node --trace-warnings')
 }
 
-function tail(text: string): string {
-  return text
+/** Passed tests, and the headings of their groups */
+function isPassedTest(line: string): boolean {
+  return /^\s*[✔✓▶]/.test(line)
+}
+
+/** The unit tests mark a failure with ✖, and Playwright numbers it. Both name it more than once. */
+function failedTests(lines: string[]): string[] {
+  const names = lines
+    .filter((line) => /^\s*(✖ (?!failing tests:)|\d+\) \[)/.test(line))
+    .map((line) =>
+      line
+        .replace(/^\s*(✖|\d+\)) /, '')
+        .replace(/ \([\d.]+ms\)$/, '')
+        .replace(/[ ─]+$/, ''),
+    )
+  return [...new Set(names)]
+}
+
+/** All failed tests by name, because the details of many failures don't fit, then the end of the output */
+function summary(output: string): string {
+  const lines = output
     .trimEnd()
     .split('\n')
-    .filter((line) => !isColorWarning(line))
-    .slice(-OUTPUT_LINES)
-    .join('\n')
+    .filter((line) => !isColorWarning(line) && !isPassedTest(line))
+  const failed = failedTests(lines)
+  const names = failed.length > 0 ? ['Failed tests:', ...failed.map((name) => `- ${name}`), ''] : []
+  return [...names, ...lines.slice(-OUTPUT_LINES)].join('\n')
 }
 
 /**
@@ -227,7 +247,7 @@ function tail(text: string): string {
  * PreToolUse denies the tool call, which is the report of a background subagent.
  */
 function block(input: HookInput, output: string, duration: string): HookOutput {
-  const reason = `npm run test:all failed after ${duration} (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${tail(output)}`
+  const reason = `npm run test:all failed after ${duration} (verify hook). Fix it; if the fix needs a decision of the user, report it instead.\n\n${summary(output)}`
   if (input.hook_event_name === 'PreToolUse') {
     return {
       hookSpecificOutput: {

@@ -25,6 +25,7 @@ const NPM = `#!/bin/sh
 printf . >> node_modules/runs
 if grep -q broken app.js; then
   echo 'app.js is broken'
+  cat app.js
   exit 1
 fi
 `
@@ -175,6 +176,25 @@ describe('verify hook', () => {
       const answer = hook(STOP)
       assert.equal(answer.decision, 'block')
       assert.match(answer.reason!, /app\.js is broken/)
+    })
+
+    it('names all failed tests before the end of the output, without the passed ones', () => {
+      const details = Array.from({ length: 200 }, (_, i) => `detail ${i}`)
+      const output = [
+        '▶ broken group',
+        '  ✔ good unit test (0.5ms)',
+        '  ✖ bad unit test (1.25ms)',
+        '✖ failing tests:',
+        '✖ bad unit test (1.25ms)',
+        '  1) [chromium] › e2e/a.spec.ts:4:1 › bad journey ─────',
+        ...details,
+      ]
+      agentEdits('app.js', output.join('\n'))
+      const reason = hook(STOP).reason!
+      const names = 'Failed tests:\n- bad unit test\n- [chromium] › e2e/a.spec.ts:4:1 › bad journey\n\ndetail 80\n'
+      assert.ok(reason.includes(names), reason)
+      assert.ok(reason.endsWith('detail 199'))
+      assert.doesNotMatch(reason, /good unit test|broken group/)
     })
 
     it('refuses the report of an implementer', () => {
