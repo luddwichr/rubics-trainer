@@ -1,6 +1,6 @@
 // Measured colors of cubes, for tests without a camera.
 
-import { vector } from '../src/app/cube.ts'
+import { faceOf, vector } from '../src/app/cube.ts'
 import type { Color } from '../src/app/cube.ts'
 import type { Rgb } from '../src/app/scan-colors.ts'
 
@@ -28,7 +28,7 @@ export function photograph(
 ): Rgb[] {
   const brightness = Array.from({ length: 6 }, () => brightest * (0.65 + random() * 0.35))
   return state.map((c, i) => {
-    const light = brightness[Math.floor(i / 9)]!
+    const light = brightness[faceOf(i)]!
     const tint: Rgb = [1 + warmth, 1, 1 - warmth]
     return vector((k) => Math.max(0, Math.min(255, STICKER_COLORS[c][k] * light * tint[k] + (random() - 0.5) * noise)))
   })

@@ -1,5 +1,7 @@
 // The cube on the page: shows a state, plays moves, and turns swipes and taps into moves.
 
+import { cross, isInSight, project } from './viewpoint.ts'
+import type { Camera } from './viewpoint.ts'
 import {
   AXES,
   MOVES,
@@ -14,8 +16,8 @@ import {
   vector,
 } from './cube.ts'
 import type { Axis, Move, Piece, State } from './cube.ts'
-import { Renderer, cross, isInSight, project } from './renderer.ts'
-import type { Camera, Hit, Turning } from './renderer.ts'
+import { Renderer } from './renderer.ts'
+import type { Hit, Turning } from './renderer.ts'
 import { calm } from './ui.ts'
 
 /** A slice that follows the finger */
@@ -64,8 +66,8 @@ export class CubeView {
   turning!: Turning | null
   drag!: Drag | null
   isBusy!: boolean
-  /** Whether the cube sways, to show that nothing is to do */
-  spinning!: boolean
+  /** Whether the cube sways when nobody touches it, to show that nothing is to do */
+  canSway!: boolean
   canTurn!: boolean
   onMove!: ((move: Move) => void) | null
   onTap!: ((sticker: number) => void) | null
@@ -78,7 +80,7 @@ export class CubeView {
   accepts!: ((move: Move) => boolean) | null
   piece!: Piece
   stickers!: readonly number[]
-  arrow!: Move | null
+  arrow!: Move | undefined
   glow!: ReadonlySet<number>
   /** Where the camera swings back to */
   rest!: Camera
@@ -94,7 +96,7 @@ export class CubeView {
     canvas.addEventListener('pointerup', (e) => this.onUp(e))
     canvas.addEventListener('pointercancel', (e) => {
       if (this.drag?.id === e.pointerId) {
-        this.onCancel()
+        this.dropDrag()
         this.swingBack()
       }
     })
@@ -113,7 +115,7 @@ export class CubeView {
   reset() {
     this.halt()
     this.state = SOLVED
-    this.spinning = false
+    this.canSway = false
     this.canTurn = false
     this.onMove = null
     this.onTap = null
@@ -128,12 +130,16 @@ export class CubeView {
     this.updateGlow()
   }
 
+  applyMove(move: Move) {
+    this.setState(apply(this.state, [move]))
+  }
+
   /** What glows, as the colors of a piece or as single stickers, and the move that the arrow shows */
   point({
     piece = [],
     stickers = [],
-    arrow = null,
-  }: { piece?: Piece | undefined; stickers?: readonly number[] | undefined; arrow?: Move | undefined | null } = {}) {
+    arrow,
+  }: { piece?: Piece | undefined; stickers?: readonly number[] | undefined; arrow?: Move | undefined } = {}) {
     this.piece = piece
     this.stickers = stickers
     this.arrow = arrow
@@ -178,16 +184,16 @@ export class CubeView {
       ...this.camera,
       turning: this.turning,
       glow: this.glow,
-      arrow: this.turning ? null : this.arrow,
+      arrow: this.turning ? undefined : this.arrow,
       time: calm.matches ? 0 : time,
     })
-    if ((this.arrow || this.glow.size || this.spinning) && !calm.matches) {
+    if ((this.arrow || this.glow.size || this.canSway) && !calm.matches) {
       this.refresh()
     }
   }
 
   get isSwaying() {
-    return this.spinning && !this.drag && !calm.matches
+    return this.canSway && !this.drag && !calm.matches
   }
 
   /** Starts from wherever the camera is, and glides from there into the swaying. */
@@ -257,7 +263,7 @@ export class CubeView {
    * Resolves to false when another view took over meanwhile.
    */
   play(moves: readonly Move[], duration = 420) {
-    this.onCancel()
+    this.dropDrag()
     return this.exclusively(async () => {
       // Longer series, like mixing, do not need to swing back first.
       if ((moves.length === 1 || this.isPastTop) && !(await this.swingTo(this.rest))) {
@@ -272,7 +278,7 @@ export class CubeView {
           return false
         }
         this.turning = null
-        this.setState(apply(this.state, [move]))
+        this.applyMove(move)
       }
       return true
     })
@@ -340,7 +346,7 @@ export class CubeView {
   }
 
   get asksForWholeTurn() {
-    return this.arrow !== null && isWholeTurn(MOVES[this.arrow])
+    return this.arrow !== undefined && isWholeTurn(MOVES[this.arrow])
   }
 
   get asksForHeadstand() {
@@ -412,7 +418,7 @@ export class CubeView {
     }
   }
 
-  onCancel() {
+  dropDrag() {
     if (this.drag?.target && this.drag.target !== 'camera') {
       this.turning = null
       this.refresh()
@@ -433,7 +439,7 @@ export class CubeView {
     this.turning = null
     if (quarters) {
       const move = moveFor(axis, layer, quarters)
-      this.setState(apply(this.state, [move]))
+      this.applyMove(move)
       this.settle(move)
     } else {
       this.refresh()
@@ -465,7 +471,7 @@ export class CubeView {
     const move = sideMove(quarters)
     for (let i = 0; i < Math.abs(quarters); i++) {
       this.camera.yaw -= Math.sign(quarters) * QUARTER
-      this.setState(apply(this.state, [move]))
+      this.applyMove(move)
       this.onMove?.(move)
     }
   }
@@ -490,7 +496,7 @@ export class CubeView {
   finishHeadstand(direction: number) {
     this.camera.pitch -= direction * Math.PI
     this.camera.yaw *= -1
-    this.setState(apply(this.state, ['x2']))
+    this.applyMove('x2')
     this.onMove?.('x2')
   }
 }

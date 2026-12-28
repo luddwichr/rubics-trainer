@@ -1,4 +1,4 @@
-import { ALL_CENTERS, BLANK } from '../src/app/cube'
+import { ALL_CENTERS, BLANK, blankCube } from '../src/app/cube'
 import { SAY } from '../src/app/texts'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { expect, test } from './fixtures'
@@ -128,9 +128,10 @@ test('"Mein Würfel" leads to the colors of the real cube, which are kept and us
   await expect(settings.centers).toHaveValue(mirrored)
 
   await myCube.openPainting()
-  await myCube.paintSolved(ALL_CENTERS[1]!)
-  await myCube.done.click()
-  await expect(myCube.solvedText).toBeVisible()
+  await myCube.paintFirstSquare('r')
+  await expect(myCube.color('Rot')).toHaveText('2')
+  // 18 is the square at the top left of the front.
+  expect((await stored.read()).draft?.state).toEqual(blankCube(ALL_CENTERS[1]!).with(18, 'r'))
 })
 
 test('other colors of the real cube delete the one that is not finished yet', async ({ settings, stored }) => {

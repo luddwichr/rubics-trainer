@@ -1,10 +1,11 @@
 // The tricks as pictures with words, for the sheet and for playing.
 
 import { LESSONS, trickPages } from './lessons.ts'
+import { movePicture, partClassesOf } from './pictures.ts'
 import { TRICK_PARTS, TRICKS } from './solver.ts'
 import { MOVE_TEXTS, TRICK_NAMES } from './texts.ts'
 import type { TrickName } from './texts.ts'
-import { el, movePicture, partClassesOf } from './ui.ts'
+import { el } from './ui.ts'
 
 export function trickStrip(trick: TrickName) {
   const partClasses = partClassesOf(TRICK_PARTS[trick])

@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
 import { ALL_CENTERS, BLANK, apply, solvedCube } from '../src/app/cube'
+import { tiltSide } from '../src/app/scan-colors'
 import { COLOR_NAMES } from '../src/app/texts'
 import { MIXED } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
@@ -16,8 +17,7 @@ test('reads a real cube, also with a side that is tilted, and goes on with it af
   stored,
 }) => {
   const yellow = SHOWN[4]!
-  const tilted = [6, 3, 0, 7, 4, 1, 8, 5, 2].map((i) => yellow[i]!)
-  await myCube.photographCube(camera, SHOWN.with(4, tilted))
+  await myCube.photographCube(camera, SHOWN.with(4, [...tiltSide(yellow, 1)]))
   await expect(myCube.turn).toBeVisible()
   // Every single sticker counts, and the page shows them only as a drawing.
   expect(await stored.read(), 'the format of the seeds').toEqual({ mine: { state: MIXED }, draft: null })
@@ -52,8 +52,8 @@ test('photos and painting go together, the newest counts, and everything is kept
     await myCube.paintFirstSquare('w')
     // The swipe has brought the right side to the front.
     const state = BLANK.with(9, 'w')
-    const nothing = [null, null, null, null, null, null]
-    expect(await stored.read(), 'the format of the seeds').toEqual({ draft: { state, photos: nothing, painted: [9] } })
+    const photos = Array.from({ length: 6 }, () => null)
+    expect(await stored.read(), 'the format of the seeds').toEqual({ draft: { state, photos, painted: [9] } })
   })
 
   await test.step('the photo of a side replaces what was painted there', async () => {
@@ -108,7 +108,7 @@ test('reads a cube with the chosen colors', async ({ camera, myCube, stored }) =
   expect((await stored.read()).mine?.state).toEqual(state)
 })
 
-test('the camera picture covers raven and butterfly, and the camera is off after the user has left', async ({
+test('the camera picture covers raven and tree, and the camera is off after the user has left', async ({
   app,
   camera,
   myCube,
@@ -116,7 +116,7 @@ test('the camera picture covers raven and butterfly, and the camera is off after
 }) => {
   await camera.install()
   await myCube.openStart()
-  await expect(scenery.butterfly).toBeVisible()
+  await expect(scenery.tree).toBeVisible()
   await scenery.raven.click()
   await expect(scenery.ravenSentence).toBeVisible()
 
@@ -124,7 +124,7 @@ test('the camera picture covers raven and butterfly, and the camera is off after
   await expect(myCube.photo, 'the keyboard focus goes to the main button').toBeFocused()
   expect(await camera.isOn()).toBe(true)
   await expect(scenery.raven).toBeHidden()
-  await expect(scenery.butterfly).toBeHidden()
+  await expect(scenery.tree).toBeHidden()
   await expect(scenery.ravenSentence, 'the raven falls silent').toHaveCount(0)
 
   await app.back.click()

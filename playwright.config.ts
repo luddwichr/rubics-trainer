@@ -1,13 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 import { E2E_BUILD } from './e2e/support/build.ts'
 import { lockE2e } from './scripts/e2e-lock.ts'
-import { PORT as APP_PORT } from './scripts/port.ts'
+import { E2E_PORT } from './scripts/port.ts'
 import { BASE_PATH, HOST } from './scripts/serve.ts'
 
-// Not the port of `npm run serve`, which serves dist/
-const PORT = process.env['PORT'] ? APP_PORT : APP_PORT + 4
 // Tests open pages with relative URLs, like './', so they stay under this path.
-const BASE_URL = `http://${HOST}:${PORT}${BASE_PATH}`
+const BASE_URL = `http://${HOST}:${E2E_PORT}${BASE_PATH}`
 const isCI = !!process.env['CI']
 
 // Not in globalSetup, because Playwright looks for a running server before that.
@@ -50,8 +48,8 @@ export default defineConfig({
   webServer: {
     command: 'node scripts/serve.ts',
     // Not an address of the app, because the server starts before the build.
-    port: PORT,
-    env: { PORT: String(PORT) },
+    port: E2E_PORT,
+    env: { PORT: String(E2E_PORT) },
     reuseExistingServer: !isCI,
     timeout: 10_000,
   },

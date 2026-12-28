@@ -10,8 +10,8 @@ import {
   SOLVED,
   U,
   apply,
-  findProblem,
   followArrow,
+  isMiddle,
   isSolved,
   sideOf,
   solvedCube,
@@ -21,12 +21,15 @@ import type { Color, FACES, Move } from '../cube.ts'
 import { addPhoto, blankDraft, isComplete, isSideComplete, paintSticker } from '../draft.ts'
 import type { Draft } from '../draft.ts'
 import { Game } from '../game.ts'
-import { PICTURE_SIZE, guessColor, measureStickers } from '../scan-colors.ts'
+import { LiveCamera } from '../live-camera.ts'
+import { strip } from '../pictures.ts'
+import { findProblem } from '../problem.ts'
+import { guessColor } from '../scan-colors.ts'
 import { skipReading } from '../speech.ts'
 import { load, myCenters, save } from '../store.ts'
 import type { SavedCube } from '../store.ts'
 import { COLOR_NAMES, SAY, problemText, shotText } from '../texts.ts'
-import { button, buttons, confetti, el, focusMain, keepFocus, speech, strip, toolbar } from '../ui.ts'
+import { button, buttons, confetti, el, focusMain, keepFocus, speech, toolbar } from '../ui.ts'
 import type { App, Leave } from '../view.ts'
 
 /** The view has several parts, which open each other. Args: what a part gets from the one before it */
@@ -75,7 +78,7 @@ export function showMyCube(app: App): Leave {
 function welcome({ cube, panel, open }: PartApp) {
   const draft = blankDraft(myCenters())
   cube.setState(draft.state)
-  cube.spinning = true
+  cube.canSway = true
   panel.append(
     speech(SAY.myCube),
     buttons(
@@ -121,83 +124,46 @@ function askToGoOn({ cube, panel, open }: PartApp, saved: SavedCube) {
 
 /* Camera */
 
-/** After this many starts in a row without a photo, the camera counts as broken. */
-const MOST_STARTS = 3
-/** How long the picture of an allowed camera may take, in milliseconds */
-const LONGEST_START = 5000
-
-/** Measures the nine stickers inside the grid. */
-function measure(video: HTMLVideoElement, grid: HTMLElement, context: CanvasRenderingContext2D) {
-  const { clientWidth, clientHeight, videoWidth, videoHeight } = video
-  if (!videoWidth || !clientWidth) {
-    return null
-  }
-  // The video covers its box, so some of it is cut off.
-  const zoom = Math.max(clientWidth / videoWidth, clientHeight / videoHeight)
-  const size = grid.offsetWidth / zoom
-  context.drawImage(
-    video,
-    (videoWidth - size) / 2,
-    (videoHeight - size) / 2,
-    size,
-    size,
-    0,
-    0,
-    PICTURE_SIZE,
-    PICTURE_SIZE,
-  )
-  return measureStickers(context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE).data)
-}
-
 function scan({ panel, stage, open }: PartApp, before: Draft): Leave {
-  const video = el('video', { playsinline: true, autoplay: true })
-  video.muted = true
-  const cells = Array.from({ length: 9 }, () => el('i', { 'data-testid': 'camera-sticker' }))
-  const grid = el('div', { class: 'grid', 'aria-hidden': 'true' }, cells)
-  const layer = el('div', { class: 'camera' }, video, grid)
-  const canvas = el('canvas', { width: PICTURE_SIZE, height: PICTURE_SIZE })
-  const context = canvas.getContext('2d', { willReadFrequently: true })!
   const centers = myCenters()
   const nextOpenSide = () => SHOTS.findIndex(({ face }) => !isSideComplete(draft, face))
   let draft = before
   // -1 for a complete cube, until the user has chosen a side.
   // Otherwise the photo of another side could replace the first one.
   let index = nextOpenSide()
-  let stream: MediaStream | null = null
-  let isStarting = false
-  let starts = 0
-  let isReady = false // whether the user can take photos
-  let stopped = false
+
+  panel.append(speech(SAY.askForCamera))
+  const camera = new LiveCamera({
+    onReady() {
+      render()
+      // While the app asked for the camera, "Vorlesen" was the only button that could have the focus.
+      focusMain(panel)
+    },
+    onBroken() {
+      open(noCamera, draft)
+      focusMain(panel)
+    },
+  })
+  const cells = Array.from({ length: 9 }, () => el('i', { 'data-testid': 'camera-sticker' }))
+  const grid = el('div', { class: 'grid', 'aria-hidden': 'true' }, cells)
+  const layer = el('div', { class: 'camera' }, camera.video, grid)
   stage.append(layer)
 
-  /** A camera that has stopped leaves its last picture on the page, which must not count as a photo. */
-  const isLive = () => Boolean(stream?.active) && !stream?.getVideoTracks()[0]?.muted && !video.paused
-  const look = () => (isLive() ? measure(video, grid, context) : null)
-
   const timer = setInterval(() => {
-    const colors = look()
-    colors?.forEach((rgb, i) => {
+    camera.measure(grid)?.forEach((rgb, i) => {
       cells[i]!.className = guessColor(rgb)
     })
   }, 200)
 
-  const stop = () => {
-    stopped = true
-    clearInterval(timer)
-    document.removeEventListener('visibilitychange', comeBack)
-    stream?.getTracks().forEach((track) => track.stop())
-    layer.remove()
-  }
-
   function shoot() {
     const shot = SHOTS[index]
-    const colors = look()
+    const colors = camera.measure(grid)
     if (!shot || !colors) {
       return
     }
     draft = addPhoto(draft, shot.face, colors)
     save('draft', draft)
-    starts = 0
+    camera.forgetStarts()
     layer.classList.remove('flash')
     void layer.offsetWidth // restarts the animation
     layer.classList.add('flash')
@@ -249,78 +215,11 @@ function scan({ panel, stage, open }: PartApp, before: Draft): Leave {
     )
   }
 
-  async function connect() {
-    const wanted = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-    stream = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false })
-    if (stopped) {
-      stop()
-      return
-    }
-    stream.getVideoTracks()[0]!.addEventListener('ended', goOn)
-    video.srcObject = stream
+  return () => {
+    clearInterval(timer)
+    camera.stop()
+    layer.remove()
   }
-
-  async function playVideo() {
-    const tooLong = new Promise((_, reject) => setTimeout(reject, LONGEST_START, new Error('No picture')))
-    try {
-      await Promise.race([video.play(), tooLong])
-    } catch (error) {
-      // The system can pause the video or take the camera away while it starts.
-      const isAborted = error instanceof DOMException && error.name === 'AbortError'
-      if (!isAborted && stream?.active) {
-        throw error
-      }
-    }
-  }
-
-  /** Resolves to whether the user allows a camera and it works. */
-  async function startCamera() {
-    try {
-      if (!stream?.active) {
-        await connect()
-      }
-      if (!stopped) {
-        await playVideo()
-      }
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  function comeBack() {
-    starts = 0
-    goOn()
-  }
-
-  /** Starts the camera, also again after it or its video has stopped, for example because the phone was locked. */
-  async function goOn() {
-    if (stopped || document.hidden || isStarting || isLive()) {
-      return
-    }
-    isStarting = true
-    starts++
-    const works = starts <= MOST_STARTS && (await startCamera())
-    isStarting = false
-    if (stopped || (!works && document.hidden)) {
-      return
-    }
-    if (!works) {
-      open(noCamera, draft)
-      focusMain(panel)
-    } else if (!stream?.active || video.paused) {
-      goOn()
-    } else if (!isReady) {
-      isReady = true
-      render()
-      // While the app asked for the camera, "Vorlesen" was the only button that could have the focus.
-      focusMain(panel)
-    }
-  }
-  panel.append(speech(SAY.askForCamera))
-  document.addEventListener('visibilitychange', comeBack)
-  goOn()
-  return stop
 }
 
 function noCamera({ cube, panel, open }: PartApp, draft: Draft) {
@@ -352,7 +251,7 @@ function paint({ cube, panel, open, quiet }: PartApp, before: Draft): Leave {
   cube.setState(draft.state)
   cube.accepts = null
   cube.onTap = (index) => {
-    if (index % 9 !== 4) {
+    if (!isMiddle(index)) {
       paintAt(index)
     }
   }
@@ -535,8 +434,8 @@ function solveTogether({ cube, panel, open, go }: PartApp, { state, guide }: Sav
     {
       state,
       saved: guide,
-      always: true,
-      path: true,
+      isGuided: true,
+      showsPath: true,
       idleText: () => [],
       doneText: () => SAY.myCubeDone,
       onChange: (now, copy) => save('mine', { state: now, guide: copy }),

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { MIXED } from '../../test-data/cubes'
-import { B, D, F, L, R, U } from '../../src/app/cube'
+import { B, D, F, L, R, U, sideOf } from '../../src/app/cube'
 import type { Color } from '../../src/app/cube'
 
 export const STICKER: Record<Color, string> = {
@@ -13,8 +13,7 @@ export const STICKER: Record<Color, string> = {
 }
 
 /** The sides of a cube in the order in which the app asks for them */
-export const sidesOf = (state: readonly Color[]) =>
-  [F, R, B, L, U, D].map((side) => state.slice(side * 9, side * 9 + 9))
+export const sidesOf = (state: readonly Color[]) => [F, R, B, L, U, D].map((face) => [...sideOf(state, face)])
 export const SHOWN = sidesOf(MIXED)
 
 interface CameraWindow {

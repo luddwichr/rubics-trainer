@@ -84,6 +84,15 @@ describe('reading colors', () => {
   })
 })
 
+describe('tiltSide', () => {
+  it('turns a side clockwise by quarter turns', () => {
+    const side = [...'abcdefghi']
+    assert.equal(tiltSide(side, 0).join(''), 'abcdefghi')
+    assert.equal(tiltSide(side, 1).join(''), 'gdahebifc')
+    assert.equal(tiltSide(side, 2).join(''), 'ihgfedcba')
+  })
+})
+
 describe('findTilts', () => {
   const tilt = (state: readonly Color[], face: number) =>
     state.toSpliced(face * 9, 9, ...tiltSide(sideOf(state, face), 1))

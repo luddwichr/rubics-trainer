@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CoverageReport } from 'monocart-coverage-reports'
 import type { CoverageSummary, V8CoverageEntry } from 'monocart-coverage-reports'
-import { PORT } from './port.ts'
+import { COVERAGE_PORT } from './port.ts'
 import { BASE_PATH } from './serve.ts'
 
 type Minimum = Record<'statements' | 'branches' | 'functions' | 'lines', number>
@@ -19,8 +19,8 @@ type Minimum = Record<'statements' | 'branches' | 'functions' | 'lines', number>
 // Both lie a bit below the measured values, because some lines only run when the timing is right.
 const MINIMUM: Minimum = { statements: 98, branches: 94, functions: 97, lines: 97 }
 // One thinly tested file hardly moves the average, so each file has a minimum as well.
-// butterfly.ts holds the one for branches down, and speech.ts the others.
-const MINIMUM_PER_FILE: Minimum = { statements: 94, branches: 70, functions: 90, lines: 80 }
+// speech.ts holds most of them down.
+const MINIMUM_PER_FILE: Minimum = { statements: 94, branches: 80, functions: 90, lines: 80 }
 
 const ROOT = join(import.meta.dirname, '..')
 const REPORT = join(ROOT, 'coverage')
@@ -117,8 +117,7 @@ const passed = await Promise.all([
   run('npx', ['playwright', 'test'], {
     E2E_COVERAGE: RAW,
     DIST: BUILD,
-    // A server that already runs on the usual port has the other build.
-    PORT: String(PORT + 2),
+    PORT: String(COVERAGE_PORT),
   }),
 ])
 const tooLow = await report()

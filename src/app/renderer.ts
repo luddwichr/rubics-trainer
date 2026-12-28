@@ -1,13 +1,11 @@
 // Draws the cube with WebGL: 26 small rounded boxes with stickers, and the arrow that shows the next move.
 
-import { AXES, FACES, MOVES, STICKERS, axisOf, isWholeTurn, vector } from './cube.ts'
+import { ARROWS, placeArrow, quad } from './arrows.ts'
+import type { ArrowShape } from './arrows.ts'
+import { DISTANCE, cross, move3, multiply, pictureScale, projectionMatrix, turn3, viewMatrix } from './viewpoint.ts'
+import type { Camera, Matrix } from './viewpoint.ts'
+import { AXES, FACES, MOVES, STICKERS, axisOf, vector } from './cube.ts'
 import type { Axis, Move, State, Sticker, Turn, Vector } from './cube.ts'
-
-/** From where the user looks at the cube, in radians */
-export interface Camera {
-  yaw: number
-  pitch: number
-}
 
 /** Slices that are on their way */
 export interface Turning {
@@ -29,18 +27,10 @@ interface Scene extends Camera {
   turning: Turning | null
   /** The stickers that glow */
   glow: ReadonlySet<number>
-  arrow: Move | null
+  arrow: Move | undefined
   time: number
 }
 
-type Point = readonly [x: number, y: number]
-/** Four columns, one after the other */
-type Matrix = Float32Array | number[]
-type ArrowShape = 'straight' | 'round' | 'long' | 'ring' | 'arched'
-interface Placement {
-  shape: ArrowShape
-  matrix: Matrix
-}
 interface Mesh {
   vao: WebGLVertexArrayObject
   count: number
@@ -56,8 +46,8 @@ const PAINT: Record<Sticker, Vector> = {
   x: [0.5, 0.54, 0.62], // not important right now
 }
 const BODY = [0.09, 0.1, 0.15]
-const DISTANCE = 11
-const RADIUS = 2.72
+/** The width of the dark line around an arrow */
+const OUTLINE = 0.08
 
 const CUBE_VERTEX = `#version 300 es
 in vec3 position; in vec3 normal; in vec2 spot; in float side;
@@ -102,77 +92,6 @@ precision mediump float;
 uniform vec4 tint; out vec4 color;
 void main() { color = vec4(tint.rgb * tint.a, tint.a); }`
 
-/* Small matrix helpers, column by column */
-
-const multiply = (a: Matrix, b: Matrix, out = new Float32Array(16)) => {
-  for (let c = 0; c < 4; c++) {
-    for (let r = 0; r < 4; r++) {
-      out[c * 4 + r] =
-        a[r]! * b[c * 4]! + a[4 + r]! * b[c * 4 + 1]! + a[8 + r]! * b[c * 4 + 2]! + a[12 + r]! * b[c * 4 + 3]!
-    }
-  }
-  return out
-}
-const move3 = ([x, y, z]: Vector) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]
-const turn3 = (axis: Axis, angle: number) => {
-  const c = Math.cos(angle)
-  const s = Math.sin(angle)
-  if (axis === 0) {
-    return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]
-  }
-  if (axis === 1) {
-    return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]
-  }
-  return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
-}
-
-export const cross = (a: Vector, b: Vector): Vector => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-]
-
-/* Camera */
-
-/** Half size of the picture at distance 1, so the cube just fits */
-function pictureScale({ clientWidth: w, clientHeight: h }: HTMLCanvasElement) {
-  const fit = RADIUS / Math.sqrt(DISTANCE ** 2 - RADIUS ** 2)
-  const small = Math.min(w, h) || 1
-  return { x: (fit * w) / small, y: (fit * h) / small }
-}
-
-function projectionMatrix(canvas: HTMLCanvasElement) {
-  const { x, y } = pictureScale(canvas)
-  const near = 5
-  const far = 20
-  return new Float32Array([
-    1 / x, 0, 0, 0,
-    0, 1 / y, 0, 0,
-    0, 0, (far + near) / (near - far), -1,
-    0, 0, (2 * far * near) / (near - far), 0,
-  ]) // prettier-ignore
-}
-
-const viewMatrix = ({ yaw, pitch }: Camera) =>
-  multiply(move3([0, 0, -DISTANCE]), multiply(turn3(0, pitch), turn3(1, yaw)))
-
-/** Where a spot of the cube shows up on the canvas, in pixels. */
-export function project(canvas: HTMLCanvasElement, spot: Vector, camera: Camera): Point {
-  const m = viewMatrix(camera)
-  const [a, b, c] = vector((r) => m[r]! * spot[0] + m[4 + r]! * spot[1] + m[8 + r]! * spot[2] + m[12 + r]!)
-  const { x, y } = pictureScale(canvas)
-  return [((a / -c / x + 1) / 2) * canvas.clientWidth, ((1 - b / -c / y) / 2) * canvas.clientHeight]
-}
-
-/** Whether the user sees the side that points this way, and not just a sliver of it */
-export const isInSight = ([x, y, z]: Vector, { yaw, pitch }: Camera) =>
-  Math.cos(pitch) * (z * Math.cos(yaw) - x * Math.sin(yaw)) + y * Math.sin(pitch) > 0.25
-
-/* Shapes */
-
-type Vertex = readonly number[]
-const quad = (a: Vertex, b: Vertex, c: Vertex, d: Vertex) => [...a, ...b, ...c, ...a, ...c, ...d]
-
 function roundedBox() {
   const half = 0.492
   const radius = 0.1
@@ -200,157 +119,6 @@ function roundedBox() {
   })
   return new Float32Array(data)
 }
-
-/**
- * An arrow along x.
- * grow makes it a bit bigger, for the outline.
- */
-function straightArrow(grow: number) {
-  const w = 0.17 + grow
-  const h = 0.42 + grow * 1.7
-  return new Float32Array([
-    ...quad([-1.2 - grow, -w], [0.5, -w], [0.5, w], [-1.2 - grow, w]),
-    0.5 - grow,
-    -h,
-    1.2 + grow * 1.7,
-    0,
-    0.5 - grow,
-    h,
-  ])
-}
-
-/** An arrow running counterclockwise around the middle. */
-function roundArrow(grow: number) {
-  const from = Math.PI * 0.05 - grow
-  const to = Math.PI * 1.5
-  const at = (angle: number, r: number) => [Math.cos(angle) * r, Math.sin(angle) * r]
-  const data: number[] = []
-  const count = 40
-  for (let i = 0; i < count; i++) {
-    const a = from + ((to - from) * i) / count
-    const b = from + ((to - from) * (i + 1)) / count
-    data.push(...quad(at(a, 0.83 - grow), at(a, 1.17 + grow), at(b, 1.17 + grow), at(b, 0.83 - grow)))
-  }
-  data.push(
-    ...at(to - grow, 0.58 - grow * 1.7),
-    ...at(to - grow, 1.42 + grow * 1.7),
-    ...at(to + 0.72 + grow * 1.7, 1.08),
-  )
-  return new Float32Array(data)
-}
-
-/** A long slim arrow along x, which fits between the cube and the edge of the picture. */
-function longArrow(grow: number) {
-  const w = 0.13 + grow
-  const h = 0.29 + grow * 1.2
-  return new Float32Array([
-    ...quad([-1.5 - grow, -w], [0.95, -w], [0.95, w], [-1.5 - grow, w]),
-    0.95 - grow,
-    -h,
-    1.5 + grow * 1.7,
-    0,
-    0.95 - grow,
-    h,
-  ])
-}
-
-/** Half the width and half the height of the ring that ringArrow follows */
-const RING = { x: 2.2, y: 0.75 }
-
-/**
- * An arrow that runs to the right along the front half of a ring around the cube, seen from above.
- * It is wider in the middle, which is closer to the viewer.
- */
-function ringArrow(grow: number) {
-  const [from, to] = [Math.PI * 1.02, Math.PI * 1.8]
-  const at = (angle: number, off: number): Point => {
-    const [x, y] = [Math.cos(angle) * RING.x, Math.sin(angle) * RING.y]
-    const [nx, ny] = [Math.cos(angle) / RING.x, Math.sin(angle) / RING.y]
-    const length = Math.hypot(nx, ny)
-    return [x + (nx / length) * off, y + (ny / length) * off]
-  }
-  const width = (angle: number) => 0.08 + 0.1 * -Math.sin(angle) + grow
-  const start = from - grow / RING.y
-  const count = 32
-  const data: number[] = []
-  for (let i = 0; i < count; i++) {
-    const a = start + ((to - start) * i) / count
-    const b = start + ((to - start) * (i + 1)) / count
-    data.push(...quad(at(a, -width(a)), at(a, width(a)), at(b, width(b)), at(b, -width(b))))
-  }
-  const h = 0.36 + grow * 1.7
-  const [x, y] = at(to, 0)
-  const [outX, outY] = at(to, 1)
-  const [nx, ny] = [outX - x, outY - y]
-  const [bx, by] = [x + ny * grow, y - nx * grow]
-  const tip = 0.62 + grow * 1.7
-  data.push(bx - nx * h, by - ny * h, bx + nx * h, by + ny * h, x - ny * tip, y + nx * tip)
-  return new Float32Array(data)
-}
-
-/** An arrow over the top of the cube, running counterclockwise. */
-function archedArrow(grow: number) {
-  const radius = 2.35
-  const from = Math.PI * 0.22 - grow / radius
-  const to = Math.PI * 0.68
-  const at = (angle: number, r: number) => [Math.cos(angle) * r, Math.sin(angle) * r]
-  const w = 0.13 + grow
-  const h = 0.29 + grow * 1.2
-  const data: number[] = []
-  const count = 24
-  for (let i = 0; i < count; i++) {
-    const a = from + ((to - from) * i) / count
-    const b = from + ((to - from) * (i + 1)) / count
-    data.push(...quad(at(a, radius - w), at(a, radius + w), at(b, radius + w), at(b, radius - w)))
-  }
-  const base = to - grow / radius
-  data.push(...at(base, radius - h), ...at(base, radius + h), ...at(to + (0.55 + grow * 1.7) / radius, radius))
-  return new Float32Array(data)
-}
-
-/** Half the width of longArrow with its outline, and a small gap to the edge of the picture */
-const ARROW_ROOM = 0.45
-
-/**
- * The arrow that turns the whole cube reaches beyond it, and does not move with the camera.
- * A turn to the side runs around the front, because an arrow above the cube could also mean its back.
- */
-function wholePlacement({ axis, turns }: Turn, slide: number, canvas: HTMLCanvasElement): Placement {
-  const edge = pictureScale(canvas)
-  const dir = Math.sign(turns)
-  const s = slide * dir
-  if (axis === 0) {
-    const x = Math.min(2.75, edge.x * DISTANCE - ARROW_ROOM)
-    return { shape: 'long', matrix: [0, -dir, 0, 0, dir, 0, 0, 0, 0, 0, 1, 0, x, 0.2 - s, -DISTANCE, 1] }
-  }
-  if (axis === 1) {
-    return { shape: 'ring', matrix: [dir, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, s, 0.3, -DISTANCE, 1] }
-  }
-  const flip = [dir, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -DISTANCE, 1]
-  return { shape: 'arched', matrix: multiply(flip, turn3(2, slide / 2)) }
-}
-
-/** The arrow that turns one layer lies on the front of it, or on the top for the layers behind. */
-function arrowPlacement({ axis, layers, turns }: Turn, slide: number): Placement {
-  const [layer] = layers
-  const dir = Math.sign(turns)
-  const near = 1.62
-  const s = slide * dir
-  if (axis === 0) {
-    return { shape: 'straight', matrix: [0, -dir, 0, 0, dir, 0, 0, 0, 0, 0, 1, 0, layer, -s, near, 1] }
-  }
-  if (axis === 1) {
-    return { shape: 'straight', matrix: [dir, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, s, layer, near, 1] }
-  }
-  if (layer === 1) {
-    const turned = turn3(2, slide * dir)
-    const flip = [1, 0, 0, 0, 0, dir, 0, 0, 0, 0, 1, 0, 0, 0, near, 1]
-    return { shape: 'round', matrix: multiply(turned, flip) }
-  }
-  return { shape: 'straight', matrix: [-dir, 0, 0, 0, 0, 0, dir, 0, 0, 1, 0, 0, -s, near, layer, 1] }
-}
-
-/* The renderer */
 
 function buildProgram(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()
@@ -481,13 +249,19 @@ export class Renderer {
       ['side', 1],
     ])
     this.arrow = buildProgram(gl, ARROW_VERTEX, ARROW_FRAGMENT)
-    const mesh = (data: Float32Array<ArrayBuffer>) => buildMesh(gl, this.arrow, data, [['position', 2]])
+    const meshes = (shape: ArrowShape): [Mesh, Mesh] => {
+      const [outline, inside] = [ARROWS[shape](OUTLINE), ARROWS[shape](0)]
+      return [
+        buildMesh(gl, this.arrow, outline, [['position', 2]]),
+        buildMesh(gl, this.arrow, inside, [['position', 2]]),
+      ]
+    }
     this.arrows = {
-      straight: [mesh(straightArrow(0.08)), mesh(straightArrow(0))],
-      round: [mesh(roundArrow(0.08)), mesh(roundArrow(0))],
-      long: [mesh(longArrow(0.08)), mesh(longArrow(0))],
-      ring: [mesh(ringArrow(0.08)), mesh(ringArrow(0))],
-      arched: [mesh(archedArrow(0.08)), mesh(archedArrow(0))],
+      straight: meshes('straight'),
+      round: meshes('round'),
+      long: meshes('long'),
+      ring: meshes('ring'),
+      arched: meshes('arched'),
     }
     this.uniforms = { cube: findUniforms(gl, this.cube), arrow: findUniforms(gl, this.arrow) }
     gl.enable(gl.DEPTH_TEST)
@@ -564,18 +338,17 @@ export class Renderer {
     })
   }
 
-  drawArrow(projection: Matrix, view: Matrix, move: Turn, time: number) {
+  drawArrow(projection: Matrix, view: Matrix, turn: Turn, time: number) {
     const { gl } = this
     const slide = Math.sin(time / 260) * 0.12
-    const isWhole = isWholeTurn(move)
-    const { shape, matrix } = isWhole ? wholePlacement(move, slide, this.canvas) : arrowPlacement(move, slide)
+    const { shape, matrix } = placeArrow(turn, slide, view, this.canvas)
     gl.disable(gl.DEPTH_TEST)
     gl.disable(gl.CULL_FACE)
     gl.enable(gl.BLEND)
     gl.useProgram(this.arrow)
     const u = this.uniforms.arrow
     gl.uniformMatrix4fv(u.projection, false, projection)
-    gl.uniformMatrix4fv(u.model, false, isWhole ? matrix : multiply(view, matrix))
+    gl.uniformMatrix4fv(u.model, false, matrix)
     const [outline, inside] = this.arrows[shape]
     for (const { mesh, tint } of [
       { mesh: outline, tint: [0.1, 0.13, 0.28, 1] },

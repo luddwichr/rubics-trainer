@@ -3,7 +3,8 @@
 // After a change here or in lessons.ts, "npm run tts" records what is new.
 
 import { B, D, F, L, R, U } from './cube.ts'
-import type { Color, FACES, Move, Problem } from './cube.ts'
+import type { Color, FACES, Move } from './cube.ts'
+import type { Problem } from './problem.ts'
 
 export const MOVE_TEXTS: Record<Move, string> = {
   R: 'rechts hoch',

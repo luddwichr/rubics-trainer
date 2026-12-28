@@ -36,7 +36,7 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
   [Ruwix](https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/).
 - **Reads aloud** everything Pippa says, with recordings that sound the same on every device.
   It starts by itself, and a button reads the text again.
-- **A breeze** moves the tree, and a butterfly flies around, unless the device asks for less movement.
+- **A breeze** moves the tree, unless the device asks for less movement.
 - **A cheeky raven** sits at the picnic behind the cube.
   Tap it, and it says something funny in its own voice.
 - **Private and offline:** camera pictures never leave the device.

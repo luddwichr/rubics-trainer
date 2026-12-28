@@ -1,4 +1,3 @@
-import { addButterfly } from './butterfly.ts'
 import { CubeView } from './cube-view.ts'
 import { addRaven } from './raven.ts'
 import { readOutAfterTaps, storeClips } from './speech.ts'
@@ -28,37 +27,33 @@ const stage = $('.stage')
 const backLink = $<HTMLAnchorElement>('.bar a')
 const heading = $('.bar h1')
 const quiet = addRaven(stage)
-addButterfly($('.butterfly-path'))
 readOutAfterTaps()
+
+const HOME: Route = { name: 'home', show: showHome, title: 'Die Würfelmaus' }
+const VIEWS = new Map<string | undefined, Route>([
+  ['lernen', { name: 'journey', show: showJourney, title: 'Lernen', back: '/' }],
+  ['merkzettel', { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/' }],
+  ['spielen', { name: 'game', show: showPlay, title: 'Spielen', back: '/' }],
+  ['mein-wuerfel', { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' }],
+  ['einstellungen', { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' }],
+  ['ueber', { name: 'about', show: showAbout, title: 'Über die App', back: '/' }],
+])
+
+function stationRoute(station: number, isExercise: boolean): Route {
+  const title = stationTitle(station)
+  return isExercise
+    ? { name: 'game', show: (app) => showExercise(app, station), title, back: `/lernen/${station}` }
+    : { name: 'lesson', show: (app) => showStation(app, station), title, back: '/lernen' }
+}
 
 /** Which view belongs to the address */
 function route(path: string): Route {
   const [part, number, exercise] = path.split('/').filter(Boolean)
   const station = Number(number)
   if (part === 'lernen' && number !== undefined && isStation(station)) {
-    return exercise && hasExercise(station)
-      ? {
-          name: 'game',
-          show: (app) => showExercise(app, station),
-          title: stationTitle(station),
-          back: `/lernen/${station}`,
-        }
-      : {
-          name: 'lesson',
-          show: (app) => showStation(app, station),
-          title: stationTitle(station),
-          back: '/lernen',
-        }
+    return stationRoute(station, exercise !== undefined && hasExercise(station))
   }
-  const views = new Map<string, Route>([
-    ['lernen', { name: 'journey', show: showJourney, title: 'Lernen', back: '/' }],
-    ['merkzettel', { name: 'sheet', show: showCheatsheet, title: 'Merkzettel', back: '/' }],
-    ['spielen', { name: 'game', show: showPlay, title: 'Spielen', back: '/' }],
-    ['mein-wuerfel', { name: 'game', show: showMyCube, title: 'Mein Würfel', back: '/' }],
-    ['einstellungen', { name: 'settings', show: showSettings, title: 'Einstellungen', back: '/' }],
-    ['ueber', { name: 'about', show: showAbout, title: 'Über die App', back: '/' }],
-  ])
-  return views.get(part ?? '') ?? { name: 'home', show: showHome, title: 'Die Würfelmaus' }
+  return VIEWS.get(part) ?? HOME
 }
 
 function makeCube() {

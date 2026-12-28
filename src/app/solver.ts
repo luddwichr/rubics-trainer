@@ -112,24 +112,29 @@ const isPetal = (state: State, slot: Slot) => state[slot[0]!] === 'w'
 const flowerScore = (state: State) =>
   TOP_EDGES.filter((slot) => isPetal(state, slot)).length + BOTTOM_EDGES.filter((slot) => slotDone(state, slot)).length
 const allDone = (slots: readonly Slot[]) => (state: State) => slots.every((slot) => slotDone(state, slot))
-const cornerHome = (state: State, slot: Slot) => sameColors(colorsOf(state, slot), homeColors(state, slot))
+const isCornerHome = (state: State, slot: Slot) => sameColors(colorsOf(state, slot), homeColors(state, slot))
 
-const STAGE_DONE: Check[] = [
-  (s) => flowerScore(s) === 4,
-  allDone(BOTTOM_EDGES),
-  allDone(BOTTOM_CORNERS),
-  allDone(MIDDLE_EDGES),
-  (s) => TOP_EDGES.every(([top]) => s[top] === 'y'),
-  allDone(TOP_EDGES),
-  (s) => TOP_CORNERS.every((slot) => cornerHome(s, slot)),
-  isSolved,
+interface Stage {
+  isDone: Check
+  /** Adds the next few steps: up to where one piece has found its place, or one trick is done */
+  addSteps: (plan: Plan) => void
+}
+const STAGES: Stage[] = [
+  { isDone: (s) => flowerScore(s) === 4, addSteps: addPetal },
+  { isDone: allDone(BOTTOM_EDGES), addSteps: addCross },
+  { isDone: allDone(BOTTOM_CORNERS), addSteps: addCorner },
+  { isDone: allDone(MIDDLE_EDGES), addSteps: addMiddle },
+  { isDone: (s) => TOP_EDGES.every(([top]) => s[top] === 'y'), addSteps: addYellowCross },
+  { isDone: allDone(TOP_EDGES), addSteps: addCarousel },
+  { isDone: (s) => TOP_CORNERS.every((slot) => isCornerHome(s, slot)), addSteps: addSwap },
+  { isDone: isSolved, addSteps: addHeadstand },
 ]
-export const STAGE_COUNT = STAGE_DONE.length
+export const STAGE_COUNT = STAGES.length
 
 /** How many stages are done, from 0 to 8, however the cube is held. */
 export function stagesDone(state: State) {
   const upright = apply(state, toYellowTop(state))
-  const open = STAGE_DONE.findIndex((done) => !done(upright))
+  const open = STAGES.findIndex(({ isDone }) => !isDone(upright))
   return open < 0 ? STAGE_COUNT : open
 }
 
@@ -400,7 +405,7 @@ function addCarousel(plan: Plan) {
 }
 
 function addSwap(plan: Plan) {
-  const hold = firstThat(plan.state, TURNS, (s) => cornerHome(s, CORNER_UFR))
+  const hold = firstThat(plan.state, TURNS, (s) => isCornerHome(s, CORNER_UFR))
   if (!hold) {
     plan.add('swapNone', TRICKS.swap)
     return
@@ -429,10 +434,8 @@ function addHeadstand(plan: Plan) {
   plan.add('twistFinish', firstThat(plan.state, BOTTOM_TURNS, isSolved)!)
 }
 
-const STAGE_PLANS = [addPetal, addCross, addCorner, addMiddle, addYellowCross, addCarousel, addSwap, addHeadstand]
-
 /**
- * The next few steps: up to where one piece has found its place, or one trick is done.
+ * The next few steps.
  * Returns null when the cube is solved.
  */
 export function nextPlan(state: State): StagePlan | null {
@@ -444,7 +447,7 @@ export function nextPlan(state: State): StagePlan | null {
   if (stage < STAGE_COUNT - 1) {
     plan.add('yellowTop', toYellowTop(state))
   }
-  STAGE_PLANS[stage]!(plan)
+  STAGES[stage]!.addSteps(plan)
   return { stage, steps: plan.steps }
 }
 

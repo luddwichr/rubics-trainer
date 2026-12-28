@@ -6,9 +6,10 @@ import type { Move, State } from './cube.ts'
 import { Guide } from './guide.ts'
 import type { Hint, SavedGuide } from './guide.ts'
 import { LESSONS } from './lessons.ts'
+import { moveStrip, showMoves } from './pictures.ts'
 import { SAY, STEP_TEXTS, praiseText } from './texts.ts'
 import { trickCard } from './trick-card.ts'
-import { button, buttons, el, keepFocus, moveStrip, showMoves, speech, toolbar } from './ui.ts'
+import { button, buttons, el, keepFocus, speech, toolbar } from './ui.ts'
 import type { Child } from './ui.ts'
 import type { App } from './view.ts'
 
@@ -26,9 +27,9 @@ interface Options {
    * The mouse shows every single move, and a wrong one swings back.
    * Without it the user turns freely and asks for tips.
    */
-  always?: boolean
+  isGuided?: boolean
   /** Whether to show which stages are done */
-  path?: boolean
+  showsPath?: boolean
   /** Whether the user can open the card with the tricks of the current station */
   hasCard?: boolean
   /** What the mouse says without a tip */
@@ -64,7 +65,7 @@ export class Game {
     this.options = options
     this.start(options.state, options.saved)
     cube.canTurn = true
-    cube.accepts = options.always ? (move: Move) => this.guide.accepts(move) : null
+    cube.accepts = options.isGuided ? (move: Move) => this.guide.accepts(move) : null
     cube.onMove = (move) => this.record(move)
     cube.onWrongMove = () => {
       this.slipped = true
@@ -81,7 +82,7 @@ export class Game {
   start(state: State, saved?: SavedGuide) {
     this.history = []
     this.praise = []
-    this.showsTip = Boolean(this.options.always)
+    this.showsTip = Boolean(this.options.isGuided)
     this.slipped = false
     this.cardStage = null
     this.guide = saved ? Guide.restore(saved, state) : new Guide(state, this.options.goal)
@@ -95,14 +96,10 @@ export class Game {
     const { stage, finished, planNumber } = guide
     const followed = guide.accepts(move)
     guide.follow(move, this.cube.state)
-    this.slipped = false
-    this.praise = guide.stage > stage && !guide.finished ? [praiseText(LESSONS[stage]!.title)] : []
-    if (!this.options.always && followed && guide.planNumber !== planNumber) {
+    if (!this.options.isGuided && followed && guide.planNumber !== planNumber) {
       this.showsTip = false
     }
-    this.closeDoneCard()
-    this.options.onChange?.(this.cube.state, guide)
-    this.render()
+    this.showTurned(guide.stage > stage && !guide.finished ? [praiseText(LESSONS[stage]!.title)] : [])
     if (guide.finished && !finished) {
       this.options.onDone?.()
     }
@@ -125,12 +122,17 @@ export class Game {
     const { move, guide } = last
     if (await this.cube.play([inverse(move)], 260)) {
       this.guide = guide
-      this.slipped = false
-      this.praise = []
-      this.closeDoneCard()
-      this.options.onChange?.(this.cube.state, guide)
-      this.render()
+      this.showTurned([])
     }
+  }
+
+  /** After a turn was made or taken back */
+  showTurned(praise: string[]) {
+    this.slipped = false
+    this.praise = praise
+    this.closeDoneCard()
+    this.options.onChange?.(this.cube.state, this.guide)
+    this.render()
   }
 
   /** Mixes the cube as fast as a storm. */
@@ -178,7 +180,7 @@ export class Game {
     this.cube.point(hint ? { piece: hint.piece, arrow: guide.expected } : {})
     keepFocus(this.panel, () =>
       this.panel.replaceChildren(
-        this.options.path ? stagePath(guide.stage) : '',
+        this.options.showsPath ? stagePath(guide.stage) : '',
         this.cardStage === null ? speech(this.text) : trickCard(this.cardStage),
         hint ? moveStrip(hint.moves, hint.index) : '',
         guide.finished ? buttons(this.options.doneButtons()) : toolbar(this.turnButtons(hint)),

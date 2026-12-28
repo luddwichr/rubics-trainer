@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import { join } from 'node:path'
 import { defineConfig, transformWithOxc } from 'vite'
 import type { BuildOptions, Plugin } from 'vite'
-import { PORT } from './scripts/port.ts'
+import { DEV_PORT } from './scripts/port.ts'
 import { BASE_PATH } from './scripts/serve.ts'
 
 // The dev server adds inline styles, which the CSP blocks.
@@ -76,8 +76,7 @@ export default defineConfig(({ mode }) => ({
   // GitHub Pages serves the app from this sub-path, so a path that only works at the root also fails in development.
   base: BASE_PATH,
   define: VERSION_INFO,
-  // Not the port of scripts/serve.ts, because the service worker of a build would answer there.
-  server: { port: PORT + 1, strictPort: true },
+  server: { port: DEV_PORT, strictPort: true },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

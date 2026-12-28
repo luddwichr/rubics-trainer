@@ -14,7 +14,7 @@ const choice = (href: string, iconName: IconName, title: string, text?: string) 
 
 export function showHome({ cube, panel }: App) {
   cube.setState(STORM)
-  cube.spinning = true
+  cube.canSway = true
   panel.append(
     speech(SAY.hello),
     el(

@@ -246,37 +246,9 @@ main {
   /* The foot of the trunk in tree.svg */
   transform-origin: 50% 96.7%;
 }
-/* As big as the room of the butterfly, so that a shift in percent is a place in the stage, also after a resize */
-.butterfly-path {
-  --size: max(24px, 10cqmin);
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(100% - var(--size));
-  height: calc(100% - var(--size));
-  pointer-events: none;
-}
-.butterfly {
-  display: block;
-  width: var(--size);
-  height: var(--size);
-}
-.butterfly.left {
-  transform: scaleX(-1);
-}
-.wing {
-  transform-box: fill-box;
-  transform-origin: 100% 100%;
-}
 @media (prefers-reduced-motion: no-preference) {
   .tree {
     animation: breeze 9s ease-in-out infinite;
-  }
-  .wing {
-    animation: beat 1.8s ease-in-out infinite alternate;
-  }
-  .flying .wing {
-    animation-duration: 0.16s;
   }
 }
 /*
@@ -298,11 +270,6 @@ main {
   }
   82% {
     rotate: 0.7deg;
-  }
-}
-@keyframes beat {
-  to {
-    transform: scale(0.8, 0.25);
   }
 }
 #cube {
@@ -538,7 +505,7 @@ main {
   border-top-color: var(--paper);
 }
 /* The camera covers the picnic */
-.stage:has(.camera) :is(.raven, .raven-says, .tree, .butterfly-path) {
+.stage:has(.camera) :is(.raven, .raven-says, .tree) {
   display: none;
 }
 

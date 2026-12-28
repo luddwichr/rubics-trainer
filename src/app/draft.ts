@@ -1,7 +1,7 @@
 // The user's real cube while it comes into the app, from photos and painted fields.
 // It is always held with yellow on top and green in front, also when the cube on the page is turned.
 
-import { FACES, blankCube, sideOf } from './cube.ts'
+import { FACES, blankCube, faceOf, isMiddle, sideOf } from './cube.ts'
 import type { Color, State } from './cube.ts'
 import { findTilts, readColors, tiltSide } from './scan-colors.ts'
 import type { Rgb } from './scan-colors.ts'
@@ -22,8 +22,6 @@ export const blankDraft = (centers: readonly Color[]): Draft => ({
 
 export const isComplete = ({ state }: Draft) => !state.includes('x')
 export const isSideComplete = ({ state }: Draft, face: number) => !sideOf(state, face).includes('x')
-
-const faceOf = (sticker: number) => Math.floor(sticker / 9)
 
 export const paintSticker = (draft: Draft, sticker: number, color: Color): Draft => ({
   ...draft,
@@ -46,7 +44,7 @@ function straighten({ state, photos, painted }: Draft): Draft {
 export function addPhoto(draft: Draft, face: number, photo: readonly Rgb[]): Draft {
   const photos = draft.photos.with(face, photo)
   const painted = draft.painted.filter((i) => faceOf(i) !== face)
-  const known = draft.state.map((color, i) => (i % 9 === 4 || painted.includes(i) ? color : 'x'))
+  const known = draft.state.map((color, i) => (isMiddle(i) || painted.includes(i) ? color : 'x'))
   const samples = photos.flatMap((one): readonly (Rgb | null)[] => one ?? Array.from({ length: 9 }, () => null))
   return straighten({ state: readColors(samples, known), photos, painted })
 }

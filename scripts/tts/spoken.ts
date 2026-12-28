@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_CENTERS, COLORS, EDGES, FACES } from '../../src/app/cube.ts'
-import type { Problem } from '../../src/app/cube.ts'
 import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/app/lessons.ts'
+import type { Problem } from '../../src/app/problem.ts'
 import { RAVEN_TEXTS, SAY, STEP_TEXTS, nextText, praiseText, problemText, shotText } from '../../src/app/texts.ts'
 
 const problems: Problem[] = [

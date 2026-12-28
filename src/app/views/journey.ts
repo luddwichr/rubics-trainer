@@ -3,23 +3,13 @@
 import { Game } from '../game.ts'
 import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor } from '../lessons.ts'
 import type { Station } from '../lessons.ts'
+import { moveStrip, roofPictures, showMoves } from '../pictures.ts'
+import { Practice } from '../practice.ts'
 import { TRICK_PARTS } from '../solver.ts'
 import { forgetPlace, keepExercise, keepPage, placeIn, smilesWon, starsWon, winSmile, winStar } from '../store.ts'
 import type { Exercise } from '../store.ts'
 import { SAY, TRICK_NAMES } from '../texts.ts'
-import {
-  button,
-  confetti,
-  el,
-  icon,
-  keepFocus,
-  moveStrip,
-  roofPictures,
-  showMoves,
-  speech,
-  star,
-  toolbar,
-} from '../ui.ts'
+import { button, confetti, el, icon, keepFocus, speech, star, toolbar } from '../ui.ts'
 import type { App, Leave } from '../view.ts'
 
 const WITH_STAR: Station[] = [FIRST_MEETING, ...LESSONS]
@@ -60,7 +50,7 @@ export function showJourney({ cube, panel }: App) {
   const next = WITH_STAR.findIndex((_, i) => !won.includes(i))
   const all = next < 0
   cube.setState(STATIONS[all ? 0 : next]!.pages[0]!.cube)
-  cube.spinning = true
+  cube.canSway = true
   panel.append(
     speech(all ? SAY.journeyDone : won.length ? SAY.journeyGoOn : SAY.journeyStart),
     el(
@@ -86,32 +76,19 @@ export function showStation({ cube, panel, go }: App, number: number) {
   const { exercise, page: lastPage = 0 } = placeIn(number)
   const lastLabel = hasExercise(number) ? 'Jetzt du!' : number ? 'Fertig' : 'Weiter'
   let index = 0
-  let done = 0
-  const currentPage = () => pages[index]!
-  const nextMove = () => currentPage().moves?.[done]
-  const countMove = () => {
-    done++
-    render()
-  }
-  cube.accepts = (move) => nextMove() === move
-  cube.onMove = countMove
+  let practice: Practice
 
-  async function turn() {
-    const move = nextMove()
-    if (move && !cube.isBusy && (await cube.play([move]))) {
-      countMove()
-    }
-  }
-  function open(page: number) {
-    index = page
-    done = 0
+  function open(newIndex: number) {
+    index = newIndex
+    const page = pages[index]!
     if (!exercise) {
-      keepPage(number, page)
+      keepPage(number, index)
     }
     panel.scrollTop = 0
     cube.halt()
-    cube.setState(currentPage().cube)
-    cube.look(currentPage().fromBelow)
+    cube.setState(page.cube)
+    cube.look(page.fromBelow)
+    practice = new Practice(cube, page.moves ?? [], render)
     render()
   }
   function goBack() {
@@ -137,15 +114,17 @@ export function showStation({ cube, panel, go }: App, number: number) {
   }
 
   function render() {
-    const { text, moves = [], piece, stickers, pictures, trick } = currentPage()
-    const isTurning = done < moves.length
+    const { text, piece, stickers, pictures, trick } = pages[index]!
+    const { moves, done, next: nextMove, isFinished } = practice
     const isLast = index === pages.length - 1
-    const nextKind = isTurning ? 'plain' : moves.length ? 'main call' : 'main'
-    const next = button(isLast ? lastLabel : 'Weiter', goOn, { kind: nextKind, iconName: 'next' })
+    const doneKind = moves.length ? 'main call' : 'main'
+    const next = button(isLast ? lastLabel : 'Weiter', goOn, {
+      kind: isFinished ? doneKind : 'plain',
+      iconName: 'next',
+    })
     const words = speech(text, () => !moves.length && next.classList.add('call'))
     const turns = moves.length ? moveStrip(moves, done, trick && TRICK_PARTS[trick]) : ''
-    cube.canTurn = isTurning
-    cube.point({ piece, stickers, arrow: moves[done] })
+    cube.point({ piece, stickers, arrow: nextMove })
     keepFocus(panel, () =>
       panel.replaceChildren(
         pageDots(index, pages.length),
@@ -155,9 +134,9 @@ export function showStation({ cube, panel, go }: App, number: number) {
           : [words, pictures ? roofPictures(pictures) : '', turns]),
         toolbar(
           button('Zurück', goBack, { iconName: 'back' }),
-          isTurning
-            ? [button('Dreh!', turn, { kind: 'main', iconName: 'turn' }), next]
-            : [next, moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })],
+          isFinished
+            ? [next, moves.length > 0 && button('Noch einmal', () => open(index), { iconName: 'again' })]
+            : [button('Dreh!', () => practice.turn(), { kind: 'main', iconName: 'turn' }), next],
         ),
       ),
     )

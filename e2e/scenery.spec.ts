@@ -1,49 +1,13 @@
 import { RAVEN_TEXTS } from '../src/app/texts'
 import { expect, test } from './fixtures'
 
-test('the butterfly flies from one place to the next inside the stage, also after the device is turned', async ({
-  page,
-  app,
-  cube,
-  scenery,
-}) => {
-  await page.clock.install()
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await app.open()
-
-  async function flyInsideStage() {
-    const places = await scenery.followButterfly()
-    // The picture of the cube fills the stage.
-    const stage = (await cube.picture.boundingBox())!
-    const outside = places.filter(
-      ({ x, y, width, height }) =>
-        x < stage.x - 1 ||
-        y < stage.y - 1 ||
-        x + width > stage.x + stage.width + 1 ||
-        y + height > stage.y + stage.height + 1,
-    )
-    expect(outside).toEqual([])
-    return places
-  }
-
-  const places = await flyInsideStage()
-  const [first, last] = [places[0]!, places.at(-1)!]
-  expect(Math.hypot(last.x - first.x, last.y - first.y)).toBeGreaterThan(30)
-  await flyInsideStage()
-  await page.setViewportSize({ width: 390, height: 844 })
-  await flyInsideStage()
-})
-
-test('tree and butterfly only move when the device does not ask for less movement', async ({ page, app, scenery }) => {
-  await page.clock.install()
+test('the tree only moves when the device does not ask for less movement', async ({ page, app, scenery }) => {
   await app.open() // the fixtures ask for less movement
-  await expect(scenery.butterfly).toBeVisible()
-  await scenery.skipRest()
+  await expect(scenery.tree).toBeVisible()
   expect(await scenery.movement()).toBe('still')
   // The setting can change while the app is open.
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect.poll(scenery.treeMovement).toBe('forever')
-  await scenery.followButterfly()
 })
 
 test('the raven says a sentence, aloud and in a bubble that goes away by itself or with the view', async ({

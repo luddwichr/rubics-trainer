@@ -55,7 +55,7 @@ function centersChoice(onChoice: (centers: readonly Color[]) => void) {
 
 export function showSettings({ cube, panel }: App) {
   cube.setState(solvedCube(myCenters()))
-  cube.spinning = true
+  cube.canSway = true
 
   const status = el('p', { tabindex: '-1' })
   const actions = buttons()

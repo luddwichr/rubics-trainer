@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { B, CENTERS, COLORS, D, F, FACES, L, R, U, sideOf } from '../src/app/cube.ts'
+import { B, CENTERS, COLORS, D, F, FACES, L, R, U, isMiddle, sideOf } from '../src/app/cube.ts'
 import type { Color } from '../src/app/cube.ts'
 import { addPhoto, blankDraft, isComplete, isSideComplete, paintSticker } from '../src/app/draft.ts'
 import type { Draft } from '../src/app/draft.ts'
@@ -19,7 +19,7 @@ const paintAll = (draft: Draft, stickers: readonly number[], color: (sticker: nu
   stickers.reduce((now, i) => paintSticker(now, i, color(i)), draft)
 const anotherColor = (color: Color) => COLORS.find((c) => c !== color)!
 /** All stickers of a side but the middle */
-const fieldsOf = (face: number) => sideOf([...STATE.keys()], face).filter((i) => i % 9 !== 4)
+const fieldsOf = (face: number) => sideOf([...STATE.keys()], face).filter((i) => !isMiddle(i))
 const countOf = (draft: Draft, color: Color) => draft.state.filter((c) => c === color).length
 
 describe('photos of a cube', () => {

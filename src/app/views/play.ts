@@ -23,7 +23,7 @@ export function showPlay({ cube, panel }: App): Leave {
     {
       state: saved?.state ?? SOLVED,
       saved: saved?.guide,
-      path: true,
+      showsPath: true,
       hasCard: true,
       idleText: ({ stage }) => {
         const { title, goal } = LESSONS[stage]!

@@ -2,8 +2,9 @@
 // Light, shadow and camera change every color, so nothing is fixed: the middle of each side shows how its color looks
 // today, and no color appears more than nine times.
 
-import { COLORS, FACES, center, findProblem, isRealCube, sideOf, vector } from './cube.ts'
+import { COLORS, FACES, center, isMiddle, sideOf, vector } from './cube.ts'
 import type { Color, State, Vector } from './cube.ts'
+import { findProblem, isRealCube } from './problem.ts'
 
 /** Red, green and blue, from 0 to 255 */
 export type Rgb = Vector
@@ -127,8 +128,6 @@ function improveBySwapping(choice: readonly number[], { open, cost }: Task) {
   }
   return result
 }
-
-const isMiddle = (i: number) => i % 9 === 4
 
 /** How many more stickers can get each color. None, if the user has painted a color too often. */
 const freeColors = (known: State) => COLORS.map((color) => Math.max(0, 9 - known.filter((c) => c === color).length))

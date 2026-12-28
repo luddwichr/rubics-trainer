@@ -53,6 +53,13 @@ function startWorker({ caches, fetch, skipWaiting }: Browser) {
   return listeners
 }
 
+/** Tells the worker about an event, and waits until it has done its work. */
+async function finish(listener: Extendable) {
+  let done: Promise<unknown> | undefined
+  listener({ waitUntil: (promise) => (done = promise) })
+  await done
+}
+
 /**
  * Asks the worker for a file, like the page does.
  * The answer is undefined when the worker leaves the request to the browser.
@@ -75,9 +82,7 @@ const noNetwork = async () => Promise.reject(new Error('offline'))
 test('stores the page and all files, and asks the server for each one instead of the cache of the browser', async () => {
   const stored: Request[] = []
   const cache = { addAll: async (requests: Request[]) => stored.push(...requests) }
-  let done: Promise<unknown> | undefined
-  startWorker({ caches: { open: async () => cache } }).install({ waitUntil: (promise) => (done = promise) })
-  await done
+  await finish(startWorker({ caches: { open: async () => cache } }).install)
   assert.deepEqual(
     stored.map(({ url }) => url.replace(SCOPE, '')),
     ['', 'app.css', 'mouse.svg'],
@@ -91,11 +96,7 @@ test('waits until the app is closed instead of taking over from the old version'
   let skipped = false
   const skipWaiting = async () => (skipped = true)
   const cache = { addAll: async () => {} }
-  let done: Promise<unknown> | undefined
-  startWorker({ caches: { open: async () => cache }, skipWaiting }).install({
-    waitUntil: (promise) => (done = promise),
-  })
-  await done
+  await finish(startWorker({ caches: { open: async () => cache }, skipWaiting }).install)
   assert.equal(skipped, false)
 })
 
@@ -144,8 +145,6 @@ test('deletes old copies of the app, but neither the recordings nor the caches o
     keys: async () => [...names],
     delete: async (name: string) => names.delete(name),
   }
-  let done: Promise<unknown> | undefined
-  startWorker({ caches }).activate({ waitUntil: (promise) => (done = promise) })
-  await done
+  await finish(startWorker({ caches }).activate)
   assert.deepEqual([...names], ['wuerfelmaus-new', 'wuerfelmaus-audio', 'other-app'])
 })

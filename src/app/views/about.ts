@@ -55,7 +55,7 @@ function copyData() {
 
 export function showAbout({ cube, panel }: App) {
   cube.setState(SOLVED)
-  cube.spinning = true
+  cube.canSway = true
   const buildTime = new Date(import.meta.env.BUILD_TIME).toLocaleString('de-DE', {
     dateStyle: 'long',
     timeStyle: 'short',

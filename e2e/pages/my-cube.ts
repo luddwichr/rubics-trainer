@@ -1,8 +1,7 @@
 import { expect } from '@playwright/test'
 import type { ElementHandle } from '@playwright/test'
-import { COLORS, F, apply, center, followArrow, solvedCube } from '../../src/app/cube'
+import { COLORS, F, sideOf } from '../../src/app/cube'
 import type { Color, State } from '../../src/app/cube'
-import { COLOR_NAMES } from '../../src/app/texts'
 import { SHOWN, STICKER } from '../support/fake-camera'
 import type { FakeCamera } from '../support/fake-camera'
 import { Turns } from './turns'
@@ -57,7 +56,7 @@ export class MyCube extends Turns {
 
   /** Paints the front side like the one of this cube, with the keyboard. The middle has its color already. */
   async paintFront(state: State) {
-    const front = state.slice(F * 9, F * 9 + 9)
+    const front = sideOf(state, F)
     // The first key only shows the mark, on the top left square. The others lead around the middle.
     const way = [
       ['ArrowRight', 0],
@@ -71,56 +70,7 @@ export class MyCube extends Turns {
     ] as const
     for (const [arrow, square] of way) {
       await this.page.keyboard.press(arrow)
-      await this.page.keyboard.press(String('ywgobr'.indexOf(front[square]!) + 1))
-    }
-  }
-
-  /** Paints every side of a solved cube with these middles, with the keyboard. */
-  async paintSolved(centers: readonly Color[]) {
-    const around = new Map([
-      [0, 'ArrowRight'],
-      [1, 'ArrowRight'],
-      [2, 'ArrowDown'],
-      [5, 'ArrowDown'],
-      [8, 'ArrowLeft'],
-      [7, 'ArrowLeft'],
-      [6, 'ArrowUp'],
-      [3, 'ArrowUp'],
-    ])
-    let state: State = solvedCube(centers)
-    let sticker = F * 9
-    const press = async (arrow: string) => {
-      const next = followArrow(sticker, arrow)!
-      await this.page.keyboard.press(arrow)
-      sticker = next.sticker
-      state = next.turn ? apply(state, [next.turn]) : state
-      return next.turn !== null
-    }
-    const pressUntilTurned = async (arrow: string) => {
-      let isTurned = false
-      while (!isTurned) {
-        isTurned = await press(arrow)
-      }
-    }
-    // The first key only shows the mark.
-    await this.page.keyboard.press('ArrowRight')
-    for (const wayOn of ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', null]) {
-      const color = center(state, F) as Color
-      const key = String(COLORS.indexOf(color) + 1)
-      const button = this.color(COLOR_NAMES[color])
-      // Keys do not count while the cube is still turning.
-      await expect(async () => {
-        await this.page.keyboard.press(key)
-        await expect(button).toHaveText('2', { timeout: 300 })
-      }).toPass()
-      for (let i = 0; i < 7; i++) {
-        await press(around.get(sticker - F * 9)!)
-        await this.page.keyboard.press(key)
-      }
-      await expect(button).toHaveText('9')
-      if (wayOn) {
-        await pressUntilTurned(wayOn)
-      }
+      await this.page.keyboard.press(String(COLORS.indexOf(front[square] as Color) + 1))
     }
   }
 

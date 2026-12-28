@@ -3,10 +3,12 @@
 import type { CubeView } from '../cube-view.ts'
 import { LESSONS, helpPage, trickPages } from '../lessons.ts'
 import type { Example, Lesson } from '../lessons.ts'
+import { cubePicture, moveStrip, roofPictures } from '../pictures.ts'
+import { Practice } from '../practice.ts'
 import { TRICK_PARTS } from '../solver.ts'
 import { TRICK_NAMES } from '../texts.ts'
 import { trickStrip } from '../trick-card.ts'
-import { button, buttons, cubePicture, el, keepFocus, moveStrip, roofPictures } from '../ui.ts'
+import { button, buttons, el, keepFocus } from '../ui.ts'
 import type { Child } from '../ui.ts'
 import type { App } from '../view.ts'
 
@@ -14,16 +16,11 @@ import type { App } from '../view.ts'
 const LATE_TAP = 700
 
 /**
- * Lets the user try one example at a time on the cube.
+ * Lets the user try the examples of the sheet on the cube, one at a time.
  * Returns a function that builds the part of the sheet for an example, with the content that is always there.
  */
-function trials(cube: CubeView) {
+function makeTrials(cube: CubeView) {
   let closeOpenOne: (() => void) | null = null
-
-  function rest() {
-    cube.reset()
-    cube.spinning = true
-  }
 
   return (
     name: string,
@@ -32,26 +29,24 @@ function trials(cube: CubeView) {
   ) => {
     const trial = el('div', { class: 'trial no-print' })
     const example = el('div', { class: 'example' }, content, trial)
-    let done = 0
+    let practice: Practice
     let lastTurn = 0
 
     const show = (...children: Node[]) => keepFocus(trial, () => trial.replaceChildren(...children))
 
     function showClosed() {
-      const open = button('Ausprobieren', () => begin(), { iconName: 'turn' })
+      const open = button('Ausprobieren', begin, { iconName: 'turn' })
       open.setAttribute('aria-label', `Ausprobieren: ${name}`)
       show(buttons(open))
     }
     function showOpen() {
-      const isTurning = done < moves.length
-      cube.canTurn = isTurning
-      cube.point({ piece, arrow: moves[done] })
+      cube.point({ piece, arrow: practice.next })
       show(
-        moveStrip(moves, done, trick && TRICK_PARTS[trick]),
+        moveStrip(moves, practice.done, trick && TRICK_PARTS[trick]),
         buttons(
-          isTurning
-            ? button('Dreh!', turn, { kind: 'main', iconName: 'turn' })
-            : button('Noch einmal', again, { kind: 'main', iconName: 'again' }),
+          practice.isFinished
+            ? button('Noch einmal', again, { kind: 'main', iconName: 'again' })
+            : button('Dreh!', () => practice.turn(), { kind: 'main', iconName: 'turn' }),
           button('Schließen', close),
         ),
       )
@@ -60,21 +55,17 @@ function trials(cube: CubeView) {
     function begin() {
       closeOpenOne?.()
       closeOpenOne = close
-      done = 0
       cube.halt()
-      cube.spinning = false
+      cube.canSway = false
       cube.setState(start)
       cube.look()
-      cube.accepts = (move) => moves[done] === move
-      cube.onMove = goOn
+      practice = new Practice(cube, moves, () => {
+        lastTurn = performance.now()
+        showOpen()
+      })
       example.classList.add('trying')
       showOpen()
       trial.scrollIntoView({ block: 'nearest' })
-    }
-    function goOn() {
-      done++
-      lastTurn = performance.now()
-      showOpen()
     }
     /** The button is where "Dreh!" was, so one quick tap too many must not start over. */
     function again() {
@@ -82,15 +73,10 @@ function trials(cube: CubeView) {
         begin()
       }
     }
-    async function turn() {
-      const move = moves[done]
-      if (move && !cube.isBusy && (await cube.play([move]))) {
-        goOn()
-      }
-    }
     function close() {
       closeOpenOne = null
-      rest()
+      cube.reset()
+      cube.canSway = true
       example.classList.remove('trying')
       showClosed()
       trial.scrollIntoView({ block: 'nearest' })
@@ -100,11 +86,9 @@ function trials(cube: CubeView) {
     return example
   }
 }
+type MakeTrial = ReturnType<typeof makeTrials>
 
-function shortcutPart(
-  { title, summary, pages, sheetPage }: NonNullable<Lesson['shortcut']>,
-  example: ReturnType<typeof trials>,
-) {
+function shortcutPart({ title, summary, pages, sheetPage }: NonNullable<Lesson['shortcut']>, makeTrial: MakeTrial) {
   const page = pages[sheetPage]!
   const trick = page.trick!
   return el(
@@ -112,13 +96,54 @@ function shortcutPart(
     { class: 'shortcut' },
     el('h3', {}, TRICK_NAMES[trick]),
     el('p', {}, summary),
-    example(`${title}, ${TRICK_NAMES[trick]}`, page, trickStrip(trick)),
+    makeTrial(`${title}, ${TRICK_NAMES[trick]}`, page, trickStrip(trick)),
+  )
+}
+
+const helpPart = (lesson: Lesson, help: string, makeTrial: MakeTrial) =>
+  el(
+    'div',
+    { class: 'help' },
+    makeTrial(
+      `${lesson.title}, Klappt es nicht?`,
+      helpPage(lesson),
+      el('h3', {}, 'Klappt es nicht?'),
+      el('p', {}, help),
+    ),
+  )
+
+function lessonPart(lesson: Lesson, number: number, makeTrial: MakeTrial) {
+  const { title, summary, example, help, shortcut, pages, sheetPage } = lesson
+  const { cube, piece, pictures } = pages[sheetPage]!
+  return el(
+    'li',
+    {},
+    el(
+      'div',
+      { class: 'hold' },
+      cubePicture(cube, piece),
+      el(
+        'div',
+        { class: 'hold-text' },
+        el('h2', {}, `${number}. ${title}`),
+        summary.map((text) => el('p', {}, text)),
+      ),
+      pictures && roofPictures(pictures),
+    ),
+    example && makeTrial(title, example),
+    trickPages(lesson).map((page) => {
+      const trickName = TRICK_NAMES[page.trick]
+      const name = trickName === title ? title : `${title}, ${trickName}`
+      return [el('h3', {}, trickName), makeTrial(name, page, trickStrip(page.trick))]
+    }),
+    shortcut && shortcutPart(shortcut, makeTrial),
+    help && helpPart(lesson, help, makeTrial),
   )
 }
 
 export function showCheatsheet({ cube, panel }: App) {
-  cube.spinning = true
-  const example = trials(cube)
+  cube.canSway = true
+  const makeTrial = makeTrials(cube)
   panel.append(
     el(
       'p',
@@ -133,43 +158,7 @@ export function showCheatsheet({ cube, panel }: App) {
     el(
       'ol',
       { class: 'sheet' },
-      LESSONS.map((lesson, i) => {
-        const { title, summary, help, shortcut, pages, sheetPage } = lesson
-        const { cube: state, piece, pictures } = pages[sheetPage]!
-        return el(
-          'li',
-          {},
-          el(
-            'div',
-            { class: 'hold' },
-            cubePicture(state, piece),
-            el(
-              'div',
-              { class: 'hold-text' },
-              el('h2', {}, `${i + 1}. ${title}`),
-              summary.map((text) => el('p', {}, text)),
-            ),
-            pictures && roofPictures(pictures),
-          ),
-          lesson.example && example(title, lesson.example),
-          trickPages(lesson).map((page) => [
-            el('h3', {}, TRICK_NAMES[page.trick]),
-            example([...new Set([title, TRICK_NAMES[page.trick]])].join(', '), page, trickStrip(page.trick)),
-          ]),
-          shortcut && shortcutPart(shortcut, example),
-          help &&
-            el(
-              'div',
-              { class: 'help' },
-              example(
-                `${title}, Klappt es nicht?`,
-                helpPage(lesson),
-                el('h3', {}, 'Klappt es nicht?'),
-                el('p', {}, help),
-              ),
-            ),
-        )
-      }),
+      LESSONS.map((lesson, i) => lessonPart(lesson, i + 1, makeTrial)),
     ),
   )
 }

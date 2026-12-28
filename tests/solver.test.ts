@@ -10,7 +10,6 @@ import {
   center,
   colorsOf,
   findPiece,
-  findProblem,
   homeColor,
   inverseAll,
   isSolved,
@@ -21,6 +20,7 @@ import {
   solvedCube,
 } from '../src/app/cube.ts'
 import type { Piece, Slot, State } from '../src/app/cube.ts'
+import { findProblem } from '../src/app/problem.ts'
 import { TRICKS, nextPlan, solve, stagesDone } from '../src/app/solver.ts'
 import type { Step } from '../src/app/solver.ts'
 import type { StepText } from '../src/app/texts.ts'

@@ -1,13 +1,9 @@
 import { once } from 'node:events'
 import { createServer } from 'node:net'
-import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { portOf } from './port.ts'
+import { E2E_LOCK_PORT } from './port.ts'
 
 const HOST = '127.0.0.1'
-// Next to the ports of the app, the dev server and the coverage.
-// PORT does not fit, because the coverage changes it but shares test-results/ with the other runs.
-const LOCK_PORT = portOf(join(import.meta.dirname, '..')) + 3
 const LONGEST_WAIT = 180_000
 // The processes that Playwright starts load its config again, and inherit this.
 const LOCKED = 'E2E_LOCKED'
@@ -51,7 +47,7 @@ export async function lock(port: number, longestWait: number) {
 /** Runs in the same checkout would replace the build, the server and the results of each other. */
 export async function lockE2e() {
   if (!process.env[LOCKED]) {
-    await lock(LOCK_PORT, LONGEST_WAIT)
+    await lock(E2E_LOCK_PORT, LONGEST_WAIT)
     process.env[LOCKED] = 'true'
   }
 }

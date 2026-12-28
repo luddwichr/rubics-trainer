@@ -15,7 +15,7 @@ A mistake here can keep users on an old version.
 Recommendation: do not do this for now.
 
 - The runtime added 5.7 KB gzipped in a very small example.
-- The views, `ui.ts` and parts of `game.ts` would have to be written anew.
+- The views, `ui.ts`, `pictures.ts` and parts of `game.ts` would have to be written anew.
 - The views are only about 32 of 180 KB of the source.
   The renderer, the solver and the speech gain nothing from it.
 - Solid builds its templates with `innerHTML`, and a fixed `style` attribute in them would probably violate the CSP.
@@ -98,14 +98,14 @@ To confirm the gain, compare the battery use of the app in the settings of the p
    Suspend it when the app is hidden and when nothing is being read.
    When the user comes back, Pippa goes on where she stopped.
 2. **Turn off the camera while the app is hidden.**
-   The scan in `src/app/views/my-cube.ts` keeps the camera and the timer for the colors, and relies on the phone to
-   stop the camera.
-   `comeBack` already starts the camera again.
+   `src/app/live-camera.ts` keeps the camera, and relies on the phone to stop it.
+   The scan in `src/app/views/my-cube.ts` keeps the timer for the colors.
+   `comeBack` in `src/app/live-camera.ts` already starts the camera again.
 3. **Draw the slow movements of the cube about 30 times per second.**
    The swaying, the glow and the arrow are drawn with every refresh of the screen, which is up to 120 times per second.
    Turns and swipes stay at full speed.
    The swaying may look less smooth, so this needs a look on a phone.
-4. **Let the tree and the butterfly rest** after about 30 seconds without a touch, until the next one.
-   They need little processor time, but they keep the screen refreshing while the cube stands still.
+4. **Let the tree rest** after about 30 seconds without a touch, until the next one.
+   It needs little processor time, but it keeps the screen refreshing while the cube stands still.
    This changes the look, so it still needs a decision.
    Recommendation: only do it if the other steps are not enough.

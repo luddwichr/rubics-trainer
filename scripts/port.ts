@@ -13,7 +13,7 @@ function isLinkedWorktree(root: string): boolean {
 }
 
 /**
- * Each worktree gets a fixed port, because Playwright would otherwise test the server of another one.
+ * Each worktree gets fixed ports, because Playwright would otherwise test the server of another one.
  * Two worktrees share a port only by a rare chance.
  */
 export function portOf(root: string): number {
@@ -24,4 +24,15 @@ export function portOf(root: string): number {
   return FIRST_WORKTREE_PORT + (hash % WORKTREE_PORTS)
 }
 
-export const PORT = Number(process.env['PORT'] ?? portOf(join(import.meta.dirname, '..')))
+const CHECKOUT_PORT = portOf(join(import.meta.dirname, '..'))
+const CHOSEN_PORT = process.env['PORT']
+
+/** For `npm run serve`, which serves dist/ */
+export const PORT = Number(CHOSEN_PORT ?? CHECKOUT_PORT)
+// Not the port above, because the service worker of a build would answer there.
+export const DEV_PORT = PORT + 1
+// A server that already runs for the e2e tests has another build.
+export const COVERAGE_PORT = PORT + 2
+// The coverage chooses another port, but shares test-results/ with the other runs, so the lock ignores the choice.
+export const E2E_LOCK_PORT = CHECKOUT_PORT + 3
+export const E2E_PORT = CHOSEN_PORT ? PORT : PORT + 4
