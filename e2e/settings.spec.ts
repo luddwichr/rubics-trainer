@@ -1,4 +1,4 @@
-import { SAY } from '../test-data/app'
+import { SAY } from '../src/app/texts'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { expect, test } from './fixtures'
 import { recordingOf } from './support/sound'

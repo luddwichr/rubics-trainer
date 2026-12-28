@@ -1,0 +1,77 @@
+// Remembers settings, stars, unfinished cubes and the place in the lessons in the browser.
+// Without storage, for example in a private window, the app still works, but forgets everything on a reload.
+
+import type { State } from './cube.ts'
+import type { SavedGuide } from './guide.ts'
+
+export interface SavedCube {
+  state: State
+  guide?: SavedGuide | undefined
+}
+export interface Exercise extends SavedCube {
+  usedTip?: boolean
+}
+interface Place {
+  page?: number
+  exercise?: Exercise
+}
+interface Stored {
+  readsAloud: boolean
+  stars: number[]
+  smiles: number[]
+  place: (Place & { station: number }) | null
+  /** The cube of "Spielen" */
+  play: SavedCube
+  /** The user's real cube */
+  mine: SavedCube | null
+}
+
+const KEY = 'wuerfelmaus'
+
+let unsaved: Partial<Stored> | null = null // everything, once the browser refuses to store it
+
+function read(): Partial<Stored> {
+  if (unsaved) {
+    return unsaved
+  }
+  try {
+    return (JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Stored> | null) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+export const load = <Name extends keyof Stored>(name: Name) => read()[name] ?? undefined
+
+export function save<Name extends keyof Stored>(name: Name, value: Stored[Name]) {
+  const all = { ...read(), [name]: value }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(all))
+    unsaved = null
+  } catch {
+    unsaved = all
+  }
+}
+
+export const readsAloud = () => load('readsAloud') ?? true
+export const setReadsAloud = (on: boolean) => save('readsAloud', on)
+
+export const starsWon = () => load('stars') ?? []
+/** The stations whose exercise was won without a tip */
+export const smilesWon = () => load('smiles') ?? []
+export function clearStars() {
+  save('stars', [])
+  save('smiles', [])
+}
+const addTo = (name: 'stars' | 'smiles', number: number) => save(name, [...new Set([...(load(name) ?? []), number])])
+export const winStar = (number: number) => addTo('stars', number)
+export const winSmile = (number: number) => addTo('smiles', number)
+
+/** Where the user stopped in a station: on a page or in the exercise. Only the station opened last has a place. */
+export function placeIn(station: number): Place {
+  const place = load('place')
+  return place?.station === station ? place : {}
+}
+export const keepPage = (station: number, page: number) => save('place', { station, page })
+export const keepExercise = (station: number, exercise: Exercise) => save('place', { station, exercise })
+export const forgetPlace = () => save('place', null)

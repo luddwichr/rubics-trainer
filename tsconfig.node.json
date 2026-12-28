@@ -1,0 +1,10 @@
+{
+  // Runs in Node, so the globals of the page are errors.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "lib": ["ES2025"],
+    "types": ["node"]
+  },
+  "include": ["scripts/**/*.ts", ".claude/*.ts", "*.config.ts"]
+}

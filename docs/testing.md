@@ -24,7 +24,6 @@
   It may wait with `expect`, but what a test proves stays in the spec.
 - `StoredData.seed()` stores data before the first page opens, which saves a page load.
 - Cubes that several tests use are in `test-data/cubes.ts`, for unit tests and e2e tests.
-  Import the modules of the app through `test-data/app.ts`, which adds the types.
 - Use web-first assertions and no fixed waits.
 - Every e2e test fails when the browser console shows a message (`e2e/fixtures.ts`).
   When a test provokes a message, allow just this one with `expectedMessage`.

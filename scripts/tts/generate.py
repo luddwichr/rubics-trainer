@@ -90,11 +90,11 @@ def main() -> None:
     for file in AUDIO.iterdir():
         if file.name not in clips.values():
             file.unlink()
-    module = ROOT / 'src' / 'js' / 'clips.js'
+    module = ROOT / 'src' / 'app' / 'clips.ts'
     module.write_text(
         '// The recording of every text of the mouse and the raven.'
         ' Made by scripts/tts/generate.py, do not change it by hand.\n\n'
-        f'export const CLIPS = {json.dumps(clips, ensure_ascii=False)}\n'
+        f'export const CLIPS: Record<string, string> = {json.dumps(clips, ensure_ascii=False)}\n'
     )
     subprocess.run(['npx', 'oxfmt', module], cwd=ROOT, check=True)
 

@@ -4,35 +4,29 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-// @ts-expect-error The app is plain JavaScript without types.
-import { COLORS } from '../../src/js/cube.js'
-// @ts-expect-error
-import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/js/lessons.js'
-// @ts-expect-error
-import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../src/js/texts.js'
+import { COLORS } from '../../src/app/cube.ts'
+import type { Problem } from '../../src/app/cube.ts'
+import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/app/lessons.ts'
+import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../src/app/texts.ts'
 
-type Lesson = { title: string; goal: string; pages: { text: string }[] }
-const lessons: Lesson[] = LESSONS
-const problems = [
+const problems: Problem[] = [
   { kind: 'empty' },
   { kind: 'piece' },
   { kind: 'twist' },
-  ...COLORS.flatMap((color: string) => [8, 10].map((count) => ({ kind: 'count', color, count }))),
+  ...COLORS.flatMap((color) => [8, 10].map((count) => ({ kind: 'count' as const, color, count }))),
 ]
 
-const MOUSE_TEXTS = new Set<string>([
-  ...Object.values<string>(SAY),
-  ...[FIRST_MEETING, ...lessons, SHORTCUT].flatMap(({ pages }: Pick<Lesson, 'pages'>) => pages.map(({ text }) => text)),
-  ...lessons.map(({ goal }) => goal),
-  ...lessons.map(({ title }) => nextText(title)),
+const MOUSE_TEXTS = new Set([
+  ...Object.values(SAY),
+  ...[FIRST_MEETING, ...LESSONS, SHORTCUT].flatMap(({ pages }) => pages.map(({ text }) => text)),
+  ...LESSONS.map(({ goal }) => goal),
+  ...LESSONS.map(({ title }) => nextText(title)),
   // After the last stage the cube is finished, and the mouse says something else.
-  ...lessons.slice(0, -1).map(({ title }) => praiseText(title)),
-  ...Object.values<string>(STEP_TEXTS),
-  ...Object.values<string>(SHOT_TEXTS),
+  ...LESSONS.slice(0, -1).map(({ title }) => praiseText(title)),
+  ...Object.values(STEP_TEXTS),
+  ...Object.values(SHOT_TEXTS),
   ...problems.map(problemText),
 ])
-
-export const ravenTexts: string[] = RAVEN_TEXTS
 
 const read = (file: string) => readFileSync(join(import.meta.dirname, file))
 const {
@@ -64,11 +58,11 @@ function clipsOf(texts: Iterable<string>, speaker: typeof voice, sample: string)
 
 export const CLIPS: Record<string, string> = Object.fromEntries([
   ...clipsOf(MOUSE_TEXTS, voice, hashOf('voice.wav')),
-  ...clipsOf(ravenTexts, { ...voice, sampleText: ravenSampleText }, hashOf('raven.wav')),
+  ...clipsOf(RAVEN_TEXTS, { ...voice, sampleText: ravenSampleText }, hashOf('raven.wav')),
 ])
 export const unknownRetakes = Object.keys(retakes).filter((text) => !(text in CLIPS))
 
 if (import.meta.main) {
   const pronouncedTexts = Object.fromEntries(Object.keys(CLIPS).map((text) => [text, pronounced(text)]))
-  console.log(JSON.stringify({ clips: CLIPS, ravenTexts, pronouncedTexts }))
+  console.log(JSON.stringify({ clips: CLIPS, ravenTexts: RAVEN_TEXTS, pronouncedTexts }))
 }

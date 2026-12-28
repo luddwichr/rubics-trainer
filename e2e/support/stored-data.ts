@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { State } from '../../test-data/app'
+import type { State } from '../../src/app/cube'
 
 export const KEY = 'wuerfelmaus'
 

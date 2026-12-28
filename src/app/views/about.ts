@@ -1,0 +1,98 @@
+// For grown-ups: what the app does, how to install it, and how it was made.
+// The mouse does not speak here.
+
+import { SOLVED } from '../cube.ts'
+import { KEY_MOVES, keyOf } from '../game.ts'
+import { MOVE_TEXTS } from '../texts.ts'
+import { buttons, el, icon, linkButton } from '../ui.ts'
+import type { Child } from '../ui.ts'
+import type { App } from '../view.ts'
+
+const GUIDE_WIKIBOOKS = 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'
+const GUIDE_CUBESOLVE = 'https://cubesolve.com/wie-man-einen-zauberwurfel-rubiks-cube-lost-de/'
+const GUIDE_RUWIX = 'https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/'
+const REPOSITORY = 'https://github.com/luddwichr/rubics-trainer'
+const INSTALL_CHROME = 'https://support.google.com/chrome/answer/9658361?hl=de&co=GENIE.Platform%3DAndroid'
+const INSTALL_FIREFOX = 'https://support.mozilla.org/de/kb/verwendung-von%20web-apps-in-firefox-fur-android'
+const INSTALL_IPHONE = 'https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios'
+
+const linkOut = (text: string, href: string) => linkButton(text, href, { target: '_blank', rel: 'noopener' })
+
+/** A part that only shows its title until the user opens it */
+const entry = (title: string, ...content: Child[]) =>
+  el(
+    'details',
+    {},
+    el('summary', {}, icon('next'), el('h2', {}, title)),
+    el('div', { class: 'about-content' }, content),
+  )
+
+export function showAbout({ cube, panel }: App) {
+  cube.setState(SOLVED)
+  cube.spinning = true
+  const buildTime = new Date(import.meta.env.BUILD_TIME).toLocaleString('de-DE', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  })
+  panel.append(
+    el(
+      'section',
+      { class: 'about' },
+      el(
+        'p',
+        {},
+        'Mit der Würfelmaus lernen Kinder Schritt für Schritt, den Zauberwürfel zu lösen. Kinder können üben, frei spielen oder den eigenen Würfel mit der Kamera einlesen.',
+      ),
+      entry(
+        'Andere Anleitungen',
+        el('p', {}, 'Auch diese Seiten erklären, wie du den Zauberwürfel löst:'),
+        buttons(
+          linkOut('Wikibooks', GUIDE_WIKIBOOKS),
+          linkOut('CubeSolve', GUIDE_CUBESOLVE),
+          linkOut('Ruwix (Englisch)', GUIDE_RUWIX),
+        ),
+      ),
+      entry(
+        'Ohne Internet',
+        el(
+          'p',
+          {},
+          'Nach dem ersten Besuch funktioniert die App auch ohne Internet. Die Bilder der Kamera bleiben auf dem Gerät.',
+        ),
+      ),
+      entry(
+        'Auf dem Startbildschirm',
+        el(
+          'p',
+          {},
+          'Du kannst die Würfelmaus auf den Startbildschirm legen. Dann startet die Würfelmaus wie jede andere App. Die Anleitungen zeigen, wie das geht.',
+        ),
+        buttons(
+          linkOut('Android mit Chrome', INSTALL_CHROME),
+          linkOut('Android mit Firefox', INSTALL_FIREFOX),
+          linkOut('iPhone mit Safari', INSTALL_IPHONE),
+        ),
+      ),
+      entry(
+        'Mit der Tastatur',
+        el('p', {}, 'Beim Spielen und Üben drehen diese Tasten den Würfel:'),
+        el(
+          'ul',
+          { class: 'keys' },
+          KEY_MOVES.map((move) => el('li', {}, el('kbd', {}, keyOf(move)), ` ${MOVE_TEXTS[move]}`)),
+        ),
+        el('p', {}, 'Mit der Umschalttaste geht es andersherum.'),
+      ),
+      entry(
+        'Mit KI gemacht',
+        el(
+          'p',
+          {},
+          'Die Stimmen hat das Sprachmodell Qwen3-TTS (1.7B) auf einem eigenen Rechner erzeugt. Auch ein Großteil des Codes ist mit KI entstanden.',
+        ),
+        buttons(linkOut('Quelltext auf GitHub', REPOSITORY)),
+      ),
+      entry('Version', el('p', {}, `Erstellt am ${buildTime} Uhr`), el('p', {}, `Commit: ${import.meta.env.COMMIT}`)),
+    ),
+  )
+}

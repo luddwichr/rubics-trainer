@@ -2,7 +2,7 @@
 
 A trainer for children who want to solve the magic cube (3×3).
 Pippa the mouse explains it in simple German, with pictures and a 3D cube to try everything on.
-The app is plain HTML, CSS and JavaScript modules, without runtime dependencies, framework or backend.
+The app is plain HTML, CSS and TypeScript modules, without runtime dependencies, framework or backend.
 [Vite](https://vite.dev/) bundles it.
 
 ## Features

@@ -1,4 +1,5 @@
-import { apply, solve } from '../test-data/app'
+import { apply } from '../src/app/cube'
+import { solve } from '../src/app/solver'
 import { FLOWER_ONE_TURN_AWAY, almostDone } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { expect, test } from './fixtures'

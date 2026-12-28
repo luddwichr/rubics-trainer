@@ -5,19 +5,19 @@ A trainer for early-reader children who want to solve the magic cube.
 
 ## Implementation rules
 
-- `src/` holds plain HTML, CSS and JavaScript modules, without a framework or a runtime dependency.
+- `src/` holds plain HTML, CSS and TypeScript modules, without a framework or a runtime dependency.
   Vite bundles them into `dist/`, which GitHub Pages serves.
   Never change `dist/` by hand.
 - `public/` holds the files that keep their names in the build.
-  A file that only JavaScript names belongs there, because Vite does not see it.
+  A file that only the code names belongs there, because Vite does not see it.
 - Vite adds no missing features of browsers.
   Only use what is widely available across the major browsers (Baseline "Widely available").
   Anything newer needs a check that it exists, and the app has to work without it.
-- `src/sw.js` answers from the cache of its version, and a new version waits until the app is fully closed.
+- `src/sw.ts` answers from the cache of its version, and a new version waits until the app is fully closed.
   A mistake there can keep users on an old version, so `e2e/offline.spec.ts` has to pass before a deploy.
 - The CSP in `src/index.html` only allows own files.
   Inline scripts, inline styles and `style` attributes in markup are blocked.
-  Build elements with `el()` from `src/js/ui.js`, never with innerHTML.
+  Build elements with `el()` from `src/app/ui.ts`, never with innerHTML.
 - Use the tokens in `:root` of `src/app.css` for spacing, font size, radius, borders and colors.
 - Logic goes into the modules without page access, where unit tests cover it.
 - Views never import each other.
@@ -27,7 +27,12 @@ A trainer for early-reader children who want to solve the magic cube.
   Delete the code a change replaces.
 - Use curly braces and a new line for every if / else / for.
   `npm run lint` enforces this, and all other formatting is up to oxfmt.
-- Use strict TypeScript in `e2e/`, `test-data/` and `scripts/`: no `any`, and casts only at real boundaries (JSON, DOM).
+- Use strict TypeScript: no `any`, and casts only at real boundaries (JSON, DOM) or where TypeScript cannot express the
+  type.
+- Each environment has its own `tsconfig.*.json`, so page code cannot use Node, and tested logic cannot use the page.
+  A new one also has to be listed in `tsconfig.json`.
+- Node runs the modules, the unit tests and the scripts without a build.
+  So their imports end in `.ts`, and types need `import type`.
 - Dev tools are pinned to exact versions in `devDependencies`.
   Add new ones only when the user agrees.
 - Design for phones from 360x640 px.
@@ -54,16 +59,16 @@ A trainer for early-reader children who want to solve the magic cube.
   Only the raven, "Komm" and the button "Dreh!" use the short one.
 - Repeat the noun instead of a pronoun that points to an earlier sentence.
   Write "Suche eine Kante. Drehe die Kante nach oben." instead of "Drehe sie nach oben."
-- Everything the mouse says is in `src/js/texts.js` or `src/js/lessons.js`, never inline in a view.
+- Everything the mouse says is in `src/app/texts.ts` or `src/app/lessons.ts`, never inline in a view.
   `scripts/tts/spoken.ts` lists all of it.
   Texts with changing parts are split into parts with a recording each.
 - The raven speaks too, with its own voice sample `scripts/tts/raven.wav`.
-  Its texts are `RAVEN_TEXTS` in `src/js/texts.js`.
+  Its texts are `RAVEN_TEXTS` in `src/app/texts.ts`.
 - Every text has a recording, and a test fails when one is missing.
   After changing texts, run `npm run tts` yourself in the background.
   It takes about a minute for a few texts.
   You cannot judge the sound, so name the new files with their texts and let the user listen to them.
-- Never change `src/js/clips.js` or `public/audio/` by hand.
+- Never change `src/app/clips.ts` or `public/audio/` by hand.
 
 ## Testing
 

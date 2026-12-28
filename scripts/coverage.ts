@@ -6,6 +6,7 @@
 
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { stripTypeScriptTypes } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CoverageReport } from 'monocart-coverage-reports'
@@ -18,7 +19,7 @@ type Minimum = Record<'statements' | 'branches' | 'functions' | 'lines', number>
 // Both lie a bit below the measured values, because some lines only run when the timing is right.
 const MINIMUM: Minimum = { statements: 98, branches: 94, functions: 97, lines: 97 }
 // One thinly tested file hardly moves the average, so each file has a minimum as well.
-// butterfly.js holds the one for branches down, and speech.js the others.
+// butterfly.ts holds the one for branches down, and speech.ts the others.
 const MINIMUM_PER_FILE: Minimum = { statements: 94, branches: 70, functions: 90, lines: 80 }
 
 const ROOT = join(import.meta.dirname, '..')
@@ -42,9 +43,9 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv): Promise<b
   return promise
 }
 
-/** The clips are only data. */
+/** The clips are only data, and the others that are left out only have types. */
 function isMeasured(path: string): boolean {
-  return /(?:^|\/)src\/(?:sw|js\/.+)\.js$/.test(path) && !path.endsWith('/clips.js')
+  return /(?:^|\/)src\/(?:sw|app\/.+)\.ts$/.test(path) && !/\/(?:clips|view|env\.d)\.ts$/.test(path)
 }
 
 /** The file that ran, whether Node loaded it from src/ or the browser from the build */
@@ -59,14 +60,18 @@ function loadedFile(url: string): string | undefined {
     : undefined
 }
 
+/** The code that ran, because Node replaces the types with spaces */
+function sourceOf(path: string): string {
+  const source = readFileSync(path, 'utf8')
+  return path.endsWith('.ts') ? stripTypeScriptTypes(source) : source
+}
+
 function readEntries(file: string): V8CoverageEntry[] {
   const { result } = JSON.parse(readFileSync(join(RAW, file), 'utf8')) as { result: V8CoverageEntry[] }
   return result.flatMap((entry) => {
     const path = URL.canParse(entry.url) && loadedFile(entry.url)
     // e2e/support/deployment.ts also deploys another build, which is gone by now.
-    return path && existsSync(path)
-      ? { ...entry, url: pathToFileURL(path).href, source: readFileSync(path, 'utf8') }
-      : []
+    return path && existsSync(path) ? { ...entry, url: pathToFileURL(path).href, source: sourceOf(path) } : []
   })
 }
 

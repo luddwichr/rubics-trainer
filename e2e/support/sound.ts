@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { CLIPS } from '../../test-data/app'
+import { CLIPS } from '../../src/app/clips'
 
 interface SoundWindow {
   played: number

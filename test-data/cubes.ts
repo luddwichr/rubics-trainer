@@ -1,6 +1,8 @@
 // Cubes that several tests use.
 
-import { SOLVED, apply, exerciseFor, nextPlan, scramble, stagesDone } from './app.ts'
+import { SOLVED, apply, scramble } from '../src/app/cube.ts'
+import { exerciseFor } from '../src/app/lessons.ts'
+import { nextPlan, stagesDone } from '../src/app/solver.ts'
 
 /** Same numbers on every run, so a failure can be repeated. */
 export function seededRandom(seed: number) {
@@ -25,7 +27,7 @@ export function almostDone(station: number) {
   for (;;) {
     const after = apply(
       state,
-      nextPlan(state).steps.flatMap(({ moves }) => moves),
+      nextPlan(state)!.steps.flatMap(({ moves }) => moves),
     )
     if (stagesDone(after) >= station) {
       return state

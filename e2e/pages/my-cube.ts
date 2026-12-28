@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
-import { SIDES } from '../../test-data/app'
-import type { Color, State } from '../../test-data/app'
+import { F } from '../../src/app/cube'
+import type { Color, State } from '../../src/app/cube'
 import { SHOWN, STICKER } from '../support/fake-camera'
 import type { FakeCamera } from '../support/fake-camera'
 import { Turns } from './turns'
@@ -53,7 +53,7 @@ export class MyCube extends Turns {
 
   /** Paints the front side like the one of this cube, with the keyboard. The middle has its color already. */
   async paintFront(state: State) {
-    const front = state.slice(SIDES.F * 9, SIDES.F * 9 + 9)
+    const front = state.slice(F * 9, F * 9 + 9)
     // The first key only shows the mark, on the top left square. The others lead around the middle.
     const way = [
       ['ArrowRight', 0],

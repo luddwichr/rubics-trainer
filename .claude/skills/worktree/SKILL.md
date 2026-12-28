@@ -28,5 +28,5 @@ description: How to work in a git worktree of this project and bring its changes
      If you cannot leave, name the patch to the user and stop here.
   3. Run `git apply` with the patch in the main checkout, without `--3way`, which would stage the changes.
      If it fails, nothing was changed, so report the conflict to the user.
-  4. If both sides changed texts, leave `src/js/clips.js` out with `--exclude` and run `npm run tts` afterwards.
+  4. If both sides changed texts, leave `src/app/clips.ts` out with `--exclude` and run `npm run tts` afterwards.
 - Never remove a worktree that holds changes unless the user asks.

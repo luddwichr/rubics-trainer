@@ -1,6 +1,6 @@
 import type { Play } from './pages/play'
 import type { StoredData } from './support/stored-data'
-import type { State } from '../test-data/app'
+import type { State } from '../src/app/cube'
 import { FLOWER_ONE_TURN_AWAY, LIFT_STATION } from '../test-data/cubes'
 import { expect, test } from './fixtures'
 

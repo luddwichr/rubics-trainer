@@ -1,4 +1,4 @@
-import { SOLVED, apply } from '../test-data/app'
+import { SOLVED, apply } from '../src/app/cube'
 import { LIFT_STATION, ONE_TURN_LEFT, almostDone } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { expect, test } from './fixtures'
@@ -45,7 +45,7 @@ test('the keys X and Y turn the whole cube, and Y with Shift the other way', asy
   await stored.seed({ play: { state: LIFT_STATION } })
   await play.open('#/spielen')
   let state = LIFT_STATION
-  for (const move of ['x2', 'y', 'x2', "y'"]) {
+  for (const move of ['x2', 'y', 'x2', "y'"] as const) {
     await cube.press(move)
     state = apply(state, [move])
     await expect.poll(() => stored.playCube(), move).toEqual(state)

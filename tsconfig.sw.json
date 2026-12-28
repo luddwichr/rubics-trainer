@@ -1,0 +1,10 @@
+{
+  // The service worker has no page, so document and window are errors.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.sw.tsbuildinfo",
+    "lib": ["ES2025", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/sw.ts"]
+}

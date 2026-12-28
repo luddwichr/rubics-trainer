@@ -409,7 +409,7 @@ main {
   }
 }
 
-/* In index.html until main.js shows the first view */
+/* In index.html until main.ts shows the first view */
 
 .loading {
   display: grid;

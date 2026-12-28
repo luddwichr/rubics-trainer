@@ -1,4 +1,4 @@
-import { RAVEN_TEXTS } from '../test-data/app'
+import { RAVEN_TEXTS } from '../src/app/texts'
 import { expect, test } from './fixtures'
 
 test('the butterfly flies from one place to the next inside the stage, also after the device is turned', async ({

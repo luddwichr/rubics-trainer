@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
+import { stripTypeScriptTypes } from 'node:module'
 import { join } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, transformWithOxc } from 'vite'
 import type { BuildOptions, Plugin } from 'vite'
 import { PORT } from './scripts/port.ts'
 import { BASE_PATH } from './scripts/serve.ts'
@@ -15,18 +16,18 @@ function removeCspInDevelopment(): Plugin {
   }
 }
 
-/** Tells src/sw.js which files the build has, and gives each different build its own version. */
+/** Compiles src/sw.ts, tells it which files the build has, and gives each different build its own version. */
 function completeServiceWorker(): Plugin {
-  const worker = join(import.meta.dirname, 'src', 'sw.js')
+  const worker = join(import.meta.dirname, 'src', 'sw.ts')
   return {
     name: 'complete-service-worker',
     apply: 'build',
     // The files of public/ and index.html are only complete after the build is written.
-    writeBundle({ dir }) {
+    async writeBundle({ dir }) {
       const folder = dir!
-      const source = readFileSync(worker, 'utf8')
+      const { code } = await transformWithOxc(readFileSync(worker, 'utf8'), worker, { sourcemap: false })
       const files = globSync('**/*.*', { cwd: folder, exclude: ['audio', 'OFL.txt'] }).toSorted()
-      const hash = createHash('sha256').update(source)
+      const hash = createHash('sha256').update(code)
       for (const file of files) {
         hash.update(file).update(readFileSync(join(folder, file)))
       }
@@ -36,7 +37,21 @@ function completeServiceWorker(): Plugin {
       const page = createHash('sha256').update(readFileSync(join(folder, 'index.html')))
       const values = { VERSION: version, FILES: stored, PAGE_INTEGRITY: `sha256-${page.digest('base64')}` }
       const lines = Object.entries(values).map(([name, value]) => `const ${name} = ${JSON.stringify(value)}\n`)
-      writeFileSync(join(folder, 'sw.js'), lines.join('') + source)
+      writeFileSync(join(folder, 'sw.js'), lines.join('') + code)
+    },
+  }
+}
+
+/**
+ * Node replaces the types with spaces before it runs the unit tests.
+ * scripts/coverage.ts only combines the results when the build is made from the same text.
+ */
+function stripTypesLikeNode(): Plugin {
+  return {
+    name: 'strip-types-like-node',
+    load: {
+      filter: { id: /\/src\/app\/.*\.ts$/ },
+      handler: (id) => stripTypeScriptTypes(readFileSync(id, 'utf8')),
     },
   }
 }
@@ -72,5 +87,5 @@ export default defineConfig(({ mode }) => ({
     modulePreload: false,
     ...(mode === 'coverage' && MEASURABLE),
   },
-  plugins: [removeCspInDevelopment(), completeServiceWorker()],
+  plugins: [removeCspInDevelopment(), completeServiceWorker(), mode === 'coverage' && stripTypesLikeNode()],
 }))

@@ -10,54 +10,12 @@ After the first deploy, check on a phone with Android and, if possible, on an iP
 
 A mistake here can keep users on an old version.
 
-## Strict TypeScript for the app
-
-All modules of the app and all unit tests move to strict TypeScript in one go.
-Vite removes the types for the browser.
-
-### Findings
-
-- Nothing checks the types of the app so far, and `test-data/app.ts` declares some of them by hand.
-- The app has 26 modules with about 4900 lines.
-- With `strict` and `noUncheckedIndexedAccess`, the compiler reports 958 errors.
-  467 of them are parameters without a type.
-- Without the strict settings, 61 errors are left.
-  A look at about 40 of them showed no real bug.
-  So the gain is mainly safer changes later.
-- `checkJs` with types in JSDoc would work without a build, but it needs much more text for the same checks.
-
-### Plan
-
-1. Rename the modules in `src/js/` and the tests in `tests/` to `.ts`.
-   Imports need the ending `.ts`, because Node runs the unit tests and `spoken.ts` without a build.
-2. Add both folders to `tsconfig.json` with the settings that are already there.
-   The rules for the other TypeScript code apply as well: no `any`, and casts only at real boundaries.
-3. Add the types from the inside out:
-   1. `cube`, `solver`, `guide`, `lessons`, `texts` and the other modules without page access
-   2. `store`, where the data in `localStorage` is a real boundary
-   3. `ui`, `renderer`, `cube-view`, `speech` and `game`
-   4. the views and `main`
-4. Move the types from `test-data/app.ts` into the modules, and delete the file.
-5. Let `scripts/tts/generate.py` write `clips.ts`, and adapt `spoken.ts` and `scripts/coverage.ts`.
-6. Adapt the paths and rules in `AGENTS.md`, `docs/`, the skills and this backlog.
-7. Delete this item.
-
-The behaviour stays the same, so the e2e tests and the pictures must pass without a change.
-Report bugs that the types reveal, and fix them separately.
-
-### Open question
-
-Should `sw.js` become TypeScript as well?
-It needs other global types than the page, so it needs a `tsconfig.json` of its own.
-The plugin would also have to compile it.
-Recommendation: keep it as JavaScript, because it is short and has its own unit tests.
-
 ## SolidJS for the views
 
 Recommendation: do not do this for now.
 
 - The runtime added 5.7 KB gzipped in a very small example.
-- The views, `ui.js` and parts of `game.js` would have to be written anew.
+- The views, `ui.ts` and parts of `game.ts` would have to be written anew.
 - The views are only about 32 of 180 KB of the source.
   The renderer, the solver and the speech gain nothing from it.
 - Solid builds its templates with `innerHTML`, and a fixed `style` attribute in them would probably violate the CSP.
@@ -134,13 +92,13 @@ The ideas are in the recommended order, and none of them has been tried on a pho
 To confirm the gain, compare the battery use of the app in the settings of the phone before and after.
 
 1. **Pause the sound.**
-   The first tap starts the `AudioContext` in `src/js/speech.js`, and nothing suspends it.
+   The first tap starts the `AudioContext` in `src/app/speech.ts`, and nothing suspends it.
    In a test it was still running after 8 seconds without anything to read.
    This is probably the biggest use of battery while the app is hidden, unless the phone pauses the sound itself.
    Suspend it when the app is hidden and when nothing is being read.
    When the user comes back, Pippa goes on where she stopped.
 2. **Turn off the camera while the app is hidden.**
-   The scan in `src/js/views/my-cube.js` keeps the camera and the timer for the colors, and relies on the phone to
+   The scan in `src/app/views/my-cube.ts` keeps the camera and the timer for the colors, and relies on the phone to
    stop the camera.
    `comeBack` already starts the camera again.
 3. **Draw the slow movements of the cube about 30 times per second.**

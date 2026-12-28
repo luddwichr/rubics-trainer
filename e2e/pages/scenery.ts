@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { RAVEN_TEXTS } from '../../test-data/app'
+import { RAVEN_TEXTS } from '../../src/app/texts'
 import { movementOf } from '../support/movement'
 import { View } from './view'
 

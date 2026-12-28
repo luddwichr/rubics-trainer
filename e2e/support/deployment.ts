@@ -20,7 +20,7 @@ export async function deployApp() {
     async update(title: string) {
       const outDir = join(folder, 'update')
       const changeTitle = (code: string, id: string) =>
-        id.endsWith('/src/js/main.js') ? code.replaceAll('Die Würfelmaus', title) : null
+        id.endsWith('/src/app/main.ts') ? code.replaceAll('Die Würfelmaus', title) : null
       await build({ logLevel: 'warn', build: { outDir }, plugins: [{ name: 'change-title', transform: changeTitle }] })
       await symlink(outDir, join(folder, 'next'))
       await rename(join(folder, 'next'), live)

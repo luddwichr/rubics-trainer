@@ -29,7 +29,7 @@ interface BackgroundTask {
   command?: string
 }
 
-interface HookInput {
+export interface HookInput {
   hook_event_name?: string
   cwd?: string
   agent_type?: string

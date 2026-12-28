@@ -1,4 +1,4 @@
-import { SOLVED } from '../test-data/app'
+import { SOLVED } from '../src/app/cube'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { expect, test } from './fixtures'

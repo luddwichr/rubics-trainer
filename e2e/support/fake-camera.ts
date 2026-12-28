@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { MIXED } from '../../test-data/cubes'
-import { SIDES } from '../../test-data/app'
-import type { Color } from '../../test-data/app'
+import { B, D, F, L, R, U } from '../../src/app/cube'
+import type { Color } from '../../src/app/cube'
 
 export const STICKER: Record<Color, string> = {
   y: '#e6cd32',
@@ -13,9 +13,7 @@ export const STICKER: Record<Color, string> = {
 }
 
 /** The sides of the mixed cube in the order in which the app asks for them */
-export const SHOWN = [SIDES.F, SIDES.R, SIDES.B, SIDES.L, SIDES.U, SIDES.D].map((side) =>
-  MIXED.slice(side * 9, side * 9 + 9),
-)
+export const SHOWN = [F, R, B, L, U, D].map((side) => MIXED.slice(side * 9, side * 9 + 9))
 
 interface CameraWindow {
   camera: { side: number; starts: number; track: MediaStreamTrack; allow(): void }
