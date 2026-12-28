@@ -135,7 +135,21 @@ export function moveFor(axis: Axis, layer: number, turns: number): Move {
 
 /** Yellow on top, green in front: the way the users hold the cube. */
 export const CENTERS: readonly Color[] = ['y', 'o', 'g', 'w', 'r', 'b']
-export const SOLVED: readonly Color[] = CENTERS.flatMap((color) => Array.from({ length: 9 }, () => color))
+/**
+ * The middles of every cube with white opposite of yellow, held with yellow on top and green in front.
+ * The most common cube comes first.
+ */
+export const ALL_CENTERS: readonly (readonly Color[])[] = [
+  CENTERS,
+  ['y', 'r', 'g', 'w', 'o', 'b'],
+  ['y', 'o', 'g', 'w', 'b', 'r'],
+  ['y', 'b', 'g', 'w', 'o', 'r'],
+  ['y', 'r', 'g', 'w', 'b', 'o'],
+  ['y', 'b', 'g', 'w', 'r', 'o'],
+]
+export const solvedCube = (centers: readonly Color[]) =>
+  centers.flatMap((color) => Array.from({ length: 9 }, () => color))
+export const SOLVED: readonly Color[] = solvedCube(CENTERS)
 export const COLORS: readonly Color[] = ['y', 'w', 'g', 'o', 'b', 'r']
 
 export const CORNERS: readonly (readonly [number, number, number])[] = [
@@ -154,7 +168,9 @@ export const homeColor = <T>(state: readonly T[], i: number) => center(state, Ma
 export const isSolved = (state: State) => state.every((c, i) => c === homeColor(state, i))
 
 /** Only the middles have a color, everything else is still open. */
-export const BLANK: State = SOLVED.map((c, i) => (i % 9 === 4 ? c : 'x'))
+export const blankCube = (centers: readonly Color[]): State =>
+  solvedCube(centers).map((c, i) => (i % 9 === 4 ? c : 'x'))
+export const BLANK = blankCube(CENTERS)
 
 const ARROWS = new Map<string, { down: number; right: number; turn: Move }>([
   ['ArrowUp', { down: -1, right: 0, turn: "x'" }],

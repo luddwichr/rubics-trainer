@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
 import {
+  ALL_CENTERS,
   CORNERS,
   EDGES,
   F,
@@ -9,18 +10,21 @@ import {
   center,
   colorsOf,
   findPiece,
+  findProblem,
   homeColor,
   inverseAll,
   isSolved,
   parse,
   sameColors,
+  scramble,
   slotDone,
+  solvedCube,
 } from '../src/app/cube.ts'
 import type { Piece, Slot, State } from '../src/app/cube.ts'
 import { TRICKS, nextPlan, solve, stagesDone } from '../src/app/solver.ts'
 import type { Step } from '../src/app/solver.ts'
 import type { StepText } from '../src/app/texts.ts'
-import { scrambled } from '../test-data/cubes.ts'
+import { scrambled, seededRandom } from '../test-data/cubes.ts'
 
 const TOP_EDGES: readonly Slot[] = EDGES.slice(0, 4)
 const MIDDLE_EDGES: readonly Slot[] = EDGES.slice(8)
@@ -210,6 +214,17 @@ describe('solver', () => {
     for (const { earlier, name } of setUps) {
       const home = place.map((i) => homeColor(earlier, i))
       assert.ok(!sameColors(colorsOf(earlier, above), home), name)
+    }
+  })
+
+  it('solves cubes with other middles', () => {
+    const random = seededRandom(1)
+    for (const centers of ALL_CENTERS) {
+      for (let i = 0; i < 20; i++) {
+        const state = apply(solvedCube(centers), scramble(25, random))
+        assert.equal(findProblem(state), null)
+        assert.ok(isSolved(solve(state).state))
+      }
     }
   })
 

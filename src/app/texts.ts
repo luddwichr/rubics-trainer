@@ -2,7 +2,8 @@
 // Short sentences, words that the users know.
 // After a change here or in lessons.ts, "npm run tts" records what is new.
 
-import type { Color, Move, Problem } from './cube.ts'
+import { B, D, F, L, R, U } from './cube.ts'
+import type { Color, FACES, Move, Problem } from './cube.ts'
 
 export const MOVE_TEXTS: Record<Move, string> = {
   R: 'rechts hoch',
@@ -141,15 +142,24 @@ export const SAY = {
     'Sieht dein Würfel genauso aus? Drehe den Würfel und schaue alle Seiten an. Stimmt ein Feld nicht? Dann male das Feld neu an.',
 }
 
-/** How to show each side to the camera, by the color of its middle */
-export const SHOT_TEXTS: Record<Color, string> = {
-  g: 'Halte deinen Würfel so: Die gelbe Mitte ist oben. Zeige mir die grüne Mitte.',
-  o: 'Gelb bleibt oben. Drehe den ganzen Würfel nach links. Zeige mir die orange Mitte.',
-  b: 'Drehe den Würfel wieder nach links. Zeige mir die blaue Mitte.',
-  r: 'Noch einmal nach links. Zeige mir die rote Mitte.',
-  y: 'Drehe weiter bis zu Grün. Dann kippe den Würfel nach vorne. Zeige mir die gelbe Mitte.',
-  w: 'Kippe den Würfel jetzt zweimal nach hinten. Zeige mir die weiße Mitte.',
+const SHOWN_MIDDLE: Record<Color, string> = {
+  y: 'Zeige mir die gelbe Mitte.',
+  w: 'Zeige mir die weiße Mitte.',
+  g: 'Zeige mir die grüne Mitte.',
+  o: 'Zeige mir die orange Mitte.',
+  b: 'Zeige mir die blaue Mitte.',
+  r: 'Zeige mir die rote Mitte.',
 }
+const HOLD_TEXTS: Record<(typeof FACES)[number], string> = {
+  [F]: 'Halte deinen Würfel so: Die gelbe Mitte ist oben.',
+  [R]: 'Gelb bleibt oben. Drehe den ganzen Würfel nach links.',
+  [B]: 'Drehe den Würfel wieder nach links.',
+  [L]: 'Noch einmal nach links.',
+  [U]: 'Drehe weiter bis zu Grün. Dann kippe den Würfel nach vorne.',
+  [D]: 'Kippe den Würfel jetzt zweimal nach hinten.',
+}
+/** How to show a side to the camera, with the color of its middle */
+export const shotText = (face: (typeof FACES)[number], color: Color) => `${HOLD_TEXTS[face]} ${SHOWN_MIDDLE[color]}`
 
 export const praiseText = (title: string) => `Super! Fertig: ${title}.`
 export const nextText = (title: string) => `Als Nächstes kommt: ${title}.`

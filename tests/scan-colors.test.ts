@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { SOLVED, apply, vector } from '../src/app/cube.ts'
+import { ALL_CENTERS, CENTERS, SOLVED, apply, scramble, solvedCube, vector } from '../src/app/cube.ts'
 import type { Color } from '../src/app/cube.ts'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../src/app/scan-colors.ts'
 import type { Rgb } from '../src/app/scan-colors.ts'
@@ -77,10 +77,18 @@ describe('reading colors', () => {
       const random = seededRandom(1)
       for (let i = 0; i < 40; i++) {
         const state = scrambled(i)
-        assert.deepEqual(readColors(photograph(state, random, light)), state)
+        assert.deepEqual(readColors(photograph(state, random, light), CENTERS), state)
       }
     })
   }
+
+  it('reads mixed cubes with other middles', () => {
+    const random = seededRandom(1)
+    for (const centers of ALL_CENTERS) {
+      const state = apply(solvedCube(centers), scramble(25, random))
+      assert.deepEqual(readColors(photograph(state, random), centers), state)
+    }
+  })
 
   it('ignores an orange logo on the white middle in cold light', () => {
     const random = seededRandom(1)
@@ -88,7 +96,7 @@ describe('reading colors', () => {
       const state = scrambled(i)
       const samples = photograph(state, random, { warmth: -0.12 })
       samples[3 * 9 + 4] = [240, 120, 30]
-      assert.deepEqual(readColors(samples), state)
+      assert.deepEqual(readColors(samples, CENTERS), state)
     }
   })
 

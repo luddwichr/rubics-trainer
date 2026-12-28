@@ -1,7 +1,8 @@
 // Remembers settings, stars, unfinished cubes and the place in the lessons in the browser.
 // Without storage, for example in a private window, the app still works, but forgets everything on a reload.
 
-import type { State } from './cube.ts'
+import { CENTERS } from './cube.ts'
+import type { Color, State } from './cube.ts'
 import type { SavedGuide } from './guide.ts'
 
 export interface SavedCube {
@@ -17,6 +18,8 @@ interface Place {
 }
 interface Stored {
   readsAloud: boolean
+  /** The middles of the user's real cube, in the order of the sides */
+  centers: readonly Color[]
   stars: number[]
   smiles: number[]
   place: (Place & { station: number }) | null
@@ -55,6 +58,8 @@ export function save<Name extends keyof Stored>(name: Name, value: Stored[Name])
 
 export const readsAloud = () => load('readsAloud') ?? true
 export const setReadsAloud = (on: boolean) => save('readsAloud', on)
+
+export const myCenters = () => load('centers') ?? CENTERS
 
 export const starsWon = () => load('stars') ?? []
 /** The stations whose exercise was won without a tip */

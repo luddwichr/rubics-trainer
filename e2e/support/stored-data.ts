@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { State } from '../../src/app/cube'
+import type { Color, State } from '../../src/app/cube'
 
 export const KEY = 'wuerfelmaus'
 
@@ -12,6 +12,8 @@ interface Stored {
   stars?: number[]
   smiles?: number[]
   readsAloud?: boolean
+  /** The middles of the real cube */
+  centers?: readonly Color[]
   play?: { state: State; guide?: unknown }
   mine?: { state: State; guide?: unknown } | null
   /** Where the user stopped in the lessons */

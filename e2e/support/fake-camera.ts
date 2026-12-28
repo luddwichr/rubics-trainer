@@ -12,8 +12,10 @@ export const STICKER: Record<Color, string> = {
   r: '#b4232d',
 }
 
-/** The sides of the mixed cube in the order in which the app asks for them */
-export const SHOWN = [F, R, B, L, U, D].map((side) => MIXED.slice(side * 9, side * 9 + 9))
+/** The sides of a cube in the order in which the app asks for them */
+export const sidesOf = (state: readonly Color[]) =>
+  [F, R, B, L, U, D].map((side) => state.slice(side * 9, side * 9 + 9))
+export const SHOWN = sidesOf(MIXED)
 
 interface CameraWindow {
   camera: { side: number; starts: number; track: MediaStreamTrack; allow(): void }

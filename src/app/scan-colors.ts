@@ -2,7 +2,7 @@
 // Light, shadow and camera change every color, so nothing is fixed: the middle of each side shows how its color looks
 // today, and every color appears exactly nine times.
 
-import { CENTERS, COLORS, FACES, findProblem, findWrongPieces, vector } from './cube.ts'
+import { COLORS, FACES, findProblem, findWrongPieces, vector } from './cube.ts'
 import type { Color, Vector } from './cube.ts'
 
 /** Red, green and blue, from 0 to 255 */
@@ -87,10 +87,10 @@ type Cost = readonly (readonly number[])[]
  * Takes the best matches first, until every color is used up.
  * Returns the index of the color for each sticker.
  */
-function firstChoice(cost: Cost) {
+function firstChoice(cost: Cost, centers: readonly Color[]) {
   const result = Array.from({ length: 54 }, () => -1)
   const free = COLORS.map(() => 8)
-  CENTERS.forEach((color, face) => {
+  centers.forEach((color, face) => {
     result[face * 9 + 4] = COLORS.indexOf(color)
   })
   const pairs = OPEN.flatMap((i) => COLORS.map((_, c) => ({ i, c }))).toSorted(
@@ -126,25 +126,25 @@ function improveBySwapping(choice: readonly number[], cost: Cost) {
 }
 
 /** Gives every measured color a color of the cube, nine of each, so that everything fits best together. */
-function assign(labs: readonly Lab[], references: Record<Color, Lab>) {
+function assign(labs: readonly Lab[], references: Record<Color, Lab>, centers: readonly Color[]) {
   const cost = labs.map((lab) => COLORS.map((c) => distance(lab, references[c])))
-  return improveBySwapping(firstChoice(cost), cost)
+  return improveBySwapping(firstChoice(cost, centers), cost)
 }
 
 /**
  * Samples: 54 colors in the order of the stickers.
  * The user shows the sides one after the other, so the color in the middle of each is known.
  */
-export function readColors(samples: readonly Rgb[]) {
+export function readColors(samples: readonly Rgb[], centers: readonly Color[]) {
   const labs = samples.map(toLab)
   let references = perColor((color) => {
     const typical = TYPICAL_LAB[color]
     // Many cubes have a logo on the white middle, so its color says little.
-    return color === 'w' ? typical : mix(typical, labs[CENTERS.indexOf(color) * 9 + 4]!, 0.75)
+    return color === 'w' ? typical : mix(typical, labs[centers.indexOf(color) * 9 + 4]!, 0.75)
   })
   let result: Color[] = []
   for (let round = 0; round < 5; round++) {
-    result = assign(labs, references).map((c) => COLORS[c]!)
+    result = assign(labs, references, centers).map((c) => COLORS[c]!)
     references = perColor((color) => {
       const own = labs.filter((_, i) => result[i] === color && !(color === 'w' && i % 9 === 4))
       return vector((k) => own.reduce((sum, lab) => sum + lab[k] / own.length, 0))

@@ -1,8 +1,12 @@
 import type { Locator } from '@playwright/test'
+import { ALL_CENTERS, apply, solvedCube } from '../src/app/cube'
 import { MIXED } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
-import { SHOWN } from './support/fake-camera'
+import { SHOWN, sidesOf } from './support/fake-camera'
 import { expect, test } from './fixtures'
+
+/** Red and orange are the other way around. */
+const MIRRORED = ALL_CENTERS[1]!
 
 test('reads a real cube, also with a side that is tilted, and goes on with it after a reload', async ({
   page,
@@ -26,6 +30,20 @@ test('reads a real cube, also with a side that is tilted, and goes on with it af
   await expect(question, 'the old cube stays until there is a new one').toBeVisible()
   await myCube.goOn.click()
   await myCube.turnUntil('Fertig: Die Blume')
+})
+
+test('asks for the sides in the order of the chosen colors', async ({ page, camera, myCube, stored }) => {
+  await stored.seed({ centers: MIRRORED })
+  await myCube.takeFirstPhoto(camera)
+  await expect(page.getByText('Zeige mir die rote Mitte.')).toBeVisible()
+})
+
+test('reads a cube with the chosen colors', async ({ camera, myCube, stored }) => {
+  const state = apply(solvedCube(MIRRORED), 'R U F')
+  await stored.seed({ centers: MIRRORED })
+  await myCube.photographCube(camera, sidesOf(state))
+  await expect(myCube.turn).toBeVisible()
+  expect((await stored.read()).mine?.state).toEqual(state)
 })
 
 test('the camera picture covers raven and butterfly, and the camera is off after the user has left', async ({

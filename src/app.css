@@ -722,6 +722,23 @@ main {
   accent-color: var(--ink);
 }
 
+.choose {
+  display: grid;
+  gap: var(--space-m);
+}
+.choose select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-l);
+  padding: 0 var(--space-m);
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
 /* About the app */
 
 .keys {
@@ -856,6 +873,13 @@ main {
 .small {
   color: var(--ink-soft);
   font-size: var(--text-s);
+}
+.small a {
+  /* Easier to tap, without moving the lines apart */
+  padding-block: var(--space-m);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 /* Progress */

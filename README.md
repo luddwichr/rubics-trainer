@@ -23,7 +23,8 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
   It also says what to do when no piece fits.
   Every trick can be tried on the cube, move by move.
-- **Einstellungen:** for grown-ups, to turn off the automatic reading or delete the stars.
+- **Einstellungen:** for grown-ups, to turn off the automatic reading, choose the colors of the real cube, or delete the
+  stars.
 - **Über die App:** for grown-ups, about offline use, installation, the use of AI and the version.
   Each topic opens with a tap.
   The view also links to the source code and to guides for beginners on
@@ -50,7 +51,7 @@ painted, the "Merkzettel" with all tricks, the settings, and "Über die App".
 <img src="docs/tip.png" width="195" alt="Tip while playing: three of eight stations are done, and an arrow on the cube shows the move that Pippa explains">
 <img src="docs/painting.png" width="195" alt="Painting a real cube: the front has its colors, the other sides are still grey, and each color button counts its squares">
 <img src="docs/sheet.png" width="195" alt="Sheet with all tricks: a picture shows how to hold the cube, and small pictures show each move of the lift">
-<img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, and a button that deletes the stars">
+<img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, the colors of the real cube, and a button that deletes the stars">
 <img src="docs/about.png" width="195" alt="About the app: what it does, and a list of topics that open with a tap">
 
 On a wide screen, the cube is next to the text, here with the card that shows the trick of the station:

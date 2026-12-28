@@ -1,9 +1,11 @@
-// For grown-ups: turn off the automatic reading and delete the stars.
+// For grown-ups: turn off the automatic reading, choose the colors of the real cube and delete the stars.
 // The mouse does not speak here.
 
-import { SOLVED } from '../cube.ts'
+import { ALL_CENTERS, B, L, R, solvedCube } from '../cube.ts'
+import type { Color } from '../cube.ts'
 import { LESSONS } from '../lessons.ts'
-import { clearStars, readsAloud, setReadsAloud, starsWon } from '../store.ts'
+import { clearStars, myCenters, readsAloud, save, setReadsAloud, starsWon } from '../store.ts'
+import { COLOR_NAMES } from '../texts.ts'
 import { button, buttons, el } from '../ui.ts'
 import type { App } from '../view.ts'
 
@@ -26,8 +28,33 @@ function readingToggle() {
   )
 }
 
+function centersChoice(onChoice: (centers: readonly Color[]) => void) {
+  const chosen = myCenters().join()
+  const select = el(
+    'select',
+    { onchange: () => onChoice(ALL_CENTERS[select.selectedIndex]!) },
+    ALL_CENTERS.map((centers) =>
+      el(
+        'option',
+        { selected: centers.join() === chosen },
+        [R, B, L].map((face) => COLOR_NAMES[centers[face]!]).join(', '),
+      ),
+    ),
+  )
+  return el(
+    'label',
+    { class: 'choose' },
+    el(
+      'span',
+      {},
+      'Halte deinen Würfel so: Gelb ist oben, Grün ist vorne. Welche Farben sind rechts, hinten und links?',
+    ),
+    select,
+  )
+}
+
 export function showSettings({ cube, panel }: App) {
-  cube.setState(SOLVED)
+  cube.setState(solvedCube(myCenters()))
   cube.spinning = true
 
   const status = el('p', { tabindex: '-1' })
@@ -59,5 +86,13 @@ export function showSettings({ cube, panel }: App) {
   }
 
   showStars()
-  panel.append(readingToggle(), status, actions)
+  panel.append(
+    readingToggle(),
+    centersChoice((centers) => {
+      save('centers', centers)
+      cube.setState(solvedCube(centers))
+    }),
+    status,
+    actions,
+  )
 }

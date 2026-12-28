@@ -1,13 +1,13 @@
 // A real cube comes into the app: show it to the camera or paint it, check it, then solve it together.
 
-import { B, BLANK, CENTERS, COLORS, D, F, FACES, L, R, SOLVED, U, findProblem, followArrow, isSolved } from '../cube.ts'
+import { B, COLORS, D, F, FACES, L, R, U, blankCube, findProblem, followArrow, isSolved, solvedCube } from '../cube.ts'
 import type { Color, Move, State } from '../cube.ts'
 import { Game } from '../game.ts'
 import { PICTURE_SIZE, guessColor, measureStickers, readColors, straighten } from '../scan-colors.ts'
 import type { Rgb } from '../scan-colors.ts'
-import { load, save } from '../store.ts'
+import { load, myCenters, save } from '../store.ts'
 import type { SavedCube } from '../store.ts'
-import { COLOR_NAMES, SAY, SHOT_TEXTS, problemText } from '../texts.ts'
+import { COLOR_NAMES, SAY, problemText, shotText } from '../texts.ts'
 import { button, buttons, confetti, el, focusMain, keepFocus, speech, strip, toolbar } from '../ui.ts'
 import type { App, Leave } from '../view.ts'
 
@@ -52,13 +52,20 @@ export function showMyCube(app: App): Leave {
 }
 
 function welcome({ cube, panel, open }: PartApp) {
-  cube.setState(BLANK)
+  cube.setState(blankCube(myCenters()))
   cube.spinning = true
   panel.append(
     speech(SAY.myCube),
     buttons(
       button('Kamera', () => open(scan), { kind: 'main', iconName: 'camera' }),
       button('Selbst anmalen', () => open(paint), { iconName: 'brush' }),
+    ),
+    el(
+      'p',
+      { class: 'small' },
+      'Hat dein Würfel andere Farben? Wähle die Farben in den ',
+      el('a', { href: '#/einstellungen' }, 'Einstellungen'),
+      '.',
     ),
     el('p', { class: 'small' }, 'Die Kamera-Bilder bleiben auf diesem Gerät. Niemand sonst kann die Bilder sehen.'),
   )
@@ -117,6 +124,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
   const layer = el('div', { class: 'camera' }, video, grid)
   const canvas = el('canvas', { width: PICTURE_SIZE, height: PICTURE_SIZE })
   const context = canvas.getContext('2d', { willReadFrequently: true })!
+  const centers = myCenters()
   const shots: (Rgb[] | null)[] = SHOTS.map(() => null)
   let index = 0
   let stream: MediaStream | null = null
@@ -156,7 +164,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
     void layer.offsetWidth // restarts the animation
     layer.classList.add('flash')
     if (shots.every((shot) => shot !== null)) {
-      open(paint, straighten(readColors(inStickerOrder(shots))))
+      open(paint, straighten(readColors(inStickerOrder(shots), centers)))
       return
     }
     index = shots.indexOf(null)
@@ -184,7 +192,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
     const { face, moves } = SHOTS[index]!
     keepFocus(panel, () =>
       panel.replaceChildren(
-        speech(SHOT_TEXTS[CENTERS[face]!]),
+        speech(shotText(face, centers[face]!)),
         moves.length ? strip(moves, () => 'now') : '',
         el(
           'p',
@@ -194,7 +202,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
         el(
           'ol',
           { class: 'shots', 'aria-label': 'Deine Fotos' },
-          SHOTS.map((shot, i) => el('li', {}, shotButton(CENTERS[shot.face]!, i))),
+          SHOTS.map((shot, i) => el('li', {}, shotButton(centers[shot.face]!, i))),
         ),
         toolbar(
           button('Foto', shoot, { kind: 'main', iconName: 'camera' }),
@@ -279,7 +287,7 @@ function scan({ panel, stage, open }: PartApp): Leave {
 }
 
 function noCamera({ cube, panel, open }: PartApp) {
-  cube.setState(SOLVED)
+  cube.setState(solvedCube(myCenters()))
   panel.append(
     speech(SAY.noCamera),
     buttons(
@@ -296,7 +304,7 @@ function paint({ cube, panel, open, quiet }: PartApp, scanned?: State): Leave {
   // The sticker that the keyboard paints, once an arrow key was pressed
   let marked: number | null = null
   let text = scanned ? SAY.checkScan : SAY.paint
-  cube.setState(scanned ?? BLANK)
+  cube.setState(scanned ?? blankCube(myCenters()))
   cube.accepts = null
   cube.onTap = (index) => {
     if (index % 9 !== 4) {

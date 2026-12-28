@@ -4,10 +4,10 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { COLORS } from '../../src/app/cube.ts'
+import { ALL_CENTERS, COLORS, FACES } from '../../src/app/cube.ts'
 import type { Problem } from '../../src/app/cube.ts'
 import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/app/lessons.ts'
-import { RAVEN_TEXTS, SAY, SHOT_TEXTS, STEP_TEXTS, nextText, praiseText, problemText } from '../../src/app/texts.ts'
+import { RAVEN_TEXTS, SAY, STEP_TEXTS, nextText, praiseText, problemText, shotText } from '../../src/app/texts.ts'
 
 const problems: Problem[] = [
   { kind: 'empty' },
@@ -24,7 +24,7 @@ const MOUSE_TEXTS = new Set([
   // After the last stage the cube is finished, and the mouse says something else.
   ...LESSONS.slice(0, -1).map(({ title }) => praiseText(title)),
   ...Object.values(STEP_TEXTS),
-  ...Object.values(SHOT_TEXTS),
+  ...ALL_CENTERS.flatMap((centers) => FACES.map((face) => shotText(face, centers[face]!))),
   ...problems.map(problemText),
 ])
 

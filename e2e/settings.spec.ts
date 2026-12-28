@@ -1,3 +1,4 @@
+import { ALL_CENTERS } from '../src/app/cube'
 import { SAY } from '../src/app/texts'
 import { ONE_TURN_LEFT } from '../test-data/cubes'
 import { expect, test } from './fixtures'
@@ -109,4 +110,25 @@ test('the reading stays off for this visit when the browser stores nothing', asy
   await app.back.click()
   await app.entry('Einstellungen').click()
   await expect(settings.readsAloud('Nein')).toBeChecked()
+})
+
+test('"Mein Würfel" leads to the colors of the real cube, which are kept and used for painting', async ({
+  page,
+  settings,
+  myCube,
+  stored,
+}) => {
+  await myCube.openStart()
+  await myCube.settingsLink.click()
+  await expect(settings.centers).toHaveValue('Orange, Blau, Rot')
+  const mirrored = 'Rot, Blau, Orange'
+  await settings.centers.selectOption(mirrored)
+  expect(await stored.read(), 'the format of the seeds').toEqual({ centers: ALL_CENTERS[1] })
+  await page.reload()
+  await expect(settings.centers).toHaveValue(mirrored)
+
+  await myCube.openPainting()
+  await myCube.paintSolved(ALL_CENTERS[1]!)
+  await myCube.done.click()
+  await expect(myCube.solvedText).toBeVisible()
 })

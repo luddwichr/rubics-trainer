@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
+import { ALL_CENTERS, CENTERS } from '../src/app/cube.ts'
 import type { SavedCube } from '../src/app/store.ts'
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
@@ -54,6 +55,13 @@ describe('store', () => {
     assert.equal(next.readsAloud(), false)
     assert.deepEqual(next.starsWon(), [1])
     assert.deepEqual(next.load('mine'), CUBE)
+  })
+
+  it('knows the most common middles until others are chosen', async () => {
+    const first = await visit()
+    assert.deepEqual(first.myCenters(), CENTERS)
+    first.save('centers', ALL_CENTERS[1]!)
+    assert.deepEqual((await visit()).myCenters(), ALL_CENTERS[1])
   })
 
   it('forgets what was deleted', async () => {

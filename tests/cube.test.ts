@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  ALL_CENTERS,
+  D,
+  F,
   MOVES,
   SOLVED,
+  U,
   apply,
   findProblem,
   followArrow,
@@ -85,6 +89,16 @@ describe('cube', () => {
     assert.equal(moveFor(0, 1, -1), 'R')
     assert.equal(moveFor(1, -1, 1), 'D')
     assert.equal(moveFor(0, 0, -1), "M'")
+  })
+})
+
+describe('the middles of all cubes', () => {
+  it('are six different ones, with yellow on top, green in front and white at the bottom', () => {
+    assert.equal(new Set(ALL_CENTERS.map(String)).size, 6)
+    for (const centers of ALL_CENTERS) {
+      assert.deepEqual([centers[U], centers[F], centers[D]], ['y', 'g', 'w'])
+      assert.equal(new Set(centers).size, 6)
+    }
   })
 })
 

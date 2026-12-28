@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MOVES } from '../src/app/cube.ts'
+import { L, MOVES } from '../src/app/cube.ts'
 import { solve } from '../src/app/solver.ts'
-import { MOVE_TEXTS, STEP_TEXTS, problemText } from '../src/app/texts.ts'
+import { MOVE_TEXTS, STEP_TEXTS, problemText, shotText } from '../src/app/texts.ts'
 import { scrambled } from '../test-data/cubes.ts'
 
 describe('texts', () => {
@@ -16,6 +16,10 @@ describe('texts', () => {
         assert.ok(STEP_TEXTS[text], text)
       }
     }
+  })
+
+  it('the mouse names the side to show and the color of its middle', () => {
+    assert.equal(shotText(L, 'b'), 'Noch einmal nach links. Zeige mir die blaue Mitte.')
   })
 
   it('the mouse says whether a color has too many or too few squares', () => {
