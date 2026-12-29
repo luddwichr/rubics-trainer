@@ -64,15 +64,32 @@ const SEARCH_RESULTS = {
 /** Looks for a new version, and offers to start it. */
 function updateSearch() {
   const status = el('p', { role: 'status' })
-  const action = buttons(button('Nach Updates suchen', search))
+  const start = button('Nach Updates suchen', search)
+  const action = buttons(start)
+  let isSearching = false
 
   async function search() {
-    status.textContent = 'Die App sucht nach einer neuen Version.'
+    if (isSearching) {
+      return
+    }
+    showSearching(true)
+    status.textContent = ''
     const result = await findUpdate()
+    showSearching(false)
     status.textContent = SEARCH_RESULTS[result]
+    // This is the last entry, so the status is often below the edge of the screen.
+    status.scrollIntoView({ block: 'nearest' })
     if (result === 'ready') {
       keepFocus(action, () => action.replaceChildren(button('Aktualisieren', startUpdate, { kind: 'main' })))
     }
+  }
+  function showSearching(on: boolean) {
+    isSearching = on
+    // Not "disabled", because that would take the keyboard focus away.
+    start.ariaDisabled = on ? 'true' : null
+    start.replaceChildren(
+      ...(on ? [el('i', { class: 'ring' }), el('span', {}, 'Suche läuft')] : [el('span', {}, 'Nach Updates suchen')]),
+    )
   }
   return [action, status]
 }

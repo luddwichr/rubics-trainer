@@ -390,6 +390,14 @@ main {
   content: '';
   width: var(--touch-m);
   height: var(--touch-m);
+}
+/* In a button while the app is busy */
+.ring {
+  width: 1.3em;
+  height: 1.3em;
+}
+.loading::before,
+.ring {
   border: var(--border-thick) solid var(--line);
   border-top-color: var(--ink);
   border-radius: var(--radius-full);
@@ -400,7 +408,8 @@ main {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .loading::before {
+  .loading::before,
+  .ring {
     animation: spin 1s linear infinite;
   }
 }
@@ -537,7 +546,7 @@ main {
   background: var(--paper);
   font-weight: 700;
 }
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled]) {
   /* The margin replaces the thick edge, so that nothing around the button moves */
   min-height: var(--height);
   margin-top: var(--press);
@@ -547,7 +556,7 @@ main {
  * The pressed button has moved down.
  * Without this, a tap on its upper edge would end outside of it and be lost.
  */
-.button:active:not(:disabled)::before {
+.button:active:not(:disabled, [aria-disabled])::before {
   content: '';
   position: absolute;
   inset: calc(-1 * (var(--press) + var(--border-thin))) 0 0;
@@ -569,6 +578,8 @@ main {
 }
 .button:disabled {
   opacity: 0.45;
+}
+.button:is(:disabled, [aria-disabled]) {
   cursor: default;
 }
 @media (prefers-reduced-motion: no-preference) {

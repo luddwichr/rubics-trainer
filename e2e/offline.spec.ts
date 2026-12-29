@@ -40,6 +40,27 @@ test.describe('with a service worker', () => {
     await app.readAloud.click()
     await expect.poll(sound.countPlayed).toBe(1)
   })
+
+  test('the button shows that a search is running, and does nothing until it is over', async ({ page, about }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const server = await about.delaySearch()
+    await about.openAbout()
+    await page.evaluate(async () => void (await navigator.serviceWorker.ready))
+    await about.searchForUpdate()
+    await expect(about.searching).toBeDisabled()
+    await expect(about.searching).toBeFocused()
+    expect(await about.countSearchAnimations()).toBeGreaterThan(0)
+    await page.keyboard.press('Enter')
+    expect(await server.count()).toBe(1)
+
+    await server.answer()
+    await expect(about.status).toHaveText('Du hast die neueste Version.')
+    await expect(about.status).toBeInViewport({ ratio: 1 })
+    await expect(about.search).toBeFocused()
+    await about.search.click()
+    await expect.poll(server.count).toBe(2)
+  })
 })
 
 const updateTest = test.extend<{ deployment: Deployment }>({
