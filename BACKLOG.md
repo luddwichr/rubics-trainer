@@ -6,7 +6,8 @@ The service worker is only tested in Chromium.
 After the first deploy, check on a phone with Android and, if possible, on an iPhone:
 
 - The app starts without a network.
-- After another deploy and closing the app fully, the next start or the one after it shows the new version.
+- After another deploy, the start page offers the new version, and a tap on "Aktualisieren" starts it.
+  Check this in Chrome and in Firefox, also when the app only comes back from the background.
 
 A mistake here can keep users on an old version.
 

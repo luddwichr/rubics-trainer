@@ -5,8 +5,9 @@ import { SOLVED } from '../cube.ts'
 import { KEY_MOVES, keyOf } from '../game.ts'
 import { describeAll } from '../store.ts'
 import { MOVE_TEXTS } from '../texts.ts'
-import { button, buttons, el, icon, linkButton } from '../ui.ts'
+import { button, buttons, el, icon, keepFocus, linkButton } from '../ui.ts'
 import type { Child } from '../ui.ts'
+import { findUpdate, startUpdate } from '../update.ts'
 import type { App } from '../view.ts'
 
 const GUIDE_WIKIBOOKS = 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%BCr_absolute_Beginner'
@@ -51,6 +52,29 @@ function copyData() {
     field.select()
   }
   return [buttons(button('Daten kopieren', copy)), status, byHand]
+}
+
+const SEARCH_RESULTS = {
+  ready: 'Eine neue Version ist da.',
+  current: 'Du hast die neueste Version.',
+  failed: 'Die Suche hat nicht geklappt. Prüfe die Verbindung zum Internet.',
+  impossible: 'Dieser Browser speichert die App nicht. Lade die Seite neu, dann ist die App aktuell.',
+}
+
+/** Looks for a new version, and offers to start it. */
+function updateSearch() {
+  const status = el('p', { role: 'status' })
+  const action = buttons(button('Nach Updates suchen', search))
+
+  async function search() {
+    status.textContent = 'Die App sucht nach einer neuen Version.'
+    const result = await findUpdate()
+    status.textContent = SEARCH_RESULTS[result]
+    if (result === 'ready') {
+      keepFocus(action, () => action.replaceChildren(button('Aktualisieren', startUpdate, { kind: 'main' })))
+    }
+  }
+  return [action, status]
 }
 
 export function showAbout({ cube, panel }: App) {
@@ -127,7 +151,12 @@ export function showAbout({ cube, panel }: App) {
         ),
         copyData(),
       ),
-      entry('Version', el('p', {}, `Erstellt am ${buildTime} Uhr`), el('p', {}, `Commit: ${import.meta.env.COMMIT}`)),
+      entry(
+        'Version',
+        el('p', {}, `Erstellt am ${buildTime} Uhr`),
+        el('p', {}, `Commit: ${import.meta.env.COMMIT}`),
+        updateSearch(),
+      ),
     ),
   )
 }

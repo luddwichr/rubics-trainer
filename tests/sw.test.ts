@@ -18,6 +18,7 @@ type Extendable = (event: { waitUntil: (promise: Promise<unknown>) => void }) =>
 interface Listeners {
   install: Extendable
   activate: Extendable
+  message: Extendable
   fetch: (event: {
     request: Pick<Request, 'url' | 'method' | 'mode'>
     respondWith: (response: Promise<Response>) => void
@@ -92,12 +93,15 @@ test('stores the page and all files, and asks the server for each one instead of
   assert.equal(stored[0]!.integrity, 'sha256-page')
 })
 
-test('waits until the app is closed instead of taking over from the old version', async () => {
+test('only takes over from the old version when the page asks for it', async () => {
   let skipped = false
   const skipWaiting = async () => (skipped = true)
   const cache = { addAll: async () => {} }
-  await finish(startWorker({ caches: { open: async () => cache }, skipWaiting }).install)
+  const listeners = startWorker({ caches: { open: async () => cache }, skipWaiting })
+  await finish(listeners.install)
   assert.equal(skipped, false)
+  await finish(listeners.message)
+  assert.equal(skipped, true)
 })
 
 test('answers from the cache of its version without asking the server', async () => {

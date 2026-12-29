@@ -1,8 +1,9 @@
 import { STORM } from '../lessons.ts'
 import { SAY } from '../texts.ts'
-import { buttons, el, icon, linkButton, speech } from '../ui.ts'
+import { button, buttons, el, icon, keepFocus, linkButton, speech } from '../ui.ts'
 import type { IconName } from '../ui.ts'
-import type { App } from '../view.ts'
+import { startUpdate, whenUpdateReady } from '../update.ts'
+import type { App, Leave } from '../view.ts'
 
 const choice = (href: string, iconName: IconName, title: string, text?: string) =>
   el(
@@ -12,11 +13,12 @@ const choice = (href: string, iconName: IconName, title: string, text?: string) 
     el('span', {}, el('strong', {}, title), text && el('span', {}, text)),
   )
 
-export function showHome({ cube, panel }: App) {
+export function showHome({ cube, panel }: App): Leave {
   cube.setState(STORM)
   cube.canSway = true
+  const greeting = speech(SAY.hello)
   panel.append(
-    speech(SAY.hello),
+    greeting,
     el(
       'nav',
       { class: 'choices' },
@@ -28,6 +30,14 @@ export function showHome({ cube, panel }: App) {
     buttons(
       linkButton('Einstellungen', '#/einstellungen', { kind: 'quiet', iconName: 'gear' }),
       linkButton('Über die App', '#/ueber', { kind: 'quiet', iconName: 'info' }),
+    ),
+  )
+  return whenUpdateReady(() =>
+    keepFocus(panel, () =>
+      greeting.replaceWith(
+        speech(SAY.updateReady),
+        buttons(button('Aktualisieren', startUpdate, { kind: 'main', iconName: 'again' })),
+      ),
     ),
   )
 }

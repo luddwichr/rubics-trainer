@@ -8,6 +8,7 @@ export class App extends View {
   readonly panel = this.page.getByTestId('panel')
   readonly loading = this.page.getByText('Die App lädt.')
   readonly readAloud = this.button('Vorlesen')
+  readonly update = this.button('Aktualisieren')
   readonly focusedInPanel = this.panel.locator(':focus')
 
   /** An entry of the start page, like "Lernen" */
@@ -61,6 +62,9 @@ export class App extends View {
       link.click()
       link.click()
     })
+
+  /** The user switches back to the app, which stayed open in the background. */
+  comeBack = () => this.page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
 
   historyLength = () => this.page.evaluate(() => history.length)
 }

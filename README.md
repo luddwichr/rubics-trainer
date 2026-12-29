@@ -66,7 +66,10 @@ On a wide screen, the cube is next to the text, here with the card that shows th
 `npm run build` bundles the app from `src/` and `public/` into `dist/`, which GitHub Pages serves.
 The workflow in `.github/workflows/pages.yml` runs all tests on every pull request and every push to `main`.
 It deploys `main` when they pass.
-A new version starts after the app was fully closed, because a reload keeps the old one.
+The app looks for a new version when it starts and when the user comes back to it.
+The start page then offers the new version, and "Über die App" has a button to search for it.
+It also starts by itself after the app was fully closed, but a reload keeps the old one.
+Only a push that changes `src/`, `public/` or the result of the build leads to a new version.
 In the repository settings, Pages must use "GitHub Actions" as its source.
 The camera only works over HTTPS or on `localhost`.
 The app is untested on iPhone and iPad, because no test device is available.

@@ -18,16 +18,19 @@ const SCOPE_PATH = new URL(worker.registration.scope).pathname
 const isAppPage = (url: URL) => url.pathname === SCOPE_PATH || url.pathname === `${SCOPE_PATH}index.html`
 const cache = caches.open(CACHE)
 
-// Without skipWaiting, a new version waits until the app is fully closed.
+// A new version waits until the user starts it or the app is fully closed.
 // So an open app keeps the files it started with.
 worker.addEventListener('install', (e) => {
   // GitHub Pages sends max-age=600, so the HTTP cache of the browser could still have files of the last version.
   const files = FILES.map((file) => new Request(file, { cache: 'no-cache' }))
   // Right after a deploy, the server may still send the page of the last version, whose files are gone.
-  // Then the installation fails, and the browser tries again with a later page load.
+  // Then the installation fails, and the browser tries again with the next search for a new version.
   const page = new Request(PAGE, { cache: 'no-cache', integrity: PAGE_INTEGRITY })
   e.waitUntil(cache.then((c) => c.addAll([page, ...files])))
 })
+
+// The only message comes from startUpdate in app/update.ts.
+worker.addEventListener('message', (e) => e.waitUntil(worker.skipWaiting()))
 
 worker.addEventListener('activate', (e) => {
   e.waitUntil(

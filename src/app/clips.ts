@@ -3,6 +3,7 @@
 export const CLIPS: Record<string, string> = {
   'Hallo, ich bin Pippa! Ein Sturm war da. Jetzt ist mein buntes Haus ganz durcheinander. Hilfst du mir?':
     '2785b6eb3f191aaf.mp3',
+  'Es gibt eine neue Würfelmaus! Tippe auf „Aktualisieren“. Dann geht es gleich weiter.': 'e3a873a844094166.mp3',
   'Dein Gerät kann den Würfel leider nicht zeichnen. Probiere es mit einem anderen Browser.': '5bdd29cb6f8bcc85.mp3',
   'Wir räumen Stück für Stück auf. Für jede Station bekommst du einen Stern.': 'fe4501b445c64a6d.mp3',
   'Schön, dass du wieder da bist! Hier geht es weiter.': '5576c3f824338cd7.mp3',

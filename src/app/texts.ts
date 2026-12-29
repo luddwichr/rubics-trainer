@@ -116,6 +116,7 @@ export type StepText = keyof typeof STEP_TEXTS
 /** What the mouse says around the lessons and steps */
 export const SAY = {
   hello: 'Hallo, ich bin Pippa! Ein Sturm war da. Jetzt ist mein buntes Haus ganz durcheinander. Hilfst du mir?',
+  updateReady: 'Es gibt eine neue Würfelmaus! Tippe auf „Aktualisieren“. Dann geht es gleich weiter.',
   cannotDraw: 'Dein Gerät kann den Würfel leider nicht zeichnen. Probiere es mit einem anderen Browser.',
 
   journeyStart: 'Wir räumen Stück für Stück auf. Für jede Station bekommst du einen Stern.',

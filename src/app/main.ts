@@ -3,6 +3,7 @@ import { addRaven } from './raven.ts'
 import { readOutAfterTaps, storeClips } from './speech.ts'
 import { SAY } from './texts.ts'
 import { speech } from './ui.ts'
+import { watchForUpdates } from './update.ts'
 import { showAbout } from './views/about.ts'
 import { showCheatsheet } from './views/cheatsheet.ts'
 import { showHome } from './views/home.ts'
@@ -128,9 +129,7 @@ if (cube) {
 
 // The dev server has no service worker, so a reload always shows the newest code.
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
-  // Not every browser allows it, for example in a private window.
-  // Then the app only works with a network.
-  navigator.serviceWorker.register('./sw.js').catch(() => {})
+  watchForUpdates()
   // The recordings come after the app itself, so they never hold up its installation.
   navigator.serviceWorker.ready.then(storeClips)
 }

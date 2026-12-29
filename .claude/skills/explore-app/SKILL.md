@@ -26,7 +26,7 @@ From another directory, the CLI looks for Chrome and fails.
    For cubes in a certain state, see "Ready-made building blocks".
 5. The dev server has no service worker and no CSP.
    To check one of them, start `PORT=4180 npm run serve`, which builds the app first.
-   Its service worker keeps an old version until the app is fully closed.
+   Its service worker keeps an old version until you tap "Aktualisieren" on the start page or the app is fully closed.
 6. Ask for single facts with `--raw eval` or `--raw run-code`, which return just the result.
    Use `snapshot` only to get element refs for `click`, and `console error` to check for errors.
 7. Screenshot: `npx playwright cli screenshot --filename=<scratchpad>/name.png`, then Read the PNG.

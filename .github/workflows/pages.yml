@@ -24,6 +24,11 @@ jobs:
       # DejaVu draws the check marks in the pictures, because Andika has none.
       - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core git libatomic1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The build looks for the last commit that changed the app, see vite.config.ts
+          fetch-depth: 0
+      # The folder belongs to another user than the one in the container, and git refuses that otherwise
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26

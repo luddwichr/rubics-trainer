@@ -21,7 +21,7 @@ test('tells about other guides, offline use, the home screen, the keys, the use 
   await about.openAllEntries()
   await expect(page.getByText('Qwen3-TTS (1.7B)')).toBeVisible()
   await expect(page.getByText(/^Erstellt am \d{1,2}\. \p{L}+ \d{4} um \d{2}:\d{2} Uhr$/u)).toBeVisible()
-  await expect(page.getByText(`Commit: ${process.env['GITHUB_SHA']?.slice(0, 7) ?? 'lokal'}`)).toBeVisible()
+  await expect(page.getByText(process.env['GITHUB_SHA'] ? /^Commit: [0-9a-f]{7}$/ : 'Commit: lokal')).toBeVisible()
   await expect(about.keys).toHaveText([
     'R rechts hoch',
     'L links runter',

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
@@ -63,11 +64,24 @@ const MEASURABLE: BuildOptions = {
   rolldownOptions: { treeshake: false, output: { minify: false } },
 }
 
+/**
+ * The last commit that changed the app, and its time.
+ * With the newest commit or the time of the build, every push would be a new version that users have to install.
+ */
+function lastChange() {
+  const format = ['log', '-1', '--format=%H %cI', '--', 'src', 'public']
+  const [commit, time] = execFileSync('git', format, { cwd: import.meta.dirname, encoding: 'utf8' })
+    .trim()
+    .split(' ')
+  return { commit: commit!.slice(0, 7), time: time! }
+}
+
 // The view "Über die App" shows both.
-// The workflow sets GITHUB_SHA, so builds on other machines have no commit.
+// Builds outside of the workflow can hold uncommitted changes, so they name no commit.
+const { commit, time } = process.env['GITHUB_SHA'] ? lastChange() : { commit: 'lokal', time: new Date().toISOString() }
 const VERSION_INFO = {
-  'import.meta.env.COMMIT': JSON.stringify(process.env['GITHUB_SHA']?.slice(0, 7) ?? 'lokal'),
-  'import.meta.env.BUILD_TIME': JSON.stringify(new Date().toISOString()),
+  'import.meta.env.COMMIT': JSON.stringify(commit),
+  'import.meta.env.BUILD_TIME': JSON.stringify(time),
 }
 
 export default defineConfig(({ mode }) => ({

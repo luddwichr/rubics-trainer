@@ -13,7 +13,8 @@ A trainer for early-reader children who want to solve the magic cube.
 - Vite adds no missing features of browsers.
   Only use what is widely available across the major browsers (Baseline "Widely available").
   Anything newer needs a check that it exists, and the app has to work without it.
-- `src/sw.ts` answers from the cache of its version, and a new version waits until the app is fully closed.
+- `src/sw.ts` answers from the cache of its version.
+  A new version waits until the user starts it or the app is fully closed.
   A mistake there can keep users on an old version, so `e2e/offline.spec.ts` has to pass before a deploy.
 - The CSP in `src/index.html` only allows own files.
   Inline scripts, inline styles and `style` attributes in markup are blocked.

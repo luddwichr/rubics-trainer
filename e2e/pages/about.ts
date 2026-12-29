@@ -9,6 +9,8 @@ export class About extends View {
   readonly status = this.page.getByRole('status')
   readonly data = this.page.getByRole('textbox', { name: 'Kopiere die Daten von Hand:' })
 
+  readonly search = this.button('Nach Updates suchen')
+
   async openAbout() {
     await this.open('#/ueber')
   }
@@ -20,6 +22,11 @@ export class About extends View {
   async copyData() {
     await this.title('Fehler finden').click()
     await this.copy.click()
+  }
+
+  async searchForUpdate() {
+    await this.title('Version').click()
+    await this.search.click()
   }
 
   /** The browser has no clipboard, like every one does without HTTPS. Call it before the first page opens. */
