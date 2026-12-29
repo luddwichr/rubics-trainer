@@ -226,9 +226,17 @@ test('the camera stays off when the app was hidden while it was starting, until 
   expect(await camera.isOn()).toBe(true)
 })
 
-test('takes no photo while the system mutes the camera', async ({ camera, myCube }) => {
+test('takes no photo while the system mutes the camera, and keeps showing the last colors', async ({
+  page,
+  camera,
+  myCube,
+}) => {
+  await page.clock.install()
   await myCube.takeFirstPhoto(camera)
+  await expect.poll(() => myCube.seenColors()).toEqual(SHOWN[0])
   await camera.setMuted(true)
+  await page.clock.runFor(1000)
+  expect(await myCube.seenColors()).toEqual(SHOWN[0])
   await myCube.photo.click()
   await camera.setMuted(false)
   await myCube.photo.click()
@@ -304,6 +312,8 @@ test('without a camera the cube can be painted', async ({ camera, cube, myCube }
   await expect(myCube.noCameraText).toBeVisible()
   await expect(myCube.again).toBeVisible()
   await expect(myCube.paint, 'the keyboard focus goes to the main button').toBeFocused()
+  await myCube.again.press('Enter')
+  await expect(myCube.paint, 'also when the camera fails again').toBeFocused()
   await myCube.paint.click()
   await myCube.color('Rot').click()
   await expect(myCube.color('Rot')).toHaveText('1')

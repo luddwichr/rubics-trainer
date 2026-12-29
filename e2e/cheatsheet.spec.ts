@@ -102,6 +102,13 @@ test('the user can try one trick at a time on the cube, with the button or with 
   })
 })
 
+test('the keyboard focus goes from "Dreh!" to "Noch einmal" after the last turn', async ({ cheatsheet }) => {
+  await cheatsheet.openSheet()
+  await cheatsheet.examples.first().press('Enter')
+  await cheatsheet.turnUntil('Geschafft!')
+  await expect(cheatsheet.again).toBeFocused()
+})
+
 test('one quick tap too many does not start the trick again', async ({ cheatsheet }) => {
   await cheatsheet.openSheet()
   await cheatsheet.tryOut('Die Blume').click()

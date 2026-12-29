@@ -47,6 +47,24 @@ test('"Weiter" and "Zurück" lead from page to page, and "Zurück" on the first 
   await expect(app.title).toHaveText('Lernen')
 })
 
+test('the keyboard focus goes from "Weiter" to "Dreh!" on the last page, and then to "Jetzt du!"', async ({
+  lessons,
+}) => {
+  await lessons.open('#/lernen/1')
+  await expect(lessons.pageDots(1)).toBeVisible()
+  await lessons.goToLastPage()
+  await lessons.pageBack.click()
+  await lessons.next.press('Enter')
+  await expect(lessons.startExercise).toBeVisible()
+  await expect(lessons.turn).toBeFocused()
+  await lessons.turn.press('Enter')
+  await expect(lessons.words).toHaveText('rechts hoch')
+  await expect(lessons.turn).toBeFocused()
+  await lessons.turn.press('Enter')
+  await expect(lessons.words).toHaveText('Geschafft!')
+  await expect(lessons.startExercise).toBeFocused()
+})
+
 test('"Weiter" keeps calling for a tap once the turns are done, but not before, and not when the device asks for less movement', async ({
   page,
   lessons,

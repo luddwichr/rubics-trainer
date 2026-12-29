@@ -104,6 +104,21 @@ test('a tip leads back after a wrong turn, and then to the end with confetti', a
   expect(await app.countAnimations(), 'confetti').toBeGreaterThan(50)
 })
 
+test('the confetti goes on in the next view, and goes away by itself', async ({ page, app, play, stored }) => {
+  await page.clock.install()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await stored.seed({ play: { state: ONE_TURN_LEFT } })
+  await play.open('#/spielen')
+  await play.tip.click()
+  await play.turn.click()
+  await expect(page.getByText('Juhu, du hast es geschafft')).toBeVisible()
+  await app.back.click()
+  await expect(app.entry('Lernen')).toBeVisible()
+  expect(await app.countAnimations()).toBeGreaterThan(50)
+  await page.clock.fastForward(5000)
+  await expect.poll(app.countAnimations).toBeLessThan(5)
+})
+
 test('the keyboard focus goes from "Tipp" to "Dreh!" and stays there', async ({ page, play, stored }) => {
   await stored.seed({ play: { state: LIFT_STATION } })
   await play.open('#/spielen')
@@ -125,6 +140,28 @@ test('the keyboard focus stays on "Zug zurück" and goes to the main button once
   await expect(play.undo).toBeFocused()
   await play.turnByKey('Enter')
   await expect(play.mix).toBeFocused()
+})
+
+test('the keyboard focus goes to "Tipp" when a turn was taken back and no other is left', async ({
+  app,
+  play,
+  stored,
+}) => {
+  await stored.seed({ play: { state: LIFT_STATION } })
+  await play.open('#/spielen')
+  await play.turnByKey('r')
+  await play.undo.press('Enter')
+  await expect(play.undo).toBeDisabled()
+  await expect(play.tip).toBeFocused()
+
+  await test.step('but it stays away once the user has left the panel', async () => {
+    await play.turnByKey('r')
+    await play.undo.focus()
+    await app.blur()
+    await play.undo.dispatchEvent('click')
+    await expect(play.undo).toBeDisabled()
+    await expect(app.focusedInPanel).toHaveCount(0)
+  })
 })
 
 test.describe('swipes next to the cube on a phone', () => {
