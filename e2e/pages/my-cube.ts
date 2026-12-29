@@ -125,8 +125,6 @@ export class MyCube extends Turns {
       .toBeTruthy()
   }
 
-  pausePicture = () => this.video.evaluate((video: HTMLVideoElement) => video.pause())
-  isPicturePaused = () => this.video.evaluate((video: HTMLVideoElement) => video.paused)
   hasCamera = () => this.video.evaluate((video: HTMLVideoElement) => Boolean(video.srcObject))
 
   /** What the phone feels. Call it before the first page opens. */

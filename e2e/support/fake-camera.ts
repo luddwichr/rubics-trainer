@@ -91,13 +91,6 @@ export class FakeCamera {
       isMuted,
     )
 
-  /** The user leaves the app without closing it, or comes back. */
-  setAppHidden = (isHidden: boolean) =>
-    this.page.evaluate((hidden) => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
-      document.dispatchEvent(new Event('visibilitychange'))
-    }, isHidden)
-
   /** The next start fails, because the app gets hidden meanwhile. */
   refuseWhileHidden = () =>
     this.page.evaluate(() => {
@@ -114,6 +107,7 @@ export class FakeCamera {
     await this.page.evaluate(() => {
       const original = navigator.mediaDevices.getUserMedia
       navigator.mediaDevices.getUserMedia = async (wanted) => {
+        navigator.mediaDevices.getUserMedia = original
         await new Promise<void>((resolve) => {
           ;(window as unknown as CameraWindow).camera.allow = resolve
         })

@@ -28,14 +28,20 @@ export class LiveCamera {
   constructor(listeners: Listeners) {
     this.listeners = listeners
     this.video.muted = true
-    document.addEventListener('visibilitychange', this.comeBack)
+    document.addEventListener('visibilitychange', this.followVisibility)
     this.keepRunning()
   }
 
   stop() {
     this.isStopped = true
-    document.removeEventListener('visibilitychange', this.comeBack)
+    document.removeEventListener('visibilitychange', this.followVisibility)
+    this.turnOff()
+  }
+
+  turnOff() {
     this.stream?.getTracks().forEach((track) => track.stop())
+    // Otherwise a video that is just starting would wait for a picture until LONGEST_START is over.
+    this.video.pause()
   }
 
   /** A camera that has stopped leaves its last picture on the page, which must not count as a photo. */
@@ -63,9 +69,14 @@ export class LiveCamera {
     this.starts = 0
   }
 
-  comeBack = () => {
-    this.forgetStarts()
-    this.keepRunning()
+  /** The camera uses a lot of battery, so it is off while the app is hidden. */
+  followVisibility = () => {
+    if (document.hidden) {
+      this.turnOff()
+    } else {
+      this.forgetStarts()
+      this.keepRunning()
+    }
   }
 
   /** Starts the camera, also again after it or its video has stopped, for example because the phone was locked. */
@@ -96,7 +107,7 @@ export class LiveCamera {
       if (!this.stream?.active) {
         await this.connect()
       }
-      if (!this.isStopped) {
+      if (this.stream?.active) {
         await this.playVideo()
       }
       return true
@@ -108,9 +119,9 @@ export class LiveCamera {
   async connect() {
     const wanted = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
     this.stream = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false })
-    if (this.isStopped) {
-      // The user has left while the browser asked for the camera.
-      this.stop()
+    if (this.isStopped || document.hidden) {
+      // The user has left the view or the app while the browser asked for the camera.
+      this.turnOff()
       return
     }
     this.stream.getVideoTracks()[0]!.addEventListener('ended', this.keepRunning)

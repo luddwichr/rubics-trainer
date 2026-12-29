@@ -63,8 +63,14 @@ export class App extends View {
       link.click()
     })
 
-  /** The user switches back to the app, which stayed open in the background. */
-  comeBack = () => this.page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
+  /** The user leaves the app without closing it, or comes back. */
+  setHidden = (isHidden: boolean) =>
+    this.page.evaluate((hidden) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+      const state = hidden ? 'hidden' : 'visible'
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, isHidden)
 
   historyLength = () => this.page.evaluate(() => history.length)
 }

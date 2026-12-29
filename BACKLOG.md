@@ -77,28 +77,18 @@ This still needs a decision, because it changes the behaviour.
 
 ## Lower battery use on phones
 
-Browsers pause the drawing and the CSS animations while the app is hidden, but not everything else stops.
-The ideas are in the recommended order, and none of them has been tried on a phone.
-To confirm the gain, compare the battery use of the app in the settings of the phone before and after.
+The sound and the camera already pause when nobody needs them.
+The remaining ideas are in the recommended order, and none of them has been tried on a phone.
+First compare the battery use of the app in the settings of the phone, to see whether they are still needed.
 
-1. **Pause the sound.**
-   The first tap starts the `AudioContext` in `src/app/speech.ts`, and nothing suspends it.
-   In a test it was still running after 8 seconds without anything to read.
-   This is probably the biggest use of battery while the app is hidden, unless the phone pauses the sound itself.
-   Suspend it when the app is hidden and when nothing is being read.
-   When the user comes back, Pippa goes on where she stopped.
-2. **Turn off the camera while the app is hidden.**
-   `src/app/live-camera.ts` keeps the camera, and relies on the phone to stop it.
-   The scan in `src/app/views/my-cube.ts` keeps the timer for the colors.
-   `comeBack` in `src/app/live-camera.ts` already starts the camera again.
-3. **Draw the slow movements of the cube about 30 times per second.**
+1. **Draw the slow movements of the cube about 30 times per second.**
    The swaying, the glow and the arrow are drawn with every refresh of the screen, which is up to 120 times per second.
    Turns and swipes stay at full speed.
    The swaying may look less smooth, so this needs a look on a phone.
-4. **Let the tree rest** after about 30 seconds without a touch, until the next one.
+2. **Let the tree rest** after about 30 seconds without a touch, until the next one.
    It needs little processor time, but it keeps the screen refreshing while the cube stands still.
    This changes the look, so it still needs a decision.
-   Recommendation: only do it if the other steps are not enough.
+   Recommendation: only do it if the first step is not enough.
 
 ## Odd emphasis and pronunciation in the recordings
 

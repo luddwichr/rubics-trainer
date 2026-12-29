@@ -130,8 +130,8 @@ test('the camera picture covers raven and tree, and the camera is off after the 
   await app.back.click()
   await expect.poll(camera.isOn).toBe(false)
   const starts = await camera.countStarts()
-  await camera.setAppHidden(true)
-  await camera.setAppHidden(false)
+  await app.setHidden(true)
+  await app.setHidden(false)
   expect(await camera.countStarts(), 'coming back to another view does not start it').toBe(starts)
   expect(await camera.isOn()).toBe(false)
 })
@@ -146,6 +146,22 @@ test('the camera stays off when the user left while it was starting', async ({ a
   await allowCamera()
   await expect.poll(camera.countStarts).toBe(1)
   await expect.poll(camera.isOn).toBe(false)
+})
+
+test('shows the first side also when the user leaves the app for a moment during the start', async ({
+  app,
+  camera,
+  myCube,
+}) => {
+  await camera.install()
+  await myCube.openStart()
+  const allowCamera = await camera.holdNextStart()
+  await myCube.useCamera.click()
+  await app.setHidden(true)
+  await app.setHidden(false)
+  await allowCamera()
+  await expect(myCube.photo).toBeVisible()
+  expect(await camera.countStarts()).toBe(1)
 })
 
 test('a tap on a photo takes it again, and then goes on with the side that is still missing', async ({
@@ -172,15 +188,42 @@ test('starts a camera that has stopped again and keeps the photos', async ({ cam
   await expect(myCube.finishedPhotos).toHaveCount(2)
 })
 
-test('takes no photo without a camera, and starts the camera when the user comes back', async ({ camera, myCube }) => {
+test('turns the camera off while the app is hidden, and on again when the user comes back', async ({
+  app,
+  camera,
+  myCube,
+}) => {
   await myCube.takeFirstPhoto(camera)
-  await camera.setAppHidden(true)
-  await camera.end()
-  await myCube.photo.click()
-  await expect(myCube.finishedPhotos).toHaveCount(1)
+  expect(await camera.isOn()).toBe(true)
+  await app.setHidden(true)
   expect(await camera.isOn()).toBe(false)
-  await camera.setAppHidden(false)
+  await myCube.photo.click()
+  await expect(myCube.finishedPhotos, 'no photo without a camera').toHaveCount(1)
+
+  await app.setHidden(false)
   await expect.poll(camera.isOn).toBe(true)
+  await myCube.waitForPicture()
+  await myCube.photo.click()
+  await expect(myCube.finishedPhotos).toHaveCount(2)
+})
+
+test('the camera stays off when the app was hidden while it was starting, until the user comes back', async ({
+  app,
+  camera,
+  myCube,
+}) => {
+  await camera.install()
+  await myCube.openStart()
+  const allowCamera = await camera.holdNextStart()
+  await myCube.useCamera.click()
+  await app.setHidden(true)
+  await allowCamera()
+  await expect.poll(camera.countStarts).toBe(1)
+  await expect.poll(camera.isOn).toBe(false)
+
+  await app.setHidden(false)
+  await expect(myCube.photo).toBeVisible()
+  expect(await camera.isOn()).toBe(true)
 })
 
 test('takes no photo while the system mutes the camera', async ({ camera, myCube }) => {
@@ -190,15 +233,6 @@ test('takes no photo while the system mutes the camera', async ({ camera, myCube
   await camera.setMuted(false)
   await myCube.photo.click()
   await expect(myCube.finishedPhotos, 'only the photo after the muted one counts').toHaveCount(2)
-})
-
-test('goes on with a paused camera picture when the user comes back', async ({ camera, myCube }) => {
-  await myCube.takeFirstPhoto(camera)
-  await camera.setAppHidden(true)
-  await myCube.pausePicture()
-  expect(await myCube.isPicturePaused()).toBe(true)
-  await camera.setAppHidden(false)
-  await expect.poll(myCube.isPicturePaused).toBe(false)
 })
 
 for (const how of ['pause', 'end'] as const) {
@@ -220,11 +254,11 @@ test('shows the first side also when the very first start is disturbed', async (
   await expect(myCube.photo).toBeVisible()
 })
 
-test('keeps the photos when the camera is refused while the app is hidden', async ({ camera, myCube }) => {
+test('keeps the photos when the camera is refused while the app is hidden', async ({ app, camera, myCube }) => {
   await myCube.takeFirstPhoto(camera)
   await camera.refuseWhileHidden()
   await camera.end()
-  await camera.setAppHidden(false)
+  await app.setHidden(false)
   await myCube.waitForPicture()
   await expect(myCube.finishedPhotos).toHaveCount(1)
 })

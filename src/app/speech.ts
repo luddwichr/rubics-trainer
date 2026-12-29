@@ -9,7 +9,13 @@ const urlOf = (text: string) => new URL(`audio/${CLIPS[text]}`, document.baseURI
 // Then the recordings come from the network.
 const openStore = async () => caches.open('wuerfelmaus-audio').catch(() => null)
 
+/** The loudspeaker lags behind, so the last word needs a moment before the sound pauses. */
+const REST_DELAY = 1000
+
 let context: AudioContext | null = null
+let restTimer: ReturnType<typeof setTimeout> | undefined
+/** From the start of the loading until the end of the last recording */
+let isReading = false
 let sources: AudioBufferSourceNode[] = []
 let turn = 0
 let shown: string[] = [] // the texts of the mouse that are on the page
@@ -25,16 +31,40 @@ async function load(audio: AudioContext, url: string) {
   return audio.decodeAudioData(await res.arrayBuffer())
 }
 
+/** Pauses the sound when nothing is being read, because it uses battery even in silence. */
+function restSoon() {
+  clearTimeout(restTimer)
+  restTimer = setTimeout(() => {
+    if (!isReading) {
+      context?.suspend()
+    }
+  }, REST_DELAY)
+}
+
+/** Pauses the reading while the app is hidden, and goes on where it stopped. */
+function followVisibility() {
+  if (document.hidden) {
+    context?.suspend()
+  } else if (isReading) {
+    context?.resume()
+  }
+}
+
 /** Browsers only allow this after a tap or a key. */
 function allowSound() {
   if (!context) {
     context = new AudioContext()
+    document.addEventListener('visibilitychange', followVisibility)
     // Otherwise an iPhone in silent mode plays nothing.
     if (navigator.audioSession) {
       navigator.audioSession.type = 'playback'
     }
   }
-  context.resume()
+  // A text can also appear while the app is hidden, for example about a new version.
+  if (!document.hidden) {
+    context.resume()
+  }
+  restSoon()
   return context
 }
 
@@ -45,6 +75,7 @@ function allowSound() {
 export async function speak(texts: string[], onEnd?: () => void) {
   stop()
   const mine = turn
+  isReading = true
   // Right after the tap, so it must not wait for the recordings.
   const audio = allowSound()
   try {
@@ -63,17 +94,27 @@ export async function speak(texts: string[], onEnd?: () => void) {
     // A stopped recording reports its end as well.
     sources.at(-1)?.addEventListener('ended', () => {
       if (mine === turn) {
+        endReading()
         onEnd?.()
       }
     })
   } catch {
     // Offline, and this recording was not stored yet.
     // The text can still be read.
+    if (mine === turn) {
+      endReading()
+    }
   }
+}
+
+function endReading() {
+  isReading = false
+  restSoon()
 }
 
 function stop() {
   turn++
+  endReading()
   waiting = null
   sources.forEach((source) => source.stop())
   sources = []

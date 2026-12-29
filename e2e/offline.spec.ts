@@ -110,7 +110,7 @@ updateTest(
     await expect(app.update).toBeHidden()
 
     await deployment.update('Die neue Würfelmaus')
-    await app.comeBack()
+    await app.setHidden(false)
     await expect(app.update).toBeVisible()
     await expect(page.getByText('Es gibt eine neue Würfelmaus!')).toBeVisible()
     expect.soft(await findA11yProblems(page)).toEqual([])
