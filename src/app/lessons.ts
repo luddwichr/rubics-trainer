@@ -6,6 +6,7 @@ import {
   CORNERS,
   EDGES,
   MOVES,
+  R,
   SOLVED,
   apply,
   colorsOf,
@@ -16,7 +17,7 @@ import {
   scramble,
   slotDone,
 } from './cube.ts'
-import type { Move, Piece, State, Sticker } from './cube.ts'
+import type { Color, Move, Piece, State, Sticker } from './cube.ts'
 import { TRICKS, solve, stagesDone } from './solver.ts'
 import type { TrickName } from './texts.ts'
 
@@ -33,6 +34,8 @@ export interface Example {
 
 export interface Page extends Omit<Example, 'moves'> {
   text: string
+  /** The text for cubes with another color than orange on the right */
+  textsByRight?: Record<'r' | 'b', string>
   moves?: Moves
   /** Single stickers that glow */
   stickers?: number[]
@@ -310,6 +313,10 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also gehört die Ecke zwischen Grün und Orange.',
+        textsByRight: {
+          r: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und rot. Also gehört die Ecke zwischen Grün und Rot.',
+          b: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und blau. Also gehört die Ecke zwischen Grün und Blau.',
+        },
         cube: only(before(lift), ground),
         piece: ['w', 'g', 'o'],
       },
@@ -321,6 +328,10 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: 'Hier sind Grün und Orange vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Orange. Der Fahrstuhl dreht die Ecke richtig.',
+        textsByRight: {
+          r: 'Hier sind Grün und Rot vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Rot. Der Fahrstuhl dreht die Ecke richtig.',
+          b: 'Hier sind Grün und Blau vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Blau. Der Fahrstuhl dreht die Ecke richtig.',
+        },
         cube: only(before(times(lift, 3)), ground),
         piece: ['w', 'g', 'o'],
       },
@@ -377,6 +388,10 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: 'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.',
+        textsByRight: {
+          r: 'Schaue jetzt von oben auf die Kante. Du siehst Rot. Die rote Seite ist rechts. Also muss die Kante nach rechts.',
+          b: 'Schaue jetzt von oben auf die Kante. Du siehst Blau. Die blaue Seite ist rechts. Also muss die Kante nach rechts.',
+        },
         cube: only(beforeChange(changeRight), twoFloors),
         piece: ['g', 'o'],
       },
@@ -566,6 +581,12 @@ export const LESSONS: Lesson[] = [
     ],
   },
 ]
+
+/** What the mouse says on a page to a user whose cube has these middles */
+export function textFor({ text, textsByRight }: Page, centers: readonly Color[]) {
+  const right = centers[R]
+  return right === 'r' || right === 'b' ? (textsByRight?.[right] ?? text) : text
+}
 
 const isTrickPage = (page: Page): page is TrickPage => Boolean(page.trick)
 

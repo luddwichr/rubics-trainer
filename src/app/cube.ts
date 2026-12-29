@@ -150,6 +150,9 @@ export const ALL_CENTERS: readonly (readonly Color[])[] = [
 export const solvedCube = (centers: readonly Color[]) =>
   centers.flatMap((color) => Array.from({ length: 9 }, () => color))
 export const SOLVED: readonly Color[] = solvedCube(CENTERS)
+/** The same cube with other middles, for a state in the colors of CENTERS. */
+export const recolor = (state: State, centers: readonly Color[]): State =>
+  state.map((c) => (c === 'x' ? c : centers[CENTERS.indexOf(c)]!))
 export const COLORS: readonly Color[] = ['y', 'w', 'g', 'o', 'b', 'r']
 
 export const CORNERS: readonly (readonly [number, number, number])[] = [

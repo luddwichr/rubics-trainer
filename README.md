@@ -27,6 +27,7 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
   Every trick can be tried on the cube, move by move.
 - **Einstellungen:** for grown-ups, to turn off the automatic reading, choose the colors of the real cube, or delete the
   stars.
+  The whole app then shows the cube in the chosen colors, and the lessons name them.
 - **Über die App:** for grown-ups, about offline use, installation, the use of AI and the version.
   A button copies all stored data, to send them along when something does not work.
   Each topic opens with a tap.

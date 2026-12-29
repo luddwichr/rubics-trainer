@@ -114,6 +114,7 @@ test('the reading stays off for this visit when the browser stores nothing', asy
 
 test('"Mein Würfel" leads to the colors of the real cube, which are kept and used for painting', async ({
   page,
+  cube,
   settings,
   myCube,
   stored,
@@ -121,11 +122,15 @@ test('"Mein Würfel" leads to the colors of the real cube, which are kept and us
   await myCube.openStart()
   await myCube.settingsLink.click()
   await expect(settings.centers).toHaveValue('Orange, Blau, Rot')
+  const standardCube = await cube.screenshot()
   const mirrored = 'Rot, Blau, Orange'
   await settings.centers.selectOption(mirrored)
+  const mirroredCube = await cube.screenshot()
+  expect(mirroredCube, 'the cube shows the choice at once').not.toBe(standardCube)
   expect(await stored.read(), 'the format of the seeds').toEqual({ centers: ALL_CENTERS[1] })
   await page.reload()
   await expect(settings.centers).toHaveValue(mirrored)
+  expect(await cube.screenshot()).toBe(mirroredCube)
 
   await myCube.openPainting()
   await myCube.paintFirstSquare('r')

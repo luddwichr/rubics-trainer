@@ -6,6 +6,7 @@ import type { Example, Lesson } from '../lessons.ts'
 import { cubePicture, moveStrip, roofPictures } from '../pictures.ts'
 import { Practice } from '../practice.ts'
 import { TRICK_PARTS } from '../solver.ts'
+import { myCenters } from '../store.ts'
 import { TRICK_NAMES } from '../texts.ts'
 import { trickStrip } from '../trick-card.ts'
 import { button, buttons, el, keepFocus } from '../ui.ts'
@@ -121,7 +122,7 @@ function lessonPart(lesson: Lesson, number: number, makeTrial: MakeTrial) {
     el(
       'div',
       { class: 'hold' },
-      cubePicture(cube, piece),
+      cubePicture(cube, myCenters(), piece),
       el(
         'div',
         { class: 'hold-text' },

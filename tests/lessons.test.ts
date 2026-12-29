@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  ALL_CENTERS,
   CORNERS,
   D,
   EDGES,
   F,
+  R,
   SOLVED,
   STICKERS,
   apply,
@@ -17,8 +19,9 @@ import {
   slotDone,
 } from '../src/app/cube.ts'
 import type { Slot, State } from '../src/app/cube.ts'
-import { FIRST_MEETING, LESSONS, SHORTCUT, helpPage, trickPages } from '../src/app/lessons.ts'
+import { FIRST_MEETING, LESSONS, SHORTCUT, helpPage, textFor, trickPages } from '../src/app/lessons.ts'
 import { STAGE_COUNT, stagesDone } from '../src/app/solver.ts'
+import { COLOR_NAMES, STEP_TEXTS } from '../src/app/texts.ts'
 import { CLIPS } from '../scripts/tts/spoken.ts'
 import { seededExercise } from '../test-data/cubes.ts'
 
@@ -86,6 +89,31 @@ describe('lessons', () => {
       for (const sentence of text.split(/(?<=[.!?:])\s/)) {
         assert.ok(sentence.split(' ').length <= 13, sentence)
       }
+    }
+  })
+
+  const sideColors = (text: string) => text.match(/\b(orange|rot|blau)/gi) ?? []
+
+  it('the pages about the right side name its color on every cube, and no other side color', () => {
+    const naming = pages.filter(({ text }) => sideColors(text).length)
+    assert.equal(naming.length, 3)
+    for (const page of naming) {
+      for (const centers of ALL_CENTERS) {
+        const text = textFor(page, centers)
+        const right = COLOR_NAMES[centers[R]!].toLowerCase()
+        assert.deepEqual([...new Set(sideColors(text).map((name) => name.toLowerCase()))], [right], text)
+      }
+    }
+  })
+
+  it('goals, summaries, help and tips name no color that differs between cubes', () => {
+    const texts = [
+      ...LESSONS.flatMap(({ goal, short, summary, help }) => [goal, short, ...summary, help ?? '']),
+      SHORTCUT.summary,
+      ...Object.values(STEP_TEXTS),
+    ]
+    for (const text of texts) {
+      assert.deepEqual(sideColors(text), [], text)
     }
   })
 

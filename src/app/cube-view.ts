@@ -4,6 +4,7 @@ import { cross, isInSight, project } from './viewpoint.ts'
 import type { Camera } from './viewpoint.ts'
 import {
   AXES,
+  CENTERS,
   MOVES,
   SOLVED,
   STICKERS,
@@ -13,9 +14,10 @@ import {
   inverse,
   isWholeTurn,
   moveFor,
+  recolor,
   vector,
 } from './cube.ts'
-import type { Axis, Move, Piece, State } from './cube.ts'
+import type { Axis, Color, Move, Piece, State } from './cube.ts'
 import { Renderer } from './renderer.ts'
 import type { Hit, Turning } from './renderer.ts'
 import { calm } from './ui.ts'
@@ -61,6 +63,9 @@ export class CubeView {
   /** Where the camera was when the swaying began */
   swayStart: (Camera & { time: number }) | null = null
 
+  /** The colors in which the cube is painted. The state always keeps the colors that a view has set. */
+  centers = CENTERS
+
   // reset sets all of these, for the first time in the constructor.
   state!: State
   turning!: Turning | null
@@ -82,6 +87,8 @@ export class CubeView {
   stickers!: readonly number[]
   arrow!: Move | undefined
   glow!: ReadonlySet<number>
+  /** The state in the colors of the middles */
+  painted!: State
   /** Where the camera swings back to */
   rest!: Camera
 
@@ -127,7 +134,12 @@ export class CubeView {
 
   setState(state: State) {
     this.state = state
-    this.updateGlow()
+    this.updateLook()
+  }
+
+  setCenters(centers: readonly Color[]) {
+    this.centers = centers
+    this.updateLook()
   }
 
   applyMove(move: Move) {
@@ -143,10 +155,11 @@ export class CubeView {
     this.piece = piece
     this.stickers = stickers
     this.arrow = arrow
-    this.updateGlow()
+    this.updateLook()
   }
 
-  updateGlow() {
+  updateLook() {
+    this.painted = recolor(this.state, this.centers)
     this.glow = new Set([...this.stickers, ...findPiece(this.state, this.piece)])
     this.refresh()
   }
@@ -180,7 +193,7 @@ export class CubeView {
       this.swayStart = null
     }
     this.renderer.draw({
-      state: this.state,
+      state: this.painted,
       ...this.camera,
       turning: this.turning,
       glow: this.glow,

@@ -1,12 +1,22 @@
 // The way through all stations, and the station itself: some pages of story, then an exercise.
 
 import { Game } from '../game.ts'
-import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor } from '../lessons.ts'
+import { FIRST_MEETING, LESSONS, SHORTCUT, exerciseFor, textFor } from '../lessons.ts'
 import type { Station } from '../lessons.ts'
 import { moveStrip, roofPictures, showMoves } from '../pictures.ts'
 import { Practice } from '../practice.ts'
 import { TRICK_PARTS } from '../solver.ts'
-import { forgetPlace, keepExercise, keepPage, placeIn, smilesWon, starsWon, winSmile, winStar } from '../store.ts'
+import {
+  forgetPlace,
+  keepExercise,
+  keepPage,
+  myCenters,
+  placeIn,
+  smilesWon,
+  starsWon,
+  winSmile,
+  winStar,
+} from '../store.ts'
 import type { Exercise } from '../store.ts'
 import { SAY, TRICK_NAMES } from '../texts.ts'
 import { button, confetti, el, icon, keepFocus, speech, star, toolbar } from '../ui.ts'
@@ -114,7 +124,8 @@ export function showStation({ cube, panel, go }: App, number: number) {
   }
 
   function render() {
-    const { text, piece, stickers, pictures, trick } = pages[index]!
+    const page = pages[index]!
+    const { piece, stickers, pictures, trick } = page
     const { moves, done, next: nextMove, isFinished } = practice
     const isLast = index === pages.length - 1
     const doneKind = moves.length ? 'main call' : 'main'
@@ -122,7 +133,7 @@ export function showStation({ cube, panel, go }: App, number: number) {
       kind: isFinished ? doneKind : 'plain',
       iconName: 'next',
     })
-    const words = speech(text, () => !moves.length && next.classList.add('call'))
+    const words = speech(textFor(page, myCenters()), () => !moves.length && next.classList.add('call'))
     const turns = moves.length ? moveStrip(moves, done, trick && TRICK_PARTS[trick]) : ''
     cube.point({ piece, stickers, arrow: nextMove })
     keepFocus(panel, () =>

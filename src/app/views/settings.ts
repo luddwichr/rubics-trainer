@@ -1,7 +1,7 @@
 // For grown-ups: turn off the automatic reading, choose the colors of the real cube and delete the stars.
 // The mouse does not speak here.
 
-import { ALL_CENTERS, B, L, R, solvedCube } from '../cube.ts'
+import { ALL_CENTERS, B, L, R, SOLVED } from '../cube.ts'
 import type { Color } from '../cube.ts'
 import { LESSONS } from '../lessons.ts'
 import { chooseCenters, clearStars, myCenters, readsAloud, setReadsAloud, starsWon } from '../store.ts'
@@ -47,14 +47,14 @@ function centersChoice(onChoice: (centers: readonly Color[]) => void) {
     el(
       'span',
       {},
-      'Halte deinen Würfel so: Gelb ist oben, Grün ist vorne. Welche Farben sind rechts, hinten und links?',
+      'Die App verwendet überall die Farben von deinem Würfel. Halte deinen Würfel so: Gelb ist oben, Grün ist vorne. Welche Farben sind rechts, hinten und links?',
     ),
     select,
   )
 }
 
 export function showSettings({ cube, panel }: App) {
-  cube.setState(solvedCube(myCenters()))
+  cube.setState(SOLVED)
   cube.canSway = true
 
   const status = el('p', { tabindex: '-1' })
@@ -90,7 +90,7 @@ export function showSettings({ cube, panel }: App) {
     readingToggle(),
     centersChoice((centers) => {
       chooseCenters(centers)
-      cube.setState(solvedCube(centers))
+      cube.setCenters(centers)
     }),
     status,
     actions,

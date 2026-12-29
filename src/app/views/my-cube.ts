@@ -2,6 +2,7 @@
 
 import {
   B,
+  CENTERS,
   COLORS,
   D,
   F,
@@ -52,6 +53,8 @@ const SHOTS: { face: (typeof FACES)[number]; moves: Move[] }[] = [
 ]
 
 export function showMyCube(app: App): Leave {
+  // The states here already have the colors of the real cube.
+  app.cube.setCenters(CENTERS)
   let stopPart: Leave | null = null
   const open: PartApp['open'] = (part, ...args) => {
     stopPart?.()

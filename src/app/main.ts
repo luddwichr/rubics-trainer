@@ -1,6 +1,7 @@
 import { CubeView } from './cube-view.ts'
 import { addRaven } from './raven.ts'
 import { readOutAfterTaps, storeClips } from './speech.ts'
+import { myCenters } from './store.ts'
 import { SAY } from './texts.ts'
 import { speech } from './ui.ts'
 import { watchForUpdates } from './update.ts'
@@ -104,6 +105,7 @@ function open(cube: CubeView) {
   panel.replaceChildren()
   panel.scrollTop = 0
   cube.reset()
+  cube.setCenters(myCenters())
   leave = show({ cube, panel, stage, go, quiet }) ?? null
   // The button or link that led here is gone, and the keyboard focus with it.
   if (!focused?.isConnected || (focused instanceof HTMLElement && focused.hidden)) {

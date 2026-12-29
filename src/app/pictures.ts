@@ -1,7 +1,7 @@
 // Little still pictures: of moves, of the cube, and of its yellow roof.
 
-import { AXES, MOVES, STICKERS, findPiece, isWholeTurn, vector } from './cube.ts'
-import type { Move, Piece, State, Turn, Vector } from './cube.ts'
+import { AXES, MOVES, STICKERS, findPiece, isWholeTurn, recolor, vector } from './cube.ts'
+import type { Color, Move, Piece, State, Turn, Vector } from './cube.ts'
 import { MOVE_TEXTS } from './texts.ts'
 import { el, svg } from './ui.ts'
 
@@ -146,12 +146,16 @@ function stickerCorners({ p, n }: { p: Vector; n: Vector }) {
   return corners.map(flatten).join()
 }
 
-/** A small still cube, seen from the top, the front and the right, with a frame around the stickers of one piece */
-export function cubePicture(state: State, piece: Piece = []) {
+/**
+ * A small still cube, seen from the top, the front and the right, with a frame around the stickers of one piece.
+ * centers: the middles whose colors the picture shows
+ */
+export function cubePicture(state: State, centers: readonly Color[], piece: Piece = []) {
+  const painted = recolor(state, centers)
   const framed = findPiece(state, piece)
   const visible = STICKERS.flatMap(({ n }, i) => (Math.max(...n) > 0 ? i : []))
   const sticker = (i: number, kind: string) =>
-    svg('polygon', { class: `${kind} ${state[i]}`, points: stickerCorners(STICKERS[i]!) })
+    svg('polygon', { class: `${kind} ${painted[i]}`, points: stickerCorners(STICKERS[i]!) })
   return svg(
     'svg',
     { class: 'cube-picture', viewBox: '-2.2 -2.45 4.4 4.9', 'aria-hidden': 'true', 'data-testid': 'cube-picture' },

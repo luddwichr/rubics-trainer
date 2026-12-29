@@ -66,9 +66,17 @@ export const CLIPS: Record<string, string> = {
   'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.': '69cf7ae660754eed.mp3',
   'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also gehört die Ecke zwischen Grün und Orange.':
     'aad02c2f0a27b7de.mp3',
+  'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und rot. Also gehört die Ecke zwischen Grün und Rot.':
+    'c2b543abfe583837.mp3',
+  'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und blau. Also gehört die Ecke zwischen Grün und Blau.':
+    '43f821fc49433ba7.mp3',
   'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.': '1fc8cf5add0678b8.mp3',
   'Hier sind Grün und Orange vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Orange. Der Fahrstuhl dreht die Ecke richtig.':
     '12ed8430c03d4a21.mp3',
+  'Hier sind Grün und Rot vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Rot. Der Fahrstuhl dreht die Ecke richtig.':
+    '0732cd404730dba6.mp3',
+  'Hier sind Grün und Blau vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Blau. Der Fahrstuhl dreht die Ecke richtig.':
+    'fd21d8802c3b64c0.mp3',
   'Einsteigen, bitte! Sprich laut mit: hoch, nach links, runter, nach rechts.': 'c0a34c3891bf3cd0.mp3',
   'Manchmal sitzt die Ecke noch nicht richtig. Dann fahre einfach weiter. Es kann bis zu fünf Fahrten dauern.':
     '8ca0f475d445393f.mp3',
@@ -81,6 +89,10 @@ export const CLIPS: Record<string, string> = {
   'Suche oben eine Kante ohne Gelb. Drehe oben, bis die Kante vorne zur Mitte passt.': '17d53da0b91ddb5d.mp3',
   'Schaue jetzt von oben auf die Kante. Du siehst Orange. Die orange Seite ist rechts. Also muss die Kante nach rechts.':
     '593710baf02747fa.mp3',
+  'Schaue jetzt von oben auf die Kante. Du siehst Rot. Die rote Seite ist rechts. Also muss die Kante nach rechts.':
+    '8835b8c14836176e.mp3',
+  'Schaue jetzt von oben auf die Kante. Du siehst Blau. Die blaue Seite ist rechts. Also muss die Kante nach rechts.':
+    '136ea05e4e0faea4.mp3',
   'Zuerst nimmt die Kante Anlauf nach links. Dann fahre mit dem rechten Fahrstuhl. Drehe den ganzen Würfel nach links. Nun fahre mit dem linken Fahrstuhl.':
     '918d365c46e854cb.mp3',
   'Muss die Kante nach links? Dann geht alles genau andersherum.': '9967fee97938938e.mp3',

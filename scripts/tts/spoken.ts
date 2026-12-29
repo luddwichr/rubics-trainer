@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_CENTERS, COLORS, EDGES, FACES } from '../../src/app/cube.ts'
-import { FIRST_MEETING, LESSONS, SHORTCUT } from '../../src/app/lessons.ts'
+import { FIRST_MEETING, LESSONS, SHORTCUT, textFor } from '../../src/app/lessons.ts'
 import type { Problem } from '../../src/app/problem.ts'
 import { RAVEN_TEXTS, SAY, STEP_TEXTS, nextText, praiseText, problemText, shotText } from '../../src/app/texts.ts'
 
@@ -19,7 +19,9 @@ const problems: Problem[] = [
 
 const MOUSE_TEXTS = new Set([
   ...Object.values(SAY),
-  ...[FIRST_MEETING, ...LESSONS, SHORTCUT].flatMap(({ pages }) => pages.map(({ text }) => text)),
+  ...[FIRST_MEETING, ...LESSONS, SHORTCUT].flatMap(({ pages }) =>
+    pages.flatMap((page) => ALL_CENTERS.map((centers) => textFor(page, centers))),
+  ),
   ...LESSONS.map(({ goal }) => goal),
   ...LESSONS.map(({ title }) => nextText(title)),
   // After the last stage the cube is finished, and the mouse says something else.

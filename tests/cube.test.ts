@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   ALL_CENTERS,
+  BLANK,
   CORNERS,
   D,
   EDGES,
@@ -11,12 +12,15 @@ import {
   SOLVED,
   U,
   apply,
+  blankCube,
   faceOf,
   followArrow,
   inverseAll,
   isSolved,
   moveFor,
+  recolor,
   scramble,
+  solvedCube,
   turnToShow,
 } from '../src/app/cube.ts'
 import { scrambled, seededRandom } from '../test-data/cubes.ts'
@@ -101,6 +105,20 @@ describe('the middles of all cubes', () => {
     for (const centers of ALL_CENTERS) {
       assert.deepEqual([centers[U], centers[F], centers[D]], ['y', 'g', 'w'])
       assert.equal(new Set(centers).size, 6)
+    }
+  })
+})
+
+describe('recolor', () => {
+  it('gives a mixed cube the same look as mixing a cube with these middles', () => {
+    for (const centers of ALL_CENTERS) {
+      assert.deepEqual(recolor(apply(SOLVED, 'R U F'), centers), apply(solvedCube(centers), 'R U F'))
+    }
+  })
+
+  it('leaves open stickers open', () => {
+    for (const centers of ALL_CENTERS) {
+      assert.deepEqual(recolor(BLANK, centers), blankCube(centers))
     }
   })
 })
