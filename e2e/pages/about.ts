@@ -21,7 +21,7 @@ export class About extends View {
   }
 
   async copyData() {
-    await this.title('Fehler finden').click()
+    await this.title('Fehler melden').click()
     await this.copy.click()
   }
 

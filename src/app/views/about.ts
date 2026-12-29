@@ -14,6 +14,7 @@ const GUIDE_WIKIBOOKS = 'https://de.wikibooks.org/wiki/Der_Rubik%27s_Cube_f%C3%B
 const GUIDE_CUBESOLVE = 'https://cubesolve.com/wie-man-einen-zauberwurfel-rubiks-cube-lost-de/'
 const GUIDE_RUWIX = 'https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/'
 const REPOSITORY = 'https://github.com/luddwichr/rubics-trainer'
+const NEW_ISSUE = `${REPOSITORY}/issues/new`
 const INSTALL_CHROME = 'https://support.google.com/chrome/answer/9658361?hl=de&co=GENIE.Platform%3DAndroid'
 const INSTALL_FIREFOX = 'https://support.mozilla.org/de/kb/verwendung-von%20web-apps-in-firefox-fur-android'
 const INSTALL_IPHONE = 'https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios'
@@ -38,7 +39,7 @@ function copyData() {
     const data = describeAll(`${import.meta.env.COMMIT}, ${import.meta.env.BUILD_TIME}`)
     try {
       await navigator.clipboard.writeText(data)
-      status.textContent = 'Die Daten sind kopiert.'
+      status.textContent = 'Die Daten sind in der Zwischenablage. Füge die Daten in deine Meldung ein.'
       byHand.replaceChildren()
     } catch {
       status.textContent = 'Der Browser erlaubt das Kopieren nicht.'
@@ -108,7 +109,7 @@ export function showAbout({ cube, panel }: App) {
       el(
         'p',
         {},
-        'Mit der Würfelmaus lernen Kinder Schritt für Schritt, den Zauberwürfel zu lösen. Kinder können üben, frei spielen oder den eigenen Würfel mit der Kamera einlesen.',
+        'Mit der Würfelmaus lernen Kinder Schritt für Schritt, den Zauberwürfel zu lösen. Kinder können üben, frei spielen oder den eigenen Würfel mit der Kamera einlesen. Die Bilder der Kamera bleiben auf dem Gerät.',
       ),
       entry(
         'Andere Anleitungen',
@@ -119,16 +120,9 @@ export function showAbout({ cube, panel }: App) {
           linkOut('Ruwix (Englisch)', GUIDE_RUWIX),
         ),
       ),
+      entry('Offline nutzen', el('p', {}, 'Nach dem ersten Besuch funktioniert die App auch ohne Internet.')),
       entry(
-        'Ohne Internet',
-        el(
-          'p',
-          {},
-          'Nach dem ersten Besuch funktioniert die App auch ohne Internet. Die Bilder der Kamera bleiben auf dem Gerät.',
-        ),
-      ),
-      entry(
-        'Auf dem Startbildschirm',
+        'Als App installieren',
         el(
           'p',
           {},
@@ -141,7 +135,7 @@ export function showAbout({ cube, panel }: App) {
         ),
       ),
       entry(
-        'Mit der Tastatur',
+        'Steuerung mit der Tastatur',
         el('p', {}, 'Beim Spielen und Üben drehen diese Tasten den Würfel:'),
         el(
           'ul',
@@ -151,22 +145,21 @@ export function showAbout({ cube, panel }: App) {
         el('p', {}, 'Mit der Umschalttaste geht es andersherum.'),
       ),
       entry(
-        'Mit KI gemacht',
-        el(
-          'p',
-          {},
-          'Die Stimmen hat das Sprachmodell Qwen3-TTS (1.7B) auf einem eigenen Rechner erzeugt. Auch ein Großteil des Codes ist mit KI entstanden.',
-        ),
+        'Wie die App entstanden ist',
+        el('p', {}, 'Den Quelltext hat ein KI-Coding-Agent erzeugt.'),
+        el('p', {}, 'Die Stimmen hat das Sprachmodell Qwen3-TTS (1.7B) erzeugt.'),
         buttons(linkOut('Quelltext auf GitHub', REPOSITORY)),
       ),
       entry(
-        'Fehler finden',
+        'Fehler melden',
         el(
           'p',
           {},
-          'Die gespeicherten Daten helfen, einen Fehler in der App zu finden. Die App kopiert die Daten nur und verschickt nichts.',
+          'Hast du einen Fehler bemerkt? Dann schicke diese Daten mit deiner Meldung. Die Daten helfen, die Ursache zu finden. Die App kopiert die Daten nur in die Zwischenablage und verschickt nichts.',
         ),
         copyData(),
+        el('p', {}, 'Für eine Meldung auf GitHub brauchst du dort ein Konto.'),
+        buttons(linkOut('Fehler auf GitHub melden', NEW_ISSUE)),
       ),
       entry(
         'Version',

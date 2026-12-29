@@ -11,11 +11,11 @@ test('tells about other guides, offline use, the home screen, the keys, the use 
   await expect(app.title).toHaveText('Über die App')
   await expect(about.titles).toHaveText([
     'Andere Anleitungen',
-    'Ohne Internet',
-    'Auf dem Startbildschirm',
-    'Mit der Tastatur',
-    'Mit KI gemacht',
-    'Fehler finden',
+    'Offline nutzen',
+    'Als App installieren',
+    'Steuerung mit der Tastatur',
+    'Wie die App entstanden ist',
+    'Fehler melden',
     'Version',
   ])
   await about.openAllEntries()
@@ -36,7 +36,7 @@ test('tells about other guides, offline use, the home screen, the keys, the use 
 
 test('an entry is closed at first, and opens by tap and closes by key', async ({ page, about }) => {
   await about.openAbout()
-  const title = about.title('Ohne Internet')
+  const title = about.title('Offline nutzen')
   const text = page.getByText('Nach dem ersten Besuch')
   await expect(title).toBeVisible()
   await expect(text).toBeHidden()
@@ -57,6 +57,7 @@ test('every link to another site opens in a new tab and is big enough to tap', a
     ['Android mit Firefox', 'https://support.mozilla.org/de/kb/verwendung-von%20web-apps-in-firefox-fur-android'],
     ['iPhone mit Safari', 'https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios'],
     ['Quelltext auf GitHub', 'https://github.com/luddwichr/rubics-trainer'],
+    ['Fehler auf GitHub melden', 'https://github.com/luddwichr/rubics-trainer/issues/new'],
   ] as const) {
     const link = page.getByRole('link', { name })
     await expect.soft(link).toHaveAttribute('href', address)
@@ -71,7 +72,7 @@ test('copies all stored data together with the version', async ({ page, context,
   await stored.seed({ stars: [0, 1] })
   await about.openAbout()
   await about.copyData()
-  await expect(about.status).toHaveText('Die Daten sind kopiert.')
+  await expect(about.status).toHaveText('Die Daten sind in der Zwischenablage. Füge die Daten in deine Meldung ein.')
   await expect(about.data).toBeHidden()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(JSON.parse(copied)).toEqual({ version: expect.stringMatching(/, \d{4}-/), stars: [0, 1] })
