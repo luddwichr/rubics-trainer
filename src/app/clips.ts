@@ -63,8 +63,8 @@ export const CLIPS: Record<string, string> = {
   'Dann drehe den ganzen Würfel. Die nächste Seite kommt nach vorne. Drehe wieder oben, bis das Blatt passt. Dann drehe vorne zweimal.':
     'fad77c9642c2156b.mp3',
   'Das Kreuz ist unten. Nun fehlen dort noch vier Ecken. Die Ecken fahren mit dem Fahrstuhl.': '69cf7ae660754eed.mp3',
-  'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.':
-    '5ad5f096a5df33b8.mp3',
+  'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also gehört die Ecke zwischen Grün und Orange.':
+    'aad02c2f0a27b7de.mp3',
   'Drehe oben, bis die Ecke genau über ihrem Platz ist. Der Platz muss vorne rechts sein.': '1fc8cf5add0678b8.mp3',
   'Hier sind Grün und Orange vertauscht. Das macht nichts! Die Ecke ist trotzdem zwischen Grün und Orange. Der Fahrstuhl dreht die Ecke richtig.':
     '12ed8430c03d4a21.mp3',
@@ -103,13 +103,13 @@ export const CLIPS: Record<string, string> = {
     'c7f73a4a1f1ef413.mp3',
   'Kennst du das Spiel „Bäumchen, wechsle dich“? Das spielen jetzt die Ecken. Die Ecken tauschen ihre Plätze.':
     '77a08d7cbdf3bc6a.mp3',
-  'Suche eine Ecke, die schon richtig wohnt. Die drei Farben der Ecke gehören zu den drei Seiten daneben. Verdreht ist auch gut!':
-    'ccc03a4113d8ac67.mp3',
+  'Suche eine Ecke, bei der die drei Farben schon passen. Die Farben gehören zu den drei Seiten daneben. Die Farben dürfen vertauscht sein!':
+    'bea70f355c87860a.mp3',
   'Halte diese Ecke vorne rechts. Diese Ecke bleibt da. Die drei anderen Ecken wechseln jetzt.': '3bdab0a29982f874.mp3',
   'Passt noch keine Ecke? Dann mache den Trick einmal. Danach passt eine Ecke. Manchmal brauchst du den Trick auch zweimal.':
     'f95c95ed38ba09ce.mp3',
-  'Fast geschafft! Alle Kanten und Ecken sind zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.':
-    '4c9272b11fee88df.mp3',
+  'Fast geschafft! Alle Kanten und Ecken sind am richtigen Platz. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.':
+    '0e5baef858e058c4.mp3',
   'Gelb ist jetzt unten. Eine verdrehte Ecke ist vorne rechts. Fahre Fahrstuhl, bis das Gelb der Ecke nach unten zeigt.':
     '857102147a68b2e6.mp3',
   'Huch, sieht das wild aus! Keine Angst, das muss so sein. Fahre jede Fahrt ganz zu Ende.': '48cdf38b30a7b5a3.mp3',

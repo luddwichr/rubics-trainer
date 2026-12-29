@@ -309,7 +309,7 @@ export const LESSONS: Lesson[] = [
         fromBelow: true,
       },
       {
-        text: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also wohnt die Ecke zwischen Grün und Orange.',
+        text: 'Suche oben eine Ecke mit Weiß. Diese Ecke ist auch noch grün und orange. Also gehört die Ecke zwischen Grün und Orange.',
         cube: only(before(lift), ground),
         piece: ['w', 'g', 'o'],
       },
@@ -490,8 +490,8 @@ export const LESSONS: Lesson[] = [
     short: 'Jede Ecke findet ihren Platz',
     goal: 'Bringe jede Ecke an ihren Platz. Die Ecken dürfen noch verdreht sein.',
     summary: [
-      'Suche eine Ecke, die schon richtig wohnt. Halte die Ecke vorne rechts.',
-      'Mache den Trick, bis alle Ecken richtig wohnen.',
+      'Suche eine Ecke, bei der die drei Farben schon passen. Halte die Ecke vorne rechts.',
+      'Mache den Trick, bis bei jeder Ecke die drei Farben passen. Die Farben dürfen vertauscht sein.',
     ],
     help: 'Es passt keine Ecke? Mache den Trick einmal. Dann suche noch einmal.',
     sheetPage: 2,
@@ -501,7 +501,7 @@ export const LESSONS: Lesson[] = [
         cube: before(swap),
       },
       {
-        text: 'Suche eine Ecke, die schon richtig wohnt. Die drei Farben der Ecke gehören zu den drei Seiten daneben. Verdreht ist auch gut!',
+        text: 'Suche eine Ecke, bei der die drei Farben schon passen. Die Farben gehören zu den drei Seiten daneben. Die Farben dürfen vertauscht sein!',
         cube: before(swap),
         piece: ['y', 'g', 'o'],
       },
@@ -532,7 +532,7 @@ export const LESSONS: Lesson[] = [
     sheetPage: 1,
     pages: [
       {
-        text: 'Fast geschafft! Alle Kanten und Ecken sind zu Hause. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.',
+        text: 'Fast geschafft! Alle Kanten und Ecken sind am richtigen Platz. Nur ein paar Ecken sind noch verdreht. Dafür macht der Würfel einen Kopfstand.',
         cube: apply(headstandStart, ['x2']),
         moves: ['x2'],
       },
