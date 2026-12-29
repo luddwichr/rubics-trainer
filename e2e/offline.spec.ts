@@ -100,32 +100,33 @@ updateTest(
   },
 )
 
-updateTest(
-  'offers a new version on the start page when the user comes back, and starts it after a tap',
-  async ({ page, app, deployment }) => {
-    await page.setViewportSize({ width: 360, height: 640 })
-    await app.open()
-    await isInstalled(page)
-    await expect(page.getByText('Hallo, ich bin Pippa!')).toBeVisible()
-    await expect(app.update).toBeHidden()
-
-    await deployment.update('Die neue Würfelmaus')
-    await app.setHidden(false)
-    await expect(app.update).toBeVisible()
-    await expect(page.getByText('Es gibt eine neue Würfelmaus!')).toBeVisible()
-    expect.soft(await findA11yProblems(page)).toEqual([])
-    expect.soft(await app.tooWide()).toEqual([])
-
-    await app.update.click()
-    await expect(app.title).toHaveText('Die neue Würfelmaus')
-    await expect(page.getByText('Hallo, ich bin Pippa!')).toBeVisible()
-    await expect(app.update).toBeHidden()
-  },
-)
-
 updateTest.describe('while the recordings are still loading', () => {
-  // The test goes offline before the last recording is stored.
-  updateTest.use({ expectedMessage: /ERR_INTERNET_DISCONNECTED .*\/audio\// })
+  // The tests go offline or start the new version before the last recording is stored.
+  // Both cancel the recording that is loading, and the app goes on with it later.
+  updateTest.use({ expectedMessage: /ERR_(?:INTERNET_DISCONNECTED|FAILED) .*\/audio\// })
+
+  updateTest(
+    'offers a new version on the start page when the user comes back, and starts it after a tap',
+    async ({ page, app, deployment }) => {
+      await page.setViewportSize({ width: 360, height: 640 })
+      await app.open()
+      await isInstalled(page)
+      await expect(page.getByText('Hallo, ich bin Pippa!')).toBeVisible()
+      await expect(app.update).toBeHidden()
+
+      await deployment.update('Die neue Würfelmaus')
+      await app.setHidden(false)
+      await expect(app.update).toBeVisible()
+      await expect(page.getByText('Es gibt eine neue Würfelmaus!')).toBeVisible()
+      expect.soft(await findA11yProblems(page)).toEqual([])
+      expect.soft(await app.tooWide()).toEqual([])
+
+      await app.update.click()
+      await expect(app.title).toHaveText('Die neue Würfelmaus')
+      await expect(page.getByText('Hallo, ich bin Pippa!')).toBeVisible()
+      await expect(app.update).toBeHidden()
+    },
+  )
 
   updateTest(
     'searches for a new version in "Über die App", and starts it after a tap',
