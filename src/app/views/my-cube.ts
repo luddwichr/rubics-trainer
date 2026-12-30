@@ -30,6 +30,7 @@ import { skipReading } from '../speech.ts'
 import { load, myCenters, save } from '../store.ts'
 import type { SavedCube } from '../store.ts'
 import { COLOR_NAMES, SAY, problemText, shotText } from '../texts.ts'
+import { addTurnButtons } from '../turn-buttons.ts'
 import { button, buttons, confetti, el, focusMain, keepFocus, speech, toolbar } from '../ui.ts'
 import type { App, Leave } from '../view.ts'
 
@@ -261,6 +262,11 @@ function paint({ cube, panel, open, quiet }: PartApp, before: Draft): Leave {
   // Only for swipes, because turnWhole does not call it
   cube.onMove = moveAlong
   document.addEventListener('keydown', onKey)
+  const removeTurnButtons = addTurnButtons(cube.canvas, (move) => {
+    if (!cube.isBusy) {
+      turnWhole(move, 260)
+    }
+  })
 
   /** The stickers of the draft and the wrong pieces have to follow every turn of the whole cube. */
   function moveAlong(move: Move) {
@@ -425,7 +431,10 @@ function paint({ cube, panel, open, quiet }: PartApp, before: Draft): Leave {
     )
   }
   render()
-  return () => document.removeEventListener('keydown', onKey)
+  return () => {
+    document.removeEventListener('keydown', onKey)
+    removeTurnButtons()
+  }
 }
 
 /* Solving */

@@ -9,6 +9,7 @@ import { LESSONS } from './lessons.ts'
 import { moveStrip, showMoves } from './pictures.ts'
 import { SAY, STEP_TEXTS, praiseText } from './texts.ts'
 import { trickCard } from './trick-card.ts'
+import { addTurnButtons } from './turn-buttons.ts'
 import { button, buttons, el, keepFocus, speech, toolbar } from './ui.ts'
 import type { Child } from './ui.ts'
 import type { App } from './view.ts'
@@ -58,6 +59,7 @@ export class Game {
   // start sets it, for the first time in the constructor.
   guide!: Guide
   onKey: (e: KeyboardEvent) => void
+  removeTurnButtons: (() => void) | undefined
 
   constructor({ cube, panel }: Pick<App, 'cube' | 'panel'>, options: Options) {
     this.cube = cube
@@ -73,10 +75,18 @@ export class Game {
     }
     this.onKey = (e) => this.turnByKey(e)
     document.addEventListener('keydown', this.onKey)
+    if (!options.isGuided) {
+      this.removeTurnButtons = addTurnButtons(cube.canvas, (move) => {
+        if (!cube.isBusy) {
+          cube.turn(move)
+        }
+      })
+    }
   }
 
   stop() {
     document.removeEventListener('keydown', this.onKey)
+    this.removeTurnButtons?.()
   }
 
   start(state: State, saved?: SavedGuide) {

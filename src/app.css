@@ -21,6 +21,7 @@
   --ink-veil: rgb(27 37 71 / 0.45);
   --paper: #ffffff;
   --paper-veil: rgb(255 255 255 / 0.8);
+  --paper-glass: rgb(255 255 255 / 0.35);
   --sky: #bfe4f5;
   --sky-low: #eaf7fc;
   --hill: #8fd07f;
@@ -465,6 +466,39 @@ main {
 .aloud {
   border: 0;
   background: var(--sky);
+}
+
+/* The arrows next to the cube */
+
+/*
+ * The cube is as big as the shorter side allows, so the arrows keep their distance to it in cqmin.
+ */
+.turn-whole {
+  --size: var(--touch-s);
+  /* On small screens, the arrows rather cover a bit of the cube than get cut off. */
+  --outermost: calc(100% - var(--size) - var(--space-2xs));
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--paper-glass);
+}
+.turn-whole:active {
+  background: var(--paper);
+}
+.turn-whole:focus-visible {
+  outline-offset: calc(-1 * var(--border-thick));
+}
+.turn-whole.left {
+  right: min(50% + 39cqmin + var(--space-m), var(--outermost));
+}
+.turn-whole.right {
+  left: min(50% + 36cqmin + var(--space-m), var(--outermost));
 }
 
 /* The raven of the picnic */

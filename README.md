@@ -13,13 +13,14 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
   An extra shows a shortcut for the lift, and the tips accept it, too.
   The station opened last goes on where the user stopped, with the same page or the same cube.
 - **Spielen:** mix the cube, swipe to turn it, and ask for a tip at any time.
+  Round arrows next to the cube turn the whole cube to the side, and so does a swipe next to the cube.
   A long swipe up or down next to the cube turns it upside down.
   Keys turn the cube, too, and "Über die App" lists them.
   A card shows the tricks of the current station while the cube stays in sight.
   After a wrong turn, the tips lead back.
 - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
   Photos and painting can be mixed at any time, and the newest counts.
-  Painting also works with the keyboard.
+  The round arrows turn the cube while painting, and painting also works with the keyboard.
   When the colors cannot belong to a real cube, the wrong pieces blink if it is clear which ones they are.
   An unfinished cube is kept.
 - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.

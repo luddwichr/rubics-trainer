@@ -188,6 +188,13 @@ test('a swipe to the side turns the whole cube when the arrow around it asks for
   expect(whole.arrow.right).toBeGreaterThan(whole.squares.right)
   await cube.swipe(front.middleRow.right, front.middleRow.left)
   await expect(lessons.words).toHaveText('Geschafft!')
+
+  await test.step('a very long swipe counts as one turn, too', async () => {
+    await lessons.again.click()
+    await expect(lessons.words).toHaveText('ganzer Würfel nach links')
+    await cube.swipe(SPOTS.right, front.middleRow.left)
+    await expect(lessons.words).toHaveText('Geschafft!')
+  })
 })
 
 test('the shortcut is an extra without a star or an exercise, and leads back to the stations', async ({

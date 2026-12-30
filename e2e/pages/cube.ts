@@ -18,12 +18,13 @@ export const SPOTS = {
   /** On the top, in the row next to the front */
   roof: { left: [-0.237, -0.217], right: [0.042, -0.152] },
   /** Next to the cube, one above the other. Only on a phone is there room for them. */
-  beside: { low: [-0.535, 0.289], middle: [-0.535, 0.001], closer: [-0.481, 0.001], high: [-0.535, -0.342] },
-  /** On the middle of the picture, and to the right of the cube at the same height */
+  beside: { low: [-0.535, 0.289], upper: [-0.535, -0.127], closer: [-0.481, -0.127], high: [-0.535, -0.342] },
+  /** On the middle of the picture, and at the same height a quarter turn of the whole cube to the right */
   center: [0, 0],
-  farRight: [0.4, 0],
-  /** Above the cube */
+  right: [0.25, 0],
+  /** At the upper edge of the cube. From the low spot beside it, the left one is a quarter turn to the side. */
   above: [-0.089, -0.233],
+  aboveLeft: [-0.3, -0.233],
 } as const
 
 interface GlideWindow {
@@ -36,6 +37,12 @@ interface FramesWindow {
 
 export class Cube extends View {
   readonly picture = this.page.getByRole('img', { name: 'Der Zauberwürfel' })
+
+  /** The arrow buttons next to the cube, which turn the whole cube */
+  readonly arrows = {
+    left: this.button('Würfel nach links drehen'),
+    right: this.button('Würfel nach rechts drehen'),
+  }
 
   /** Swipes over the cube or next to it. */
   async swipe(from: Spot, to: Spot) {

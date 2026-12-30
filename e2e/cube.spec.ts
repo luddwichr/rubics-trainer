@@ -42,7 +42,7 @@ test('the cube on the start page glides back after a drag instead of jumping', a
   await app.open()
   await expect(cube.picture).toBeVisible()
   const pictureAfter = await cube.stopTime()
-  await cube.swipeAndHold(SPOTS.center, SPOTS.farRight)
+  await cube.swipeAndHold(SPOTS.center, SPOTS.right)
   const held = await pictureAfter(16)
   await page.mouse.up()
   expect(await pictureAfter(16)).toBe(held)

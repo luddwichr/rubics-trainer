@@ -47,6 +47,8 @@ export const HOME: Camera = { yaw: -0.52, pitch: 0.5 }
 const FROM_BELOW: Camera = { yaw: -0.52, pitch: -0.62 }
 const STEEPEST = 1.25
 const SWING_TIME = 320
+/** How far the camera goes while the finger crosses the shorter side of the picture, in radians */
+const CAMERA_REACH = 6.5
 
 /** The turn of the whole cube that a look around to the side stands for */
 const sideMove = (quarters: number) => (quarters > 0 ? "y'" : 'y')
@@ -298,7 +300,7 @@ export class CubeView {
   }
 
   /**
-   * Makes a move for the user, by key for example.
+   * Makes a move for the user, by key or arrow button for example.
    * It counts or swings back just like a swipe.
    */
   async turn(move: Move) {
@@ -386,7 +388,7 @@ export class CubeView {
   }
 
   dragCamera({ yaw, pitch }: Camera, dx: number, dy: number) {
-    const speed = 4.2 / Math.min(this.canvas.clientWidth, this.canvas.clientHeight)
+    const speed = CAMERA_REACH / Math.min(this.canvas.clientWidth, this.canvas.clientHeight)
     this.camera.yaw = yaw + dx * speed
     const steepest = this.asksForHeadstand || this.canTurnOver ? Math.PI : STEEPEST
     this.camera.pitch = Math.max(-steepest, Math.min(steepest, pitch + dy * speed))
@@ -474,8 +476,11 @@ export class CubeView {
       this.swingTo(this.rest)
       return
     }
-    if (!this.accepts || (Math.abs(quarters) === 1 && this.accepts(sideMove(quarters)))) {
+    if (!this.accepts) {
       this.turnSideways(quarters)
+    } else if (quarters && this.accepts(sideMove(quarters))) {
+      // Only one turn is asked for, however far the finger went.
+      this.turnSideways(Math.sign(quarters))
     }
     this.swingBack()
   }

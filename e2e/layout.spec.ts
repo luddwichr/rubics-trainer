@@ -225,6 +225,29 @@ test('the four buttons for turning fit next to each other on every phone', async
   await checkButtons('"Spielen"', ['Zug zurück', 'Dreh!', 'Merkzettel', 'Mischen'])
 })
 
+test('the arrows next to the cube are completely in the picture on every screen', async ({ page, cube, play }) => {
+  await play.open('#/spielen')
+  for (const [width, height] of [
+    [360, 640],
+    [320, 640],
+    [412, 780],
+    [640, 360],
+    [768, 1024],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    const picture = (await cube.picture.boundingBox())!
+    for (const [side, arrow] of Object.entries(cube.arrows)) {
+      const { x, y, width: size, height: tall } = (await arrow.boundingBox())!
+      const name = `${side} at ${width}x${height}`
+      expect.soft(x, name).toBeGreaterThanOrEqual(picture.x)
+      expect.soft(y, name).toBeGreaterThanOrEqual(picture.y)
+      expect.soft(x + size, name).toBeLessThanOrEqual(picture.x + picture.width)
+      expect.soft(y + tall, name).toBeLessThanOrEqual(picture.y + picture.height)
+    }
+  }
+})
+
 test('the bar with the title is equally high on the start page and in a view', async ({ page, app }) => {
   for (const [width, height] of [
     [412, 780],

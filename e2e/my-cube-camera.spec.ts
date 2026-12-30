@@ -48,7 +48,7 @@ test('photos and painting go together, the newest counts, and everything is kept
   await myCube.openPainting()
 
   await test.step('a painted field stays with its sticker when the cube is turned', async () => {
-    await cube.swipe(SPOTS.farRight, SPOTS.center)
+    await cube.swipe(SPOTS.right, SPOTS.center)
     await myCube.paintFirstSquare('w')
     // The swipe has brought the right side to the front.
     const state = BLANK.with(9, 'w')

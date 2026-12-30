@@ -32,6 +32,36 @@ test('the cube can be painted with the keyboard alone, which keeps its focus', a
   await expect(myCube.color('Grün')).toHaveAccessibleName('Grün, 9')
 })
 
+test('while painting, the arrows turn the cube, and the fields stay with their stickers', async ({
+  page,
+  cube,
+  myCube,
+  stored,
+}) => {
+  await myCube.openPainting()
+  await cube.arrows.left.click()
+  // Keys do not count while the cube turns.
+  await expect(async () => {
+    await myCube.paintFirstSquare('r')
+    await expect(myCube.color('Rot')).toHaveAccessibleName('Rot, 2', { timeout: 300 })
+  }).toPass()
+  // The arrow has brought the right side to the front.
+  expect((await stored.read()).draft?.state[9]).toBe('r')
+  await myCube.done.click()
+  await expect(page.getByText('Ein paar Felder sind noch grau.')).toBeVisible()
+})
+
+test('the arrows are only there while the cube turns freely', async ({ app, cube, lessons, myCube }) => {
+  await myCube.openPainting()
+  await expect(cube.arrows.left).toHaveCount(1)
+  await myCube.useCamera.click()
+  await expect(cube.arrows.left).toHaveCount(0)
+  await lessons.open('#/lernen/3/ueben')
+  await expect(cube.arrows.left).toHaveCount(1)
+  await app.back.click()
+  await expect(cube.arrows.left).toHaveCount(0)
+})
+
 test('a long swipe does not turn the cube upside down while painting', async ({ page, cube, myCube }) => {
   await page.setViewportSize({ width: 412, height: 780 })
   await myCube.openPainting()
@@ -81,9 +111,9 @@ test('a twisted piece comes into sight and blinks until the user paints, also af
   const blinks = await cube.watchBlinking()
   expect(await blinks(), 'the cube has turned to show the piece').toBe(true)
 
-  await cube.swipe(SPOTS.farRight, SPOTS.center)
+  await cube.swipe(SPOTS.right, SPOTS.center)
   expect(await blinks(), 'the piece is out of sight after a swipe').toBe(false)
-  await cube.swipe(SPOTS.center, SPOTS.farRight)
+  await cube.swipe(SPOTS.center, SPOTS.right)
   expect(await blinks(), 'back in sight').toBe(true)
   await myCube.button('Umdrehen').click()
   expect(await blinks(), 'upside down').toBe(true)
@@ -195,6 +225,7 @@ test('a wrong turn of the real cube swings back, and the right one solves it', a
   await myCube.openStart()
   await myCube.goOn.click()
   await expect(myCube.turn).toBeVisible()
+  await expect(cube.arrows.left, 'the mouse shows every move').toHaveCount(0)
   await cube.swipe(SPOTS.front.rightColumn.low, SPOTS.front.rightColumn.high)
   const slipped = page.getByText('Schaue auf den Pfeil.')
   await expect(slipped).toBeVisible()

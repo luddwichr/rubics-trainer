@@ -3,7 +3,7 @@ import { LIFT_STATION, ONE_TURN_LEFT, almostDone } from '../test-data/cubes'
 import { SPOTS } from './pages/cube'
 import { expect, test } from './fixtures'
 
-const { front, beside, above } = SPOTS
+const { front, beside, aboveLeft } = SPOTS
 
 test('mixes the cube and finds the way home with tips', async ({ play }) => {
   await play.open('#/spielen')
@@ -50,6 +50,26 @@ test('the keys X and Y turn the whole cube, and Y with Shift the other way', asy
     state = apply(state, [move])
     await expect.poll(() => stored.playCube(), move).toEqual(state)
   }
+})
+
+test('the arrows next to the cube turn the whole cube, and "Zug zurück" takes it back', async ({
+  cube,
+  play,
+  stored,
+}) => {
+  await stored.seed({ play: { state: LIFT_STATION } })
+  await play.open('#/spielen')
+  let state = LIFT_STATION
+  for (const [side, move] of [
+    ['left', 'y'],
+    ['right', "y'"],
+  ] as const) {
+    await cube.arrows[side].click()
+    state = apply(state, [move])
+    await expect.poll(() => stored.playCube(), side).toEqual(state)
+  }
+  await play.undo.click()
+  await expect.poll(() => stored.playCube()).toEqual(apply(state, 'y'))
 })
 
 test('on a small phone, a turn brings the pictures of a tip into sight, and taking it back shows the text from its start', async ({
@@ -180,20 +200,20 @@ test.describe('swipes next to the cube on a phone', () => {
   })
 
   test('a long diagonal one turns the cube upside down and to the side', async ({ cube, stored }) => {
-    await cube.swipe(beside.low, above)
+    await cube.swipe(beside.low, aboveLeft)
     await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, ['x2', 'y']))
   })
 
   test('short ones only look at the cube from below or above, and do not add up', async ({ cube, play, stored }) => {
     await expect(play.mixedText).toBeVisible()
     const before = await cube.screenshot()
-    await cube.swipe(beside.low, beside.middle)
+    await cube.swipe(beside.upper, beside.high)
     expect(await cube.screenshot(), 'the user looks from below').not.toBe(before)
     await cube.press('U')
     await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U'))
 
     for (let i = 0; i < 3; i++) {
-      await cube.swipe(beside.high, beside.middle)
+      await cube.swipe(beside.high, beside.upper)
     }
     await cube.press('U')
     await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U U'))
@@ -207,7 +227,7 @@ test.describe('swipes next to the cube on a phone', () => {
     await expect(play.mixedText).toBeVisible()
     const start = await cube.screenshot()
     // A swipe past the top that is too short to turn the cube upside down swings back to the same view.
-    await cube.swipe(beside.high, beside.middle)
+    await cube.swipe(beside.high, beside.upper)
     const fromAbove = await cube.screenshot()
     expect(fromAbove).not.toBe(start)
     await cube.press('U')
@@ -218,7 +238,7 @@ test.describe('swipes next to the cube on a phone', () => {
     await cube.interruptNextSwipe()
     await cube.swipe(beside.high, beside.low)
     await expect.poll(() => cube.screenshot(), 'the view swings back').toBe(fromAbove)
-    await cube.swipe(beside.middle, beside.closer)
+    await cube.swipe(beside.upper, beside.closer)
     await cube.press('U')
     await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U'))
   })
