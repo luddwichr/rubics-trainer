@@ -1,23 +1,28 @@
 # Setup and runs of the UI framework comparison
 
 [docs/ui-framework-comparison-experiment.md](../../docs/ui-framework-comparison-experiment.md) has the results.
-This folder has what is needed to repeat the runs with Vue from 2026-12-31, and the apps they built.
+This folder has all versions of the app that the agents built, and what is needed to repeat the later runs with Vue.
 The scripts are kept as they were used, so the project does not check them.
 
 ## Versions
 
-The first version with each framework is a branch of its own, and is based on `6488dad`.
+Every version is a patch in `runs/`, next to the final report of its agent.
+All of them start from `6488dad`.
 
-| Framework | Branch               | Commit    |
-| --------- | -------------------- | --------- |
-| React     | `experiment/react`   | `bd74b48` |
-| Vue       | `experiment/vue`     | `a270276` |
-| Angular   | `experiment/angular` | `a3fe7f2` |
-| Solid     | `experiment/solid`   | `f1d42f4` |
-| Svelte    | `experiment/svelte`  | `1faacdc` |
+| Patch                                                | Version                                                |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `<framework>-first`                                  | The first version with each framework, from 2026-12-29 |
+| `control-*`, `no-tests-*`, `no-setup-*`, `neither-*` | The later versions with Vue, from 2026-12-31           |
 
-The nine later runs with Vue are patches in `runs/`, because each kind of run starts from different files.
-This builds the app of a run in a new folder:
+This builds the app of a first version in a new folder:
+
+```sh
+git init -q ~/react-first
+git archive 6488dad | tar -x -C ~/react-first
+git -C ~/react-first apply --whitespace=nowarn "$PWD/experiments/ui-frameworks/runs/react-first.patch"
+```
+
+The later versions start from files that differ for each kind of run, and `prepare.py` creates them:
 
 ```sh
 python3 experiments/ui-frameworks/tools/prepare.py no-tests ~/no-tests-2
@@ -25,6 +30,7 @@ git -C ~/no-tests-2 apply --whitespace=nowarn "$PWD/experiments/ui-frameworks/ru
 ```
 
 `prepare.py` reads `6488dad` from the repository in `/workspace`.
+In both folders, `npm ci` and `npm run dev` start the app.
 
 ## Files
 

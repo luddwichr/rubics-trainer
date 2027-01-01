@@ -1,12 +1,12 @@
 # UI framework comparison
 
 This experiment replaced the hand-built user interface of the app with React, Vue, Angular, Solid and Svelte.
-Each version is one commit on a local branch, based on `6488dad` from `main`.
+Each version is based on `6488dad` from `main`.
 The measurements are from 2026-12-29.
 
 This document is on the branch `experiment/comparison`.
-The folder [experiments/ui-frameworks](../experiments/ui-frameworks/README.md) on it has the scripts, the briefs and the
-later versions with Vue.
+The folder [experiments/ui-frameworks](../experiments/ui-frameworks/README.md) on it has the scripts, the briefs and all
+versions as patches.
 
 ## Conclusion
 
@@ -18,13 +18,13 @@ of them.
 
 ## Setup
 
-|         | Version | Type check with TypeScript 7.1.2     | Branch                           |
-| ------- | ------- | ------------------------------------ | -------------------------------- |
-| React   | 19.3.1  | `tsc`                                | `experiment/react` (`bd74b48`)   |
-| Vue     | 3.5.48  | `@vue/content-mapper` 4.0.0-alpha.20 | `experiment/vue` (`a270276`)     |
-| Angular | 22.3.4  | `tsc`, but templates are unchecked   | `experiment/angular` (`a3fe7f2`) |
-| Solid   | 2.0.6   | `tsc`                                | `experiment/solid` (`f1d42f4`)   |
-| Svelte  | 5.63.0  | `@sveltejs/ts-content-mapper` 0.2.2  | `experiment/svelte` (`1faacdc`)  |
+|         | Version | Type check with TypeScript 7.1.2     | Patch           |
+| ------- | ------- | ------------------------------------ | --------------- |
+| React   | 19.3.1  | `tsc`                                | `react-first`   |
+| Vue     | 3.5.48  | `@vue/content-mapper` 4.0.0-alpha.20 | `vue-first`     |
+| Angular | 22.3.4  | `tsc`, but templates are unchecked   | `angular-first` |
+| Solid   | 2.0.6   | `tsc`                                | `solid-first`   |
+| Svelte  | 5.63.0  | `@sveltejs/ts-content-mapper` 0.2.2  | `svelte-first`  |
 
 - TypeScript 7.1.2 is the only TypeScript in every version.
 - Angular's own compiler needs TypeScript 6, so its version uses `@oxc-angular/vite` 0.0.48.
