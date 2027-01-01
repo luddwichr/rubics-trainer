@@ -1,0 +1,87 @@
+control-1
+   ('lessons.spec.ts', 'the confetti after the first station goes on in the next one, and goes away by itself')
+   ('about.spec.ts', 'announces every copy, also when the text stays the same')
+control-2
+   ('lessons.spec.ts', 'the keyboard focus goes from "Weiter" to the main button when the last page has another button there')
+   ('my-cube-camera.spec.ts', '"Noch einmal" asks for the camera again')
+   ('exercises.spec.ts', 'the confetti goes on in the next view, and is gone after a while')
+   ('my-cube.spec.ts', 'on a small phone, a cube that was left in the middle of a trick opens with its pictures in sight')
+   ('about.spec.ts', 'says again that the data is copied when the user copies it again')
+no-setup-1
+   ('lessons.spec.ts', 'the keyboard focus goes to "Dreh!" on the last page, so that one more key does not start the exercise')
+   ('lessons.spec.ts', 'the confetti of the first station goes on falling when the next one opens, and goes away after a while')
+   ('reading-aloud.spec.ts', 'a text that ends after the user has gone on does not make "Weiter" call on the next page')
+no-setup-2
+   ('lessons.spec.ts', 'the keyboard focus goes to "Dreh!" when "Weiter" turns into another button on the last page')
+   ('lessons.spec.ts', 'the confetti for the first star goes on in the next station, and then goes away')
+   ('reading-aloud.spec.ts', '"Weiter" does not call for a tap when the mouse only finishes the page before')
+   ('play.spec.ts', 'the keyboard focus stays on "Mischen" when it moves from the end of a game to the next one')
+   ('my-cube-camera.spec.ts', '"Noch einmal" tries the camera again after it did not work')
+   ('my-cube-camera.spec.ts', 'the grid keeps the last colors while the camera is off')
+   ('about.spec.ts', 'copying the data twice also changes the status twice, so that screen readers announce it again')
+##
+   main
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   control-1
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   control-2
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   no-setup-1
+   control-1: 1 failed 1 passed e2e/about.spec.ts:81:1 › announces every copy, also when the text stays the same
+   control-2: 2 failed 3 passed e2e/about.spec.ts:94:1 › says again that the data is copied when the user copies it again e2e/my-cube.spec.ts:214:1 › on a small phone, a cube that was left in the middle of a trick opens with its pictures in sight
+   no-setup-1: 3 passed 
+   no-setup-2: 1 failed 6 passed e2e/about.spec.ts:94:1 › copying the data twice also changes the status twice, so that screen readers announce it again
+##
+   no-setup-2
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   vue-first
+   control-1: 1 failed 1 passed e2e/about.spec.ts:81:1 › announces every copy, also when the text stays the same
+   control-2: 1 failed 4 passed e2e/about.spec.ts:94:1 › says again that the data is copied when the user copies it again
+   no-setup-1: 3 passed 
+   no-setup-2: 1 failed 6 passed e2e/about.spec.ts:94:1 › copying the data twice also changes the status twice, so that screen readers announce it again
+##
+   no-tests-1
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   no-tests-2
+   control-1: 1 failed 1 passed e2e/about.spec.ts:81:1 › announces every copy, also when the text stays the same
+   control-2: 1 failed 4 passed e2e/about.spec.ts:94:1 › says again that the data is copied when the user copies it again
+   no-setup-1: 3 passed 
+   no-setup-2: 1 failed 6 passed e2e/about.spec.ts:94:1 › copying the data twice also changes the status twice, so that screen readers announce it again
+##
+   no-tests-3
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   neither-1
+   control-1: 2 passed 
+   control-2: 5 passed 
+   no-setup-1: 3 passed 
+   no-setup-2: 7 passed 
+##
+   neither-2
+   control-1: 1 failed 1 passed e2e/about.spec.ts:81:1 › announces every copy, also when the text stays the same
+   control-2: 1 failed 4 passed e2e/about.spec.ts:94:1 › says again that the data is copied when the user copies it again
+   no-setup-1: 3 passed 
+   no-setup-2: 1 failed 6 passed e2e/about.spec.ts:94:1 › copying the data twice also changes the status twice, so that screen readers announce it again

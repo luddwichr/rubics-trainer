@@ -1,0 +1,9 @@
+control 1
+no-tests 1
+no-setup 1
+neither 1
+neither 2
+no-setup 2
+no-tests 2
+control 2
+no-tests 3

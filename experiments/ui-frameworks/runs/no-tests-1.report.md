@@ -1,0 +1,1 @@
+The migration itself is done, and checks, build and the comparison with the old version are clean after the last clean-up. An independent review of the changes is running. I'll go through its findings and then send you the full report.

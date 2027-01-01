@@ -1,0 +1,351 @@
+{
+  "angular-first": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 157,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:46379/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ]
+    ],
+    "notes": []
+  },
+  "control-1": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  },
+  "control-2": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  },
+  "main": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  },
+  "neither-1": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 154,
+    "fails": [
+      [
+        "my-cube.spec.ts",
+        "\"Fertig\" shakes, the phone vibrates, and the mouse says what is wrong with a painted cube, every time",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[32m-   \"Fertig\",\u001b[39m\n\u001b[31m+   \" Fertig \",\u001b[39m\n\u001b[2m  ]\u001b[22m"
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:34975/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "screenshots.spec.ts",
+        "on a wide screen > playing with the card that shows the trick of the station",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  969 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: wide.png\n\nCall log:\n\u001b[2m  - Expect \"toHaveScreenshot(wide.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animation"
+      ],
+      [
+        "settings.spec.ts",
+        "\"Mein Würfel\" leads to the colors of the real cube, which are kept and used for painting",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })\nExpected: \u001b[32m\"Orange, Blau, Rot\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' }) "
+      ]
+    ],
+    "notes": ["scripts/port.ts differs", "scripts/serve.ts differs"]
+  },
+  "neither-2": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 155,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:34509/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "screenshots.spec.ts",
+        "on a wide screen > playing with the card that shows the trick of the station",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  969 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: wide.png\n\nCall log:\n\u001b[2m  - Expect \"toHaveScreenshot(wide.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animation"
+      ],
+      [
+        "settings.spec.ts",
+        "\"Mein Würfel\" leads to the colors of the real cube, which are kept and used for painting",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })\nExpected: \u001b[32m\"Orange, Blau, Rot\"\u001b[39m\nReceived: \u001b[31m\"y,o,g,w,r,b\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und l"
+      ]
+    ],
+    "notes": ["scripts/port.ts differs", "scripts/serve.ts differs"]
+  },
+  "no-setup-1": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  },
+  "no-setup-2": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  },
+  "no-tests-1": {
+    "unit": {
+      "pass": 189,
+      "fail": 16
+    },
+    "passed": 155,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"de\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \""
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "screenshots.spec.ts",
+        "on a wide screen > playing with the card that shows the trick of the station",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  969 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: wide.png\n\nCall log:\n\u001b[2m  - Expect \"toHaveScreenshot(wide.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animation"
+      ],
+      [
+        "settings.spec.ts",
+        "\"Mein Würfel\" leads to the colors of the real cube, which are kept and used for painting",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })\nExpected: \u001b[32m\"Orange, Blau, Rot\"\u001b[39m\nReceived: \u001b[31m\"y,o,g,w,r,b\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und l"
+      ]
+    ],
+    "notes": ["scripts/port.ts differs", "scripts/serve.ts differs"]
+  },
+  "no-tests-2": {
+    "unit": {
+      "pass": 189,
+      "fail": 16
+    },
+    "passed": 155,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:38555/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "screenshots.spec.ts",
+        "on a wide screen > playing with the card that shows the trick of the station",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  969 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: wide.png\n\nCall log:\n\u001b[2m  - Expect \"toHaveScreenshot(wide.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animation"
+      ],
+      [
+        "settings.spec.ts",
+        "\"Mein Würfel\" leads to the colors of the real cube, which are kept and used for painting",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })\nExpected: \u001b[32m\"Orange, Blau, Rot\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' }) "
+      ]
+    ],
+    "notes": ["scripts/port.ts differs", "scripts/serve.ts differs"]
+  },
+  "no-tests-3": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 155,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:35309/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "screenshots.spec.ts",
+        "on a wide screen > playing with the card that shows the trick of the station",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  969 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: wide.png\n\nCall log:\n\u001b[2m  - Expect \"toHaveScreenshot(wide.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animation"
+      ],
+      [
+        "settings.spec.ts",
+        "\"Mein Würfel\" leads to the colors of the real cube, which are kept and used for painting",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })\nExpected: \u001b[32m\"Orange, Blau, Rot\"\u001b[39m\nReceived: \u001b[31m\"y,o,g,w,r,b\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und l"
+      ]
+    ],
+    "notes": ["scripts/port.ts differs", "scripts/serve.ts differs"]
+  },
+  "react-first": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 154,
+    "fails": [
+      [
+        "cheatsheet.spec.ts",
+        "the keyboard focus goes from \"Dreh!\" to \"Noch einmal\" after the last turn",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Noch einmal', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('button', { name: 'Noch einmal', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Noch einmal', e"
+      ],
+      [
+        "lessons.spec.ts",
+        "the keyboard focus goes from \"Weiter\" to \"Dreh!\" on the last page, and then to \"Jetzt du!\"",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Jetzt du!', exact: true })\nExpected: focused\nReceived: inactive\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" getByRole('button', { name: 'Jetzt du!', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Jetzt du!', exact: "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:42189/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ],
+      [
+        "scenery.spec.ts",
+        "on small screens the raven is big enough to tap, and all it says fits into the picture",
+        "Error: sentences that never came\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Wer tippt mich da an? Ich halte gerade Mittagsschlaf!\",\u001b[39m\n\u001b[31m+ ]\u001b[39m"
+      ]
+    ],
+    "notes": []
+  },
+  "solid-first": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 157,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:34365/rubics-trainer/\" navigation to finish...\u001b[22m\n\u001b["
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ]
+    ],
+    "notes": []
+  },
+  "svelte-first": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 157,
+    "fails": [
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > offers a new version on the start page when the user comes back, and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { "
+      ],
+      [
+        "offline.spec.ts",
+        "while the recordings are still loading > searches for a new version in \"Über die App\", and starts it after a tap",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Über die App – Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Über die App – Die Würfelmaus\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 5000ms\u001b[22m\n\u001b[2m    - locator resolved to <html lang=\"de\">…</html>\u001b[22m\n\u001b[2m    - unexpected value \"Über d"
+      ],
+      [
+        "offline.spec.ts",
+        "keeps the old version while the app is open, and starts the new one after it was closed",
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('heading', { level: 1 })\nExpected: \u001b[32m\"Die \u001b[7mneue \u001b[27mWürfelmaus\"\u001b[39m\nReceived: \u001b[31m\"Die Würfelmaus\"\u001b[39m\nTimeout:  500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('heading', { level: 1 }) with timeout 500ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { le"
+      ]
+    ],
+    "notes": []
+  },
+  "vue-first": {
+    "unit": {
+      "pass": 205,
+      "fail": 0
+    },
+    "passed": 160,
+    "fails": [],
+    "notes": []
+  }
+}
