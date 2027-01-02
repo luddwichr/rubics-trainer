@@ -1,0 +1,497 @@
+{
+  "I": {
+    "change": {
+      "points": 5,
+      "for": "composables/use-trials.ts:20 examples of the sheet live in one composable; a change there stays local",
+      "against": "components/GamePanel.vue:41 one watcher over four refs drives scrolling, so a new panel state must be added here too"
+    },
+    "robustness": {
+      "points": 4,
+      "for": "composables/use-stage.ts:19 every view and part starts from a silent, reset cube",
+      "against": "composables/use-kept-focus.ts:28 focus repair finds buttons by their name; known defect: repeated 'Daten kopieren' is not announced"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:24 the steps are a typed union with one component each",
+      "against": "views/my-cube/PaintCube.vue:56 painting, keyboard, turn queue and check share one 200-line component"
+    },
+    "separation": {
+      "points": 3,
+      "for": "draft.ts:37 photo and paint rules are pure functions",
+      "against": "views/my-cube/PaintCube.vue:148 the check with its waiting for a turn can only be tested with a mounted component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:24 discriminated union with typed emits between parts",
+      "against": "composables/use-trials.ts:17 inject(TRIALS)! and components/GamePanel.vue:37 panel.value! assert presence; store.ts:44 casts parsed JSON"
+    },
+    "workarounds": {
+      "points": 4,
+      "for": "composables/use-pointing.ts:9 sync watcher with a stated reason; composables/use-keydown.ts:6 cleanup tied to scope",
+      "against": "composables/use-replay.ts:10 forced reflow to restart a CSS animation; composables/use-trials.ts:57 700 ms guard against a late tap"
+    },
+    "summary": "Vue with small composables and one component per step of 'Mein Würfel'; only PaintCube is dense."
+  },
+  "F": {
+    "change": {
+      "points": 4,
+      "for": "context.ts:7 one typed Shell hands cube, go, quiet and celebrate to all views",
+      "against": "views/my-cube.tsx:73 all seven parts of 'Mein Würfel' share one file of over 500 lines"
+    },
+    "robustness": {
+      "points": 3,
+      "for": "app.tsx:19 a cube that cannot be drawn is caught and explained",
+      "against": "app.tsx:94 no error boundary around the view, so an error while drawing needs a reload"
+    },
+    "readability": {
+      "points": 3,
+      "for": "game.tsx:44 createGame and GameView form a readable pair with explained signals",
+      "against": "views/my-cube.tsx:313 Paint mixes state, keyboard, turn queue and markup in about 185 lines"
+    },
+    "separation": {
+      "points": 3,
+      "for": "practice.ts:18 practising a series of moves is free of markup",
+      "against": "views/my-cube.tsx:433 the check of the painted cube and its turn queue live in the component"
+    },
+    "types": {
+      "points": 5,
+      "for": "views/my-cube.tsx:41 discriminated union checked down to the switch",
+      "against": "focus.ts:17 casts the event target to HTMLElement"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "game.tsx:103 flush() with its reason given",
+      "against": "game.tsx:242 same Toolbar in both branches of a Show to dodge a Chromium blur; focus.ts:26 MutationObserver plus queueMicrotask for focus"
+    },
+    "summary": "Solid with few large files; well commented and typed, but 'Mein Würfel' and the station file are long and focus repair and redraw tricks are hand-made."
+  },
+  "E": {
+    "change": {
+      "points": 4,
+      "for": "views/my-cube/painting.ts:21 painting has its own file, every step of 'Mein Würfel' its own component",
+      "against": "views/my-cube/painting.ts:108 showMarks() must be called by hand after every change, so a new state is easy to forget"
+    },
+    "robustness": {
+      "points": 3,
+      "for": "scene.ts:29 every view starts from a clean cube and panel in one place",
+      "against": "game.ts:173 arrow is updated by a non-sync watcher (known swipe defect); copy announcement defect remains"
+    },
+    "readability": {
+      "points": 4,
+      "for": "game.ts:39 one typed Situation says what the panel shows",
+      "against": "views/my-cube/painting.ts:29 mixes reactive refs and plain variables; views/ExerciseView.vue:18 plain let read inside computed texts"
+    },
+    "separation": {
+      "points": 4,
+      "for": "views/my-cube/painting.ts:145 check and turn queue are outside the template, with callbacks",
+      "against": "views/my-cube/painting.ts:21 needs a component lifecycle for its keys; components/NextMoves.vue:26 round arithmetic sits in the component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:18 typed union of parts and typed emits; no casts",
+      "against": "App.vue:52 cube.value! and many other ! assertions (components/GamePanel.vue:31)"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "motion.ts:7 animation restart is one commented helper",
+      "against": "components/GamePanel.vue:52 toolbar re-keyed against a Chrome repaint; views/PlayView.vue:14 non-reactive wasMixed works only by order of calls"
+    },
+    "summary": "Clean Vue split with the painting logic in its own composable, but it syncs marks by hand and relies on non-reactive variables and watcher timing."
+  },
+  "N": {
+    "change": {
+      "points": 4,
+      "for": "components/CubeSolving.vue:15 each part of 'Mein Würfel' is its own small component on a shared useGame",
+      "against": "composables/use-game.ts:107 the game composable queries '.moves' in the panel, so markup changes reach into game logic"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "composables/use-game.ts:75 arrow updated synchronously, with the reason; no known defect, 5 of 5 faults",
+      "against": "app-context.ts:15 the cube getter relies on views only existing once the cube does"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:21 all parts and transitions are visible in one file",
+      "against": "components/CubePainter.vue:95 painter mixes keys, turn queue, check and markup in about 200 lines"
+    },
+    "separation": {
+      "points": 3,
+      "for": "composables/use-game.ts:53 mouse texts are computed outside any component",
+      "against": "composables/use-game.ts:104 scrolling the page sits in the game logic; components/CubePainter.vue:149 check lives in the component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:21 typed parts and typed emits; no casts",
+      "against": "composables/use-game.ts:39 relies on useApp() with inject(APP)! and App.vue:32 cube.value!"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "composables/use-replayed-class.ts:14 restart of animations is one commented helper",
+      "against": "components/GamePanel.vue:36 and components/CubePainter.vue:183 re-keying to force a repaint or a second reading"
+    },
+    "summary": "Tidy Vue with small parts and no known defect; the weak spot is DOM scrolling inside useGame and a few key-remount tricks."
+  },
+  "A": {
+    "change": {
+      "points": 4,
+      "for": "views/my-cube/part.ts:5 parts of 'Mein Würfel' are one shared type, folders follow the views",
+      "against": "views/my-cube/CubePaint.vue:144 painting, keys, turn queue and check sit in one 200-line component"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "stage.ts:20 each view and part starts clean in one call; no known defect, 5 of 5 faults",
+      "against": "focus.ts:11 kept focus only sees changes the component renders itself"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/cheatsheet/SheetTrial.vue:1 one file per thing, short and commented",
+      "against": "views/cheatsheet/trial.ts:4 examples close each other through an injected ref holding a function"
+    },
+    "separation": {
+      "points": 3,
+      "for": "game.ts:41 useGame gets the cube as argument and touches no page",
+      "against": "views/my-cube/CubePaint.vue:201 check and wrong-piece rules live in the component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/my-cube/part.ts:5 typed union passed through one typed emit",
+      "against": "stage.ts:13 inject(CUBE)!.value! and App.vue:26 views typed only as Component"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "game.ts:77 sync watcher with its reason",
+      "against": "views/my-cube/CubePaint.vue:200 re-keying the button to restart the shake, with data-name at views/my-cube/CubePaint.vue:187 to keep focus finding it"
+    },
+    "summary": "Well-structured Vue with small files and no known defect; painting stays in the component and uses key re-mounting to replay effects."
+  },
+  "C": {
+    "change": {
+      "points": 4,
+      "for": "composables/useGame.ts:37 one composable serves exercise, play and real cube",
+      "against": "views/MyCubeView.vue:22 step, draft and mine are separate refs that must be kept in step by hand"
+    },
+    "robustness": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:35 every step change silences and resets the cube in one function",
+      "against": "composables/useGame.ts:162 arrow updated by a non-sync watchEffect (known swipe defect)"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:71 the whole flow of 'Mein Würfel' is readable in one template",
+      "against": "components/CubePaint.vue:180 painting mixes keys, turns, check and markup; one flat components folder"
+    },
+    "separation": {
+      "points": 3,
+      "for": "composables/useGame.ts:54 mouse texts computed outside the template",
+      "against": "components/CubePaint.vue:129 check and wrong pieces only testable in the component; composables/useGame.ts:38 needs the injected shell"
+    },
+    "types": {
+      "points": 4,
+      "for": "components/CubePaint.vue:22 typed emits with update:draft, no casts",
+      "against": "shell.ts:25 inject(SHELL)!.value! and router.ts:19 untyped Component for views"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "components/CubePaint.vue:165 re-keying has its reason in a comment",
+      "against": "components/GamePanel.vue:60 and components/CubePaint.vue:187 re-keyed nodes for repaint, shake and rereading; components/CameraLayer.vue:45 forced reflow"
+    },
+    "summary": "Clear Vue structure with parent-owned draft state; has the swipe-arrow defect and several key-remount tricks."
+  },
+  "K": {
+    "change": {
+      "points": 4,
+      "for": "views/my-cube/MyCubeView.vue:46 one open() for every step, each step its own file",
+      "against": "views/PlayView.vue:44 game actions reach the view only as slot props (components/GamePanel.vue:68)"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "use-game.ts:68 arrow watch is sync, with the reason; no known defect, 5 of 5 faults",
+      "against": "shell.ts:17 inject(SHELL)!.value! relies on views opening only with a shell"
+    },
+    "readability": {
+      "points": 4,
+      "for": "components/GamePanel.vue:16 panel is a clear props-and-events shell over useGame",
+      "against": "views/my-cube/PaintPart.vue:117 mixes plain variables and refs, with manual showMarks()"
+    },
+    "separation": {
+      "points": 3,
+      "for": "views/cheatsheet/trials.ts:14 trial logic sits in its own module",
+      "against": "views/my-cube/PaintPart.vue:148 check lives in the component; use-game.ts:88 onMounted and scrolling inside the game logic"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/my-cube/MyCubeView.vue:21 discriminated union and typed emits and slots",
+      "against": "routes.ts:18 view typed as Component, so its props are unchecked"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "views/my-cube/CameraPicture.vue:45 restarts the flash through the animation API, not by reflow",
+      "against": "views/my-cube/PaintPart.vue:179 and views/my-cube/PaintPart.vue:201 keys used to re-read and re-shake; use-game.ts:89 post watcher over four refs for scrolling"
+    },
+    "summary": "Neat Vue with a self-contained GamePanel and no known defect; painting keeps hand-synced plain state and key re-mounting."
+  },
+  "G": {
+    "change": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:43 one open() for all steps, each step a small file",
+      "against": "views/PlayView.vue:18 parent reaches into the panel with game.value!.mix through a template ref"
+    },
+    "robustness": {
+      "points": 4,
+      "for": "use-marks.ts:12 arrow and marks set synchronously with the reason",
+      "against": "known defect: repeated 'Daten kopieren' is not announced; app-context.ts:18 cube.value! assumed"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/CheatsheetView.vue:15 sheet data prepared once, each trial is a short component",
+      "against": "views/my-cube/CubePainter.vue:88 painting mixes keys, turns, check and markup"
+    },
+    "separation": {
+      "points": 3,
+      "for": "use-game.ts:32 game state takes the cube as argument",
+      "against": "components/GamePanel.vue:59 what the mouse says is decided in the component; views/my-cube/CubePainter.vue:145 check too"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:22 typed union and typed emits and slots",
+      "against": "views/ExerciseView.vue:36 game.value!.start and routes.ts:18 untyped Component"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "use-marks.ts:12 one small helper keeps the cube in step",
+      "against": "views/my-cube/CubePainter.vue:195 re-keyed button for the shake; views/my-cube/CameraPicture.vue:27 forced reflow"
+    },
+    "summary": "Small, readable Vue files; the game is wrapped in GamePanel, so views control it through template refs and the text rules sit in the component."
+  },
+  "J": {
+    "change": {
+      "points": 3,
+      "for": "views/play.ts:7 a view is one function with its own buttons and texts",
+      "against": "views/my-cube.ts:408 every state change must remember to call render(); all parts share one 456-line file"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "main.ts:94 one place calls leave() and resets the cube for every view; no known defect, 5 of 5 faults",
+      "against": "views/my-cube.ts:381 refuse() finds the button by '.main' and depends on render having run first"
+    },
+    "readability": {
+      "points": 3,
+      "for": "views/my-cube.ts:59 parts as typed functions with their cleanup are easy to follow",
+      "against": "game.ts:177 Game mixes state, rules and full redraw; views/my-cube.ts:241 paint holds everything in one closure"
+    },
+    "separation": {
+      "points": 2,
+      "for": "practice.ts:8 Practice is free of markup",
+      "against": "game.ts:180 rules of the game drive the DOM in the same class; views/my-cube.ts:359 check only testable with a page"
+    },
+    "types": {
+      "points": 5,
+      "for": "view.ts:4 small typed App interface, typed parts, markup is checked TypeScript with no casts",
+      "against": "main.ts:26 non-null assertion on every queried element of the shell"
+    },
+    "workarounds": {
+      "points": 4,
+      "for": "ui.ts:120 one keepFocus function around every redraw, no timing tricks",
+      "against": "views/my-cube.ts:171 forced reflow to restart the flash; views/cheatsheet.ts:73 700 ms guard"
+    },
+    "summary": "No framework: compact, plain and fully type-checked with no known defect, but state and drawing are intertwined and render is called by hand."
+  },
+  "B": {
+    "change": {
+      "points": 4,
+      "for": "views/MyCube.svelte:30 one open() and one component per step, Game is a class shared by all games",
+      "against": "components/GamePanel.svelte:31 mouse texts live in the panel, so text rules and view change together"
+    },
+    "robustness": {
+      "points": 2,
+      "for": "focus.ts:47 one attachment covers focus for any part",
+      "against": "App.svelte:94 no error boundary (4 of 5 faults); components/GamePanel.svelte:52 arrow set in a deferred effect (known swipe defect)"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/my-cube/part.ts:5 short typed part union, small files, clear names",
+      "against": "views/my-cube/Paint.svelte:79 painting, keys, turns and check in one component"
+    },
+    "separation": {
+      "points": 3,
+      "for": "game.svelte.ts:32 Game takes the cube and has no markup or DOM",
+      "against": "components/GamePanel.svelte:31 and views/my-cube/Paint.svelte:141 rules that need a mounted component"
+    },
+    "types": {
+      "points": 4,
+      "for": "routes.ts:12 route union narrows the station views; all probes found",
+      "against": "app.svelte.ts:9 $state.raw()! claims a cube before one exists; focus.ts:25 casts the target"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "views/my-cube/Paint.svelte:188 key block has its reason",
+      "against": "focus.ts:47 MutationObserver with queueMicrotask; many untrack calls (views/Exercise.svelte:20); views/my-cube/CameraPicture.svelte:50 reflow"
+    },
+    "summary": "Svelte with a clean Game class and typed routes; no error boundary, the swipe defect, and hand-made focus observation pull it down."
+  },
+  "D": {
+    "change": {
+      "points": 3,
+      "for": "views/cheatsheet/SheetTrial.vue:22 examples are self-contained, painting and scanning have their own files",
+      "against": "components/CubeGame.vue:68 all game state and rules live in one 227-line component used by three views"
+    },
+    "robustness": {
+      "points": 3,
+      "for": "views/MyCubeView.vue:50 one open() silences and resets for every step",
+      "against": "components/CubeGame.vue:102 arrow set by a non-sync watcher (swipe defect); views/MyCubeView.vue:39 showCube() misses a small-phone case (known defect)"
+    },
+    "readability": {
+      "points": 3,
+      "for": "views/cheatsheet/SheetTrial.vue:3 typed OpenTrial contract is clear",
+      "against": "components/CubeGame.vue:133 logic, scrolling and markup in one file; views/MyCubeView.vue:87 four screens inline"
+    },
+    "separation": {
+      "points": 2,
+      "for": "practice.ts:10 practising is a plain composable",
+      "against": "components/CubeGame.vue:147 recording, undo and mouse texts only testable by mounting; views/my-cube/CubePainter.vue:148 check too"
+    },
+    "types": {
+      "points": 4,
+      "for": "components/CubeGame.vue:47 typed emits and scoped slot props",
+      "against": "routes.ts:18 view typed as Component; views/MyCubeView.vue:44 mine.value! tied to a separate part string"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "views/my-cube/CubePainter.vue:171 key use is explained",
+      "against": "views/my-cube/CubePainter.vue:171 and views/my-cube/CubePainter.vue:190 re-keyed speech and toolbar; components/CubeGame.vue:220 re-keyed for Chromium repaint"
+    },
+    "summary": "Vue with the game built as one big component, so rules are tied to markup; three known defects."
+  },
+  "M": {
+    "change": {
+      "points": 4,
+      "for": "components/game.ts:76 views plug their own buttons into the toolbar through slots",
+      "against": "components/game.ts:211 record() would also have to carry a turn counter, beside tips, praise and plans"
+    },
+    "robustness": {
+      "points": 4,
+      "for": "views/about.ts:86 copying the saved data is its own small component",
+      "against": "views/about.ts:109 known defect: a second \"Daten kopieren\" is not announced to a screen reader"
+    },
+    "readability": {
+      "points": 4,
+      "for": "components/keyed.ts:4 tiny directive with one clear job",
+      "against": "components/game.ts:236 one long component mixes toolbar, keys, history, tips and scrolling"
+    },
+    "separation": {
+      "points": 3,
+      "for": "practice.ts:10 move practice is a signal class that needs no page",
+      "against": "components/game.ts:217 rule for when a tip goes away lives in the component"
+    },
+    "types": {
+      "points": 1,
+      "for": "components/game.ts:109 signals and inputs are precisely typed in the classes",
+      "against": "components/game.ts:109 undefined! stands in for a value; none of the 5 planted mistakes in the inline templates is found"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "main.ts:11 the forced app.tick() after input is explained",
+      "against": "main.ts:16 ticks Angular by hand on window events so a quick second tap hits the new page"
+    },
+    "summary": "Idiomatic modern Angular with neat directives and slots, but the type check does not look into its inline templates at all."
+  },
+  "O": {
+    "change": {
+      "points": 5,
+      "for": "use-game.ts:40 one composable serves all games, so a turn counter has an obvious home",
+      "against": "views/my-cube/PaintPart.vue:147 painting changes have to thread through a 200-line component"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "components/CubeCanvas.vue:13 a device that cannot draw is caught and reported; no known defect",
+      "against": "focus.ts:36 non-null assertion assumes a main button is always there"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:21 the parts of the view are a typed union, one small component each",
+      "against": "views/my-cube/PaintPart.vue:90 one file holds keyboard marks, painting, checking and turning"
+    },
+    "separation": {
+      "points": 3,
+      "for": "use-game.ts:64 tips, praise and history are derived outside any component",
+      "against": "views/my-cube/PaintPart.vue:47 wrong-piece and check rules sit in the component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:21 discriminated union checks each part and its data",
+      "against": "App.vue:91 dynamic component with v-bind loses the prop types of the views"
+    },
+    "workarounds": {
+      "points": 4,
+      "for": "use-game.ts:85 the sync flush is explained in a comment",
+      "against": "views/my-cube/CameraLayer.vue:62 teleports to a CSS class of another component"
+    },
+    "summary": "Many small single-purpose Vue files with the game in one composable; only the painting component is dense."
+  },
+  "H": {
+    "change": {
+      "points": 5,
+      "for": "game.ts:35 all of a game's progress is one typed object with one place to change it",
+      "against": "views/my-cube/CubePainter.vue:106 painting changes have to thread through a 200-line component"
+    },
+    "robustness": {
+      "points": 5,
+      "for": "components/CubeCanvas.vue:13 a device that cannot draw is caught and reported; no known defect",
+      "against": "app-parts.ts:18 two non-null assertions hang on App.vue showing views late"
+    },
+    "readability": {
+      "points": 4,
+      "for": "views/cheatsheet/trial.ts:22 the example being tried has its own small module",
+      "against": "views/my-cube/CubePainter.vue:90 one file holds keyboard marks, painting, checking and turning"
+    },
+    "separation": {
+      "points": 3,
+      "for": "game.ts:83 moves, history and praise are worked out outside components",
+      "against": "components/GamePanel.vue:38 which text the mouse says is decided in the component"
+    },
+    "types": {
+      "points": 4,
+      "for": "views/MyCubeView.vue:18 discriminated union checks each part and its data",
+      "against": "App.vue:106 dynamic component with v-bind loses the prop types of the views"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "app-parts.ts:26 the sync watcher for the arrow is explained",
+      "against": "components/GamePanel.vue:81 new toolbar by key to get round how Chromium draws text"
+    },
+    "summary": "Small, consistently named Vue files with typed props and state and no known defect; close to O."
+  },
+  "L": {
+    "change": {
+      "points": 4,
+      "for": "game.ts:61 moves, undo and tips are pure functions over one state, the place for a turn counter",
+      "against": "components/focus-guard.tsx:30 whoever moves state must know that a guard belongs into that very component"
+    },
+    "robustness": {
+      "points": 2,
+      "for": "components/cube.tsx:6 a browser that cannot draw is caught and reported",
+      "against": "views/cheatsheet.tsx:93 focus guard sits above the state that swaps the last button, so focus is lost; app.tsx:88 no error boundary around views"
+    },
+    "readability": {
+      "points": 4,
+      "for": "game.ts:103 what the mouse says is one short readable function",
+      "against": "my-cube/paint.tsx:55 long component mixes painting, keyboard marks, turn queue and checking"
+    },
+    "separation": {
+      "points": 4,
+      "for": "game.ts:46 game rules need no page at all",
+      "against": "my-cube/paint.tsx:143 checking the painted cube still lives in the component"
+    },
+    "types": {
+      "points": 5,
+      "for": "my-cube/parts.ts:5 typed union of parts; all 5 planted mistakes are found, with hardly a cast",
+      "against": "app-context.ts:21 non-null assertion on the context"
+    },
+    "workarounds": {
+      "points": 3,
+      "for": "hooks/use-cube.ts:26 comment says why cube callbacks are flushed at once",
+      "against": "views/my-cube.tsx:41 flushSync, here and in several other places, to have the page ready within the same event"
+    },
+    "summary": "React version whose pure game reducer is the best separation of game logic, but with two known defects and no error boundary."
+  }
+}

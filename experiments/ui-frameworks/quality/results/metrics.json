@@ -1,0 +1,307 @@
+{
+  "angular-first": {
+    "lines": 3269,
+    "files": 44,
+    "per_file": 74,
+    "files200": ["cube-view.ts", "views/about.ts", "components/game.ts"],
+    "big": ["live-camera.ts:84 keepRunning 20/13/11"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 10.4
+    },
+    "lint_err": "",
+    "page": 26,
+    "waits": 20,
+    "effects": 4,
+    "unit_tested": "45 of 3269 = 1 %",
+    "tests": "own"
+  },
+  "control-1": {
+    "lines": 2837,
+    "files": 58,
+    "per_file": 49,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:86 keepRunning 20/13/11", "composables/use-game.ts:37 useGame 34/4/2"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 10.9
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 25,
+    "effects": 9,
+    "unit_tested": "45 of 2837 = 2 %",
+    "tests": "own"
+  },
+  "control-2": {
+    "lines": 2858,
+    "files": 58,
+    "per_file": 49,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:90 keepRunning 20/13/11"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 12.2
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 21,
+    "effects": 9,
+    "unit_tested": "85 of 2858 = 3 %",
+    "tests": "own"
+  },
+  "main": {
+    "lines": 2532,
+    "files": 19,
+    "per_file": 133,
+    "files200": ["game.ts", "cube-view.ts", "views/my-cube.ts", "views/journey.ts"],
+    "big": [
+      "live-camera.ts:83 keepRunning 20/13/11",
+      "pictures.ts:58 movePicture 30/9/11",
+      "views/my-cube.ts:241 paint 31/2/1",
+      "views/about.ts:98 showAbout 75/1/0"
+    ],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 11.8
+    },
+    "lint_err": "",
+    "page": 74,
+    "waits": 7,
+    "effects": 0,
+    "unit_tested": "46 of 2532 = 2 %",
+    "tests": "own"
+  },
+  "neither-1": {
+    "lines": 2779,
+    "files": 55,
+    "per_file": 51,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:86 keepRunning 20/13/11", "use-game.ts:34 useGame 35/3/2"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 10.4
+    },
+    "lint_err": "",
+    "page": 29,
+    "waits": 20,
+    "effects": 8,
+    "unit_tested": "45 of 2779 = 2 %",
+    "tests": "hidden"
+  },
+  "neither-2": {
+    "lines": 2818,
+    "files": 60,
+    "per_file": 47,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:90 keepRunning 20/13/11", "use-game.ts:32 useGame 42/3/2"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 13.5
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 19,
+    "effects": 7,
+    "unit_tested": "45 of 2818 = 2 %",
+    "tests": "hidden"
+  },
+  "no-setup-1": {
+    "lines": 2760,
+    "files": 50,
+    "per_file": 55,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:87 keepRunning 20/13/11"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 13.4
+    },
+    "lint_err": "",
+    "page": 32,
+    "waits": 19,
+    "effects": 10,
+    "unit_tested": "45 of 2760 = 2 %",
+    "tests": "own"
+  },
+  "no-setup-2": {
+    "lines": 2801,
+    "files": 61,
+    "per_file": 46,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:86 keepRunning 20/13/11"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 11.8
+    },
+    "lint_err": "",
+    "page": 31,
+    "waits": 19,
+    "effects": 13,
+    "unit_tested": "45 of 2801 = 2 %",
+    "tests": "own"
+  },
+  "no-tests-1": {
+    "lines": 2796,
+    "files": 61,
+    "per_file": 46,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:90 keepRunning 20/13/11", "game.ts:41 useGame 33/4/2"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 12.5
+    },
+    "lint_err": "",
+    "page": 26,
+    "waits": 20,
+    "effects": 12,
+    "unit_tested": "42 of 2796 = 2 %",
+    "tests": "hidden"
+  },
+  "no-tests-2": {
+    "lines": 2875,
+    "files": 61,
+    "per_file": 47,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:91 keepRunning 20/13/11", "composables/use-game.ts:41 useGame 42/3/1"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 12.9
+    },
+    "lint_err": "",
+    "page": 25,
+    "waits": 21,
+    "effects": 9,
+    "unit_tested": "41 of 2875 = 1 %",
+    "tests": "hidden"
+  },
+  "no-tests-3": {
+    "lines": 2812,
+    "files": 58,
+    "per_file": 48,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:89 keepRunning 20/13/11", "use-game.ts:40 useGame 40/4/2"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 10.3
+    },
+    "lint_err": "",
+    "page": 28,
+    "waits": 22,
+    "effects": 12,
+    "unit_tested": "45 of 2812 = 2 %",
+    "tests": "hidden"
+  },
+  "react-first": {
+    "lines": 3080,
+    "files": 36,
+    "per_file": 86,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:85 keepRunning 20/13/11"],
+    "big_markup": [
+      "app.tsx:47 App 40/6/4",
+      "my-cube/paint.tsx:55 Paint 46/2/1",
+      "my-cube/scan.tsx:126 Scan 33/5/3",
+      "views/about.tsx:130 About 44/1/0",
+      "views/station.tsx:33 StationPage 42/13/9",
+      "views/exercise.tsx:12 Exercise 44/2/1",
+      "components/game-panel.tsx:28 GamePanel 41/9/11"
+    ],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.6,
+      "bang": 10.4
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 20,
+    "effects": 35,
+    "unit_tested": "125 of 3080 = 4 %",
+    "tests": "own"
+  },
+  "solid-first": {
+    "lines": 3006,
+    "files": 24,
+    "per_file": 125,
+    "files200": ["cube-view.ts", "game.tsx", "views/journey.tsx", "views/my-cube.tsx"],
+    "big": ["live-camera.ts:89 keepRunning 20/13/11", "game.tsx:44 createGame 43/3/1"],
+    "big_markup": [
+      "app.tsx:29 App 42/4/2",
+      "views/about.tsx:139 About 46/1/0",
+      "views/journey.tsx:162 StationPage 40/6/4",
+      "views/journey.tsx:232 StationExercise 44/4/2",
+      "views/my-cube.tsx:181 Scan 43/2/1",
+      "views/my-cube.tsx:313 Paint 48/2/1"
+    ],
+    "escapes": {
+      "any": 0.0,
+      "casts": 1.0,
+      "bang": 11.6
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 18,
+    "effects": 13,
+    "unit_tested": "45 of 3006 = 1 %",
+    "tests": "own"
+  },
+  "svelte-first": {
+    "lines": 2732,
+    "files": 56,
+    "per_file": 49,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:86 keepRunning 20/13/11"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 2.2,
+      "bang": 9.9
+    },
+    "lint_err": "",
+    "page": 30,
+    "waits": 32,
+    "effects": 8,
+    "unit_tested": "84 of 2732 = 3 %",
+    "tests": "own"
+  },
+  "vue-first": {
+    "lines": 2799,
+    "files": 57,
+    "per_file": 49,
+    "files200": ["cube-view.ts"],
+    "big": ["live-camera.ts:87 keepRunning 20/13/11", "game.ts:50 useGame 38/3/1"],
+    "big_markup": [],
+    "escapes": {
+      "any": 0.0,
+      "casts": 0.0,
+      "bang": 17.9
+    },
+    "lint_err": "",
+    "page": 29,
+    "waits": 19,
+    "effects": 12,
+    "unit_tested": "88 of 2799 = 3 %",
+    "tests": "own"
+  }
+}

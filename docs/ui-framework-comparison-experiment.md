@@ -2,7 +2,7 @@
 
 This experiment replaced the hand-built user interface of the app with React, Vue, Angular, Solid and Svelte.
 Each version is based on `6488dad` from `main`.
-The measurements are from 2026-12-29.
+The measurements are from 2026-12-29, and those of the code quality from 2027-01-02.
 
 This document is on the branch `experiment/comparison`.
 The folder [experiments/ui-frameworks](../experiments/ui-frameworks/README.md) on it has the scripts, the briefs and all
@@ -13,8 +13,9 @@ versions as patches.
 The current code without a framework remains the best fit for this app.
 Every framework version has more code and starts more slowly.
 If the app gets a framework, Vue is the first choice and Svelte is close behind.
-Simpler views with changing state are the main gain, so the question is worth asking again when the app gets many more
-of them.
+No framework made three small features cheaper or safer to build, see "Change tasks".
+The reviewers rate most versions with Vue a bit higher than `main`, mainly for readability and clearer parts.
+So the question is worth asking again when the app gets many more views with changing state.
 
 ## Setup
 
@@ -67,36 +68,109 @@ The table counts the files in `src/app` that are not identical in all versions, 
 
 ## Code quality
 
-These points are provisional.
-One independent reviewer read all versions and gave 1 (poor) to 5 (very good) points, without fixed criteria.
-The points are a judgement, not a measurement, and nobody can check how they came about.
-A new measurement with the rules in "Quality rules" will replace them.
+These results follow the section "Quality rules", whose weights and points were fixed before.
 
-|                            | main | React | Vue | Angular | Solid | Svelte |
-| -------------------------- | ---- | ----- | --- | ------- | ----- | ------ |
-| Readability and size       | 3    | 4     | 5   | 3       | 3     | 4      |
-| Idiomatic code             |      | 4     | 4   | 3       | 4     | 4      |
-| Separation and testability | 2    | 5     | 4   | 3       | 3     | 4      |
-| Few risky workarounds      | 3    | 2     | 4   | 2       | 3     | 3      |
-| Type safety                | 4    | 4     | 4   | 2       | 4     | 4      |
-| Ease of change             | 2    | 4     | 5   | 3       | 3     | 4      |
+### Points of the reviewers
 
-- **React** has the best tested game logic, but needs the most code to keep the page and the cube in step.
-- **Vue** has the smallest components and few workarounds.
-  Its painting view is still imperative.
-- **Angular** needs the most code.
-  The page is rendered after every input by hand, and a regular expression rewrites compiled code for the coverage.
-- **Solid** derives its state well, but kept large files.
-- **Svelte** needs the least code and has the most robust focus handling.
+Three independent reviewers rated all 14 versions and `main` from 1 (poor) to 5 (very good).
+The table shows the median of the three, and the weighted sum with the lowest and highest sum of a single reviewer.
+The sum is made from the medians, so it can lie outside of the range.
 
-All five still need code of their own for the keyboard focus.
-All five also rebuild the toolbar in "Spielen" when the card opens, because Chromium otherwise draws its text slightly
-shifted.
+| Version         | Change | Robust | Readable | Separate | Types | Few workarounds | Sum  | Range        |
+| --------------- | ------ | ------ | -------- | -------- | ----- | --------------- | ---- | ------------ |
+| `no-tests-3`    | 5      | 5      | 4        | 3        | 4     | 4               | 4.30 | 4.00 to 4.30 |
+| `no-tests-2`    | 5      | 4      | 4        | 4        | 4     | 4               | 4.25 | 4.00 to 4.45 |
+| `control-2`     | 5      | 5      | 4        | 3        | 4     | 3               | 4.20 | 4.05 to 4.20 |
+| `no-tests-1`    | 4      | 5      | 4        | 3        | 4     | 4               | 4.05 | 3.95 to 4.30 |
+| `neither-1`     | 4      | 5      | 4        | 3        | 4     | 4               | 4.05 | 3.80 to 3.95 |
+| `control-1`     | 4      | 5      | 4        | 3        | 4     | 3               | 3.95 | 3.75 to 3.95 |
+| **main**        | 4      | 5      | 3        | 2        | 5     | 4               | 3.80 | 3.55 to 3.80 |
+| `react-first`   | 4      | 3      | 4        | 4        | 5     | 3               | 3.80 | 3.60 to 3.80 |
+| `no-setup-2`    | 4      | 4      | 4        | 3        | 4     | 3               | 3.75 | 3.75 to 3.85 |
+| `neither-2`     | 4      | 4      | 4        | 3        | 4     | 3               | 3.75 | 3.50 to 3.75 |
+| `vue-first`     | 4      | 3      | 4        | 4        | 4     | 3               | 3.70 | 3.70 to 3.95 |
+| `svelte-first`  | 4      | 3      | 4        | 3        | 5     | 3               | 3.65 | 3.35 to 3.95 |
+| `solid-first`   | 4      | 3      | 3        | 3        | 5     | 3               | 3.45 | 3.35 to 3.45 |
+| `angular-first` | 4      | 4      | 3        | 2        | 1     | 2               | 3.00 | 2.60 to 3.45 |
+| `no-setup-1`    | 3      | 3      | 3        | 2        | 4     | 3               | 2.95 | 2.80 to 3.20 |
+
+- **The middle is close.**
+  The reviewers themselves say that small differences there mean little.
+- **The versions with Vue differ more from each other than most frameworks do.**
+  Their sums go from 2.95 to 4.30, and those of the five first versions from 3.00 to 3.80.
+  So a single version says little about its framework.
+- **All five runs with the setup for agents have at least 3.95 points.**
+  The four runs without it have 2.95 to 4.05.
+  This is a hint that the setup helps, but with so few runs it is no proof.
+- **The weak spot of `main` is the separation.**
+  The rules of the game and the drawing are in one class.
+  It has the best type check and few workarounds.
+- **In almost all versions, the painting is one large component** that holds its rules itself.
+  Only `vue-first` takes them out.
+- The ratings of the three reviewers were more than one point apart only once, for the separation in `angular-first`.
+- The robustness mostly repeats the defects in the measurements, because the reviewers knew them.
+
+### Change tasks
+
+Agents built three features in `main` and in the first version with each framework, twice each.
+All 36 sessions built their feature correctly, and broke no other test.
+The numbers are means of the six sessions of a version.
+
+| Version | Files in `src` | Lines without styles | Files, arrows | Files, counter | Files, confetti | Cost  |
+| ------- | -------------- | -------------------- | ------------- | -------------- | --------------- | ----- |
+| main    | 4.0            | 47                   | 5, 5          | 4, 4           | 3, 3            | $1.21 |
+| Vue     | 5.2            | 34                   | 7, 8          | 5, 5           | 3, 3            | $1.19 |
+| Svelte  | 5.2            | 53                   | 8, 7          | 5, 5           | 3, 3            | $1.20 |
+| Angular | 4.5            | 46                   | 7, 6          | 4, 4           | 3, 3            | $1.22 |
+| Solid   | 5.5            | 55                   | 7, 7          | 4, 4           | 5, 6            | $1.32 |
+| React   | 7.5            | 80                   | 12, 11        | 6, 6           | 5, 5            | $1.49 |
+
+- **No framework makes these features cheaper than `main`.**
+  Vue needs the fewest lines, but more files.
+- **React needs the most files, lines and tokens**, in the sum of all tasks.
+- The features are small, and an agent built them.
+  Larger changes, or a human developer, could give another picture.
+- In the check of one React session, two more tests failed.
+  Both passed ten times in a row afterwards, so the busy machine was the reason.
+
+### Measurements of the code
+
+| Version         | Faults survived, of 5 | Type mistakes found, of 5 | Files above 200 lines | Reach of a module | Effects |
+| --------------- | --------------------- | ------------------------- | --------------------- | ----------------- | ------- |
+| main            | 5                     | 5                         | 4                     | 0.19              | 0       |
+| `react-first`   | 4                     | 5                         | 1                     | 0.19              | 35      |
+| `vue-first`     | 5                     | 4                         | 1                     | 0.14              | 12      |
+| `angular-first` | 5                     | 0                         | 3                     | 0.17              | 4       |
+| `solid-first`   | 4                     | 5                         | 4                     | 0.18              | 13      |
+| `svelte-first`  | 4                     | 5                         | 1                     | 0.13              | 8       |
+| Later Vue runs  | 5                     | 4                         | 1                     | 0.12 to 0.14      | 7 to 13 |
+
+- React, Solid and Svelte do not survive an error while a view is drawn.
+  The user cannot open another view until a reload.
+- The type check of Vue does not notice when a handler expects another type than the event has.
+  The type check of Angular does not look into the templates at all.
+- No version has a cycle between its modules or uses `any`.
+- Unit tests reach only 1 to 4 % of the lines that differ between the versions, because nearly all of them need a page.
+
+### Differences from the rules
+
+- The reviewers did not know the results of the change tasks, because both ran at the same time.
+  Their points for "Ease of change" come from reading the code.
+- Only `main` and the first versions got change tasks.
+  The sessions had no setup for agents and no reviewer.
+- The type mistakes were planted in a small component of its own that was added to each version.
+  So they test the type check, not the code of the version.
+- The user did not rate a part before.
+- Two reviewers were Claude Opus 5.6 and one was Claude Sonnet 5.6.
+  Claude Opus 5.6 also built all versions.
+- The reviewers saw letters instead of names, each in another order.
+  One of them read two versions in the wrong order.
+- `jscpd`, `knip` and the count of conditions in templates were left out.
+- The reviews cost $16 and the change tasks $46.
 
 ## Quality rules
 
-These rules are for the next measurement of the code quality.
-The weights and limits are fixed before it starts, so that nobody can fit them to a result.
+These rules were written before the measurement, so that nobody could fit the weights and limits to a result.
 
 ### What counts
 
@@ -249,18 +323,23 @@ Reviewers do that, with these rules:
 
 ## Defects
 
-| Version | Defect                                                                                     | Evidence                |
-| ------- | ------------------------------------------------------------------------------------------ | ----------------------- |
-| React   | Loses the keyboard focus after the last move of a lesson or an example on the "Merkzettel" | Seen in the browser     |
-| React   | One uncaught error leads to a blank page, until a reload                                   | Provoked in the browser |
-| Solid   | One uncaught error stops all views, until a reload                                         | Provoked in the browser |
-| All     | A screen reader does not announce "Daten kopieren" again when the user copies twice        | Found by an added test  |
-| Svelte  | A second wrong turn in a row does not scroll the text back into sight                      | Only read in the code   |
+| Version                         | Defect                                                                                       | Evidence                            |
+| ------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| React                           | Loses the keyboard focus after the last move of a lesson or an example on the "Merkzettel"   | Seen in the browser                 |
+| React                           | One uncaught error leads to a blank page, until a reload                                     | Provoked in the browser             |
+| Solid                           | One uncaught error stops all views, until a reload                                           | Provoked in the browser             |
+| Svelte                          | An error while a view is drawn stops all views, until a reload                               | Provoked in the browser             |
+| Vue, Svelte                     | The cube can stop in the wrong position after a swipe to the side in "Spielen"               | Compared with `main` in the browser |
+| main, React, Vue, Solid, Svelte | "Mischen" during the turn that solves the cube mixes nothing, but the mouse praises the user | Provoked in the browser             |
+| All                             | A screen reader does not announce "Daten kopieren" again when the user copies twice          | Found by an added test              |
+| Svelte                          | A second wrong turn in a row does not scroll the text back into sight                        | Only read in the code               |
 
-`main`, Vue, Angular and Svelte kept working after the same provoked error.
+`main`, Vue and Angular kept working after every provoked error.
+
+The last defect is on `main`, too, and the versions took it over.
 
 The tests of `6488dad` did not notice any of these defects.
-Newer tests on `main` catch the first one.
+Newer tests on `main` catch only the lost keyboard focus.
 All versions ran on 2026-12-31 with the e2e tests of `0fcb467`, whose app is the same as in `6488dad`:
 
 | Version                     | Passed | Failed |
@@ -419,7 +498,7 @@ Almost all input goes through the cache, because every call sends the whole conv
 
 ## Limits
 
-- Each framework had one attempt, so time, cost and quality also depend on chance.
+- Each framework except Vue had one attempt, so time, cost and quality also depend on chance.
   The focus defect of React and the large files of Solid come from how these versions were written.
 - The agents were not supposed to know about the other versions.
   Claude Code copied the prompt of the user into every agent, so they did know.
@@ -431,7 +510,7 @@ Almost all input goes through the cache, because every call sends the whole conv
 
 These runs repeat the migration to Vue, because Vue is the first choice among the frameworks.
 They ran on 2026-12-31, one after the other.
-The quality rules are not applied to them yet, so there are no change tasks and no reviews.
+The section "Code quality" rates their code.
 
 | Run      | Tests in the repository | Setup for agents | Question                                                    |
 | -------- | ----------------------- | ---------------- | ----------------------------------------------------------- |
@@ -453,8 +532,8 @@ The app of each run is a patch in `experiments/ui-frameworks/runs/`, next to the
 | `control-2`  | $8.66    | $4.31                 | 32 min | 51          | 94         | 2      | 0 of 160                | 0            |
 | `no-tests-2` | $6.55    | $3.88                 | 33 min | 35          | 69         | 2      | 5 of 160                | 1            |
 | `no-tests-3` | $7.30    | $3.85                 | 34 min | 39          | 75         | 2      | 5 of 160                | 0            |
-| `no-setup-1` | $7.38    | $4.30                 | 29 min | 41          | 74         | 5      | 0 of 160                | 2            |
-| `no-setup-2` | $6.37    | $3.93                 | 27 min | 30          | 56         | 3      | 0 of 160                | 0            |
+| `no-setup-1` | $7.38    | $4.30                 | 29 min | 41          | 74         | 5      | 0 of 160                | 3            |
+| `no-setup-2` | $6.37    | $3.93                 | 27 min | 30          | 56         | 3      | 0 of 160                | 1            |
 | `neither-1`  | $5.70    | $3.93                 | 23 min | 27          | 57         | 6      | 6 of 160                | 0            |
 | `neither-2`  | $4.91    | $3.36                 | 22 min | 20          | 37         | 0      | 5 of 160                | 1            |
 
@@ -498,17 +577,35 @@ The agents with tests fitted their code to them, for example by leaving the name
 
 The hidden tests found no real defect.
 The agents with tests added 17 tests of their own, which all pass on `main`.
-Run against every version, they found two:
+Run against every version, they found two.
+The reviewer in `no-tests-3` found the third one, and a comparison with `main` showed which versions have it.
 
-| Defect                                                             | Runs                                                             | Reason                                                       | What would have prevented it            |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------- |
-| A screen reader does not announce "Daten kopieren" again           | `no-tests-2`, `no-setup-1`, `neither-2`, the first five versions | Caused by the framework, which does not update an equal text | An e2e test, or a comment in `about.ts` |
-| On a small phone, a kept cube opens with its pictures out of sight | `no-setup-1`                                                     | Rebuilt wrongly, because it only scrolls after a turn        | An e2e test                             |
+| Defect                                                             | Runs                                                             | Reason                                                       | What would have prevented it                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
+| A screen reader does not announce "Daten kopieren" again           | `no-tests-2`, `no-setup-1`, `neither-2`, the first five versions | Caused by the framework, which does not update an equal text | An e2e test, or a comment in `about.ts`     |
+| On a small phone, a kept cube opens with its pictures out of sight | `no-setup-1`                                                     | Rebuilt wrongly, because it only scrolls after a turn        | An e2e test                                 |
+| The cube stops in the wrong position after a swipe to the side     | `no-setup-1`, `no-setup-2`, `vue-first`, `svelte-first`          | Caused by the framework, which updates the arrow later       | An e2e test, or a comment in `cube-view.ts` |
 
-- None of the agents reported these defects.
-- Both are small, but they show that the e2e tests have gaps.
-  The 17 tests can close them, and several of them check the same.
+- The agents whose final versions have these defects did not report them.
+- All three are small, but they show that the e2e tests have gaps.
+  The 17 tests can close the first two, and several of them check the same.
+  No test covers the third one yet.
+- "Mischen" during a turn is not counted here, because `main` has the same defect.
 - More defects can exist that no test looks for.
+
+#### Tests and reviewers
+
+- **The reviewer seems to be the most useful part of the setup.**
+  In the four complete runs with a reviewer, it found three real regressions that the agent had missed.
+  All three were fixed.
+- Those four runs ended with one known defect, and the four runs without a reviewer with five.
+- A reviewer cost $1.32 to $1.58, about 19 % of its run.
+- **The existing tests failed rarely.**
+  In each run with tests, the logs show the same failed picture test once.
+  Only `no-setup-2` shows one more, a test of the camera.
+  The tests may still have helped, because the agents read them while they built the app.
+- The output of the e2e tests is 7 to 10 % of all tool output in these runs.
+- The runs also differ in other ways, so this is a hint and no proof.
 
 #### Differences from the plan
 
@@ -523,7 +620,6 @@ Run against every version, they found two:
 - The brief says that the user cannot answer questions, and forbids looking at the public repository.
 - The safety checks of Claude Code blocked single commands.
   `neither-1` could therefore not check the service worker in a browser.
-- The amount of test output in the conversation was not measured.
 - No log shows a sign that an agent found the hidden files.
 - The cost comes from the tokens in the logs.
   Claude Code itself reports $0.18 more for `no-setup-1` and $0.02 more for `control-2`.

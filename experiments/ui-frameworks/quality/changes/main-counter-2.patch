@@ -1,0 +1,388 @@
+diff --git a/BACKLOG.md b/BACKLOG.md
+index 356f058..0cf6fdb 100644
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+@@ -133,6 +133,7 @@ Open questions:
+ - Should the tips in "Spielen" and "Mein Würfel" use the new tricks?
+   Then the solver has to know which ones the user has learned.
+   Recommendation: start with lessons and the sheet only.
+-- Should the app measure the time or count the turns, so that users see their progress?
++- "Spielen" shows the number of turns.
++  Should the app also measure the time, so that users see their progress?
+ - The stations turn the cube upside down for the last corners.
+   The new tricks replace the last stations, so the lessons have to explain when to use which.
+diff --git a/README.md b/README.md
+index a0851ea..d67409a 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,7 @@ The app is plain HTML, CSS and TypeScript modules, without runtime dependencies,
+   A long swipe up or down next to the cube turns it upside down.
+   Keys turn the cube, too, and "Über die App" lists them.
+   A card shows the tricks of the current station while the cube stays in sight.
++  The number of turns since the last mixing is always shown, and taking a turn back reduces it.
+   After a wrong turn, the tips lead back.
+ - **Mein Würfel:** show a real cube to the camera or paint it by hand, then solve it together, move by move.
+   Photos and painting can be mixed at any time, and the newest counts.
+diff --git a/e2e/layout.spec.ts b/e2e/layout.spec.ts
+index 0f58d35..55efc4e 100644
+--- a/e2e/layout.spec.ts
++++ b/e2e/layout.spec.ts
+@@ -1,4 +1,5 @@
+ import type { Page } from '@playwright/test'
++import { LIFT_STATION } from '../test-data/cubes'
+ import type { App } from './pages/app'
+ import { expect, test } from './fixtures'
+ import { findA11yProblems } from './support/a11y'
+@@ -225,6 +226,33 @@ test('the four buttons for turning fit next to each other on every phone', async
+   await checkButtons('"Spielen"', ['Zug zurück', 'Dreh!', 'Merkzettel', 'Mischen'])
+ })
+ 
++test('a large number of turns is next to the progress, so that it takes no room from the tip', async ({
++  page,
++  app,
++  play,
++  stored,
++}) => {
++  await stored.seed({ play: { state: LIFT_STATION, turns: 1234 } })
++  await play.open('#/spielen')
++  await expect(play.turnCount(1234)).toBeVisible()
++  await app.waitForFont()
++  for (const [width, height] of [
++    [320, 640],
++    [360, 640],
++    [640, 360],
++    [1280, 800],
++  ] as const) {
++    await page.setViewportSize({ width, height })
++    const name = `at ${width}x${height}`
++    const progress = (await play.progress(2).boundingBox())!
++    const count = (await play.turnCount(1234).boundingBox())!
++    expect.soft(count.x, name).toBeGreaterThanOrEqual(progress.x + progress.width)
++    expect.soft(count.y, name).toBeGreaterThanOrEqual(progress.y)
++    expect.soft(count.y + count.height, name).toBeLessThanOrEqual(progress.y + progress.height)
++    expect.soft(await app.tooWide(), name).toEqual([])
++  }
++})
++
+ test('the bar with the title is equally high on the start page and in a view', async ({ page, app }) => {
+   for (const [width, height] of [
+     [412, 780],
+diff --git a/e2e/pages/play.ts b/e2e/pages/play.ts
+index f0b5f5f..df358d9 100644
+--- a/e2e/pages/play.ts
++++ b/e2e/pages/play.ts
+@@ -14,6 +14,11 @@ export class Play extends Turns {
+     return this.page.getByRole('heading', { name: title })
+   }
+ 
++  /** Exactly this number of turns */
++  turnCount(turns: number) {
++    return this.page.getByText(`Züge: ${turns}`, { exact: true })
++  }
++
+   progress(done: number) {
+     return this.page.getByRole('list', { name: `${done} von 8 geschafft` })
+   }
+diff --git a/e2e/pages/turns.ts b/e2e/pages/turns.ts
+index 892cde1..70188e5 100644
+--- a/e2e/pages/turns.ts
++++ b/e2e/pages/turns.ts
+@@ -17,6 +17,9 @@ export class Turns extends View {
+   /** What the next move is called, or "Geschafft!". Above it, long tricks also say which round it is. */
+   readonly words = this.moves.getByRole('paragraph').last()
+ 
++  /** The number of turns, whatever it is */
++  readonly anyTurnCount = this.page.getByText('Züge:')
++
+   async movesInSight() {
+     const [pictures, words] = await Promise.all([edgesInSight(this.moves.getByRole('list')), edgesInSight(this.words)])
+     return { pictures: pictures.top && pictures.bottom, words: words.top && words.bottom }
+diff --git a/e2e/play.spec.ts b/e2e/play.spec.ts
+index 850d86f..a1880fc 100644
+--- a/e2e/play.spec.ts
++++ b/e2e/play.spec.ts
+@@ -36,11 +36,89 @@ test('turns by swipe and by key, takes a turn back, and keeps the mixed cube ove
+   expect((await stored.read()).play, 'the format of the seeds').toEqual({
+     state: apply(SOLVED, 'R'),
+     guide: expect.anything(),
++    turns: 3,
+   })
+   await page.reload()
+   await expect(play.mixedText).toBeVisible()
+ })
+ 
++test('counts every turn that can be taken back, until the cube is mixed', async ({ app, cube, page, play, stored }) => {
++  await play.open('#/spielen')
++  await expect(play.turnCount(0)).toBeVisible()
++
++  await test.step('by swipe, by key, with "Dreh!", and turns of the whole cube', async () => {
++    await cube.swipe(front.rightColumn.low, front.rightColumn.high)
++    await expect(play.turnCount(1)).toBeVisible()
++    await cube.press('U')
++    await expect(play.turnCount(2)).toBeVisible()
++    await cube.press('y')
++    await expect(play.turnCount(3)).toBeVisible()
++    await play.tip.click()
++    await play.turn.click()
++    await expect(play.turnCount(4)).toBeVisible()
++  })
++
++  await test.step('also while the card is open', async () => {
++    await play.cardToggle.click()
++    await expect(play.cardToggle).toHaveAttribute('aria-expanded', 'true')
++    await expect(play.turnCount(4)).toBeVisible()
++    await cube.press('x2')
++    await expect(play.turnCount(5)).toBeVisible()
++  })
++
++  await test.step('"Zug zurück" reduces the number', async () => {
++    await play.undo.click()
++    await expect(play.turnCount(4)).toBeVisible()
++  })
++
++  await test.step('the number stays after a reload and after another view', async () => {
++    await page.reload()
++    await expect(play.turnCount(4)).toBeVisible()
++    await app.back.click()
++    await app.entry('Lernen').click()
++    await expect(app.title).toHaveText('Lernen')
++    await play.open('#/spielen')
++    await expect(play.turnCount(4)).toBeVisible()
++    await cube.press('U')
++    await expect(play.turnCount(5)).toBeVisible()
++    await play.undo.click()
++    await expect(play.turnCount(4)).toBeVisible()
++  })
++
++  await test.step('"Mischen" sets it back, also after a reload', async () => {
++    await play.mix.click()
++    await expect(play.turnCount(0)).toBeVisible()
++    expect((await stored.read()).play?.turns).toBe(0)
++    await page.reload()
++    await expect(play.turnCount(0)).toBeVisible()
++  })
++})
++
++test('a cube from before the turns were counted starts with 0, and the number stays once it is solved', async ({
++  page,
++  cube,
++  play,
++  stored,
++}) => {
++  await stored.seed({ play: { state: ONE_TURN_LEFT } })
++  await play.open('#/spielen')
++  await expect(play.turnCount(0)).toBeVisible()
++  await cube.press('U')
++  await expect(page.getByText('Juhu, du hast es geschafft')).toBeVisible()
++  await expect(play.turnCount(1)).toBeVisible()
++})
++
++test('exercises and "Mein Würfel" do not show the number of turns', async ({ lessons, myCube, stored }) => {
++  await stored.seed({ mine: { state: LIFT_STATION } })
++  await lessons.open('#/lernen/3/ueben')
++  await expect(lessons.exerciseText).toBeVisible()
++  await expect(lessons.anyTurnCount).toBeHidden()
++  await myCube.openStart()
++  await myCube.goOn.click()
++  await expect(myCube.turn).toBeVisible()
++  await expect(myCube.anyTurnCount).toBeHidden()
++})
++
+ test('the keys X and Y turn the whole cube, and Y with Shift the other way', async ({ cube, play, stored }) => {
+   await stored.seed({ play: { state: LIFT_STATION } })
+   await play.open('#/spielen')
+diff --git a/e2e/support/stored-data.ts b/e2e/support/stored-data.ts
+index f9915bf..84ccb4e 100644
+--- a/e2e/support/stored-data.ts
++++ b/e2e/support/stored-data.ts
+@@ -14,7 +14,7 @@ interface Stored {
+   readsAloud?: boolean
+   /** The middles of the real cube */
+   centers?: readonly Color[]
+-  play?: { state: State; guide?: unknown }
++  play?: { state: State; guide?: unknown; turns?: number }
+   mine?: { state: State; guide?: unknown } | null
+   /** The real cube while it is photographed and painted */
+   draft?: { state: State; photos: readonly unknown[]; painted: readonly number[] } | null
+diff --git a/src/app.css b/src/app.css
+index 025964d..b697170 100644
+--- a/src/app.css
++++ b/src/app.css
+@@ -895,6 +895,23 @@ main {
+   background: var(--ink);
+   color: var(--paper);
+ }
++/* Next to each other, so that the pictures of a tip stay in sight on small phones */
++.progress {
++  display: flex;
++  align-items: center;
++  gap: var(--space-m);
++}
++.progress .path {
++  flex: 1;
++  gap: var(--space-xs);
++}
++.turn-count {
++  /* Room for three digits, so that the path keeps its size while the number grows */
++  min-width: 4.8em;
++  font-size: var(--text-s);
++  text-align: end;
++  white-space: nowrap;
++}
+ .stations a {
+   gap: var(--space-l);
+   padding: var(--space-m) var(--space-l);
+diff --git a/src/app/game.ts b/src/app/game.ts
+index c945fd7..dab6a8f 100644
+--- a/src/app/game.ts
++++ b/src/app/game.ts
+@@ -21,6 +21,8 @@ interface Options {
+   state: State
+   /** The guide of an earlier visit, which goes on where it stopped */
+   saved?: SavedGuide | undefined
++  /** How many turns the user has made before. Without it, the panel does not show their number. */
++  turns?: number
+   /** The number of stages after which the cube counts as finished */
+   goal?: number
+   /**
+@@ -39,7 +41,7 @@ interface Options {
+   doneButtons: () => Child[]
+   moreButtons?: () => Child[]
+   onTip?: () => void
+-  onChange?: (state: State, guide: Guide) => void
++  onChange?: (state: State, guide: Guide, turns: number) => void
+   onDone?: () => void
+ }
+ 
+@@ -49,6 +51,8 @@ export class Game {
+   options: Options
+   /** Every move with the guide from before it */
+   history: { move: Move; guide: Guide }[] = []
++  /** Also counts the turns of earlier visits, which are not in the history */
++  turns = 0
+   praise: string[] = []
+   showsTip = false
+   /** Whether the last move was a wrong one that has swung back */
+@@ -63,7 +67,7 @@ export class Game {
+     this.cube = cube
+     this.panel = panel
+     this.options = options
+-    this.start(options.state, options.saved)
++    this.start(options.state, options.saved, options.turns)
+     cube.canTurn = true
+     cube.accepts = options.isGuided ? (move: Move) => this.guide.accepts(move) : null
+     cube.onMove = (move) => this.record(move)
+@@ -79,8 +83,9 @@ export class Game {
+     document.removeEventListener('keydown', this.onKey)
+   }
+ 
+-  start(state: State, saved?: SavedGuide) {
++  start(state: State, saved?: SavedGuide, turns = 0) {
+     this.history = []
++    this.turns = turns
+     this.praise = []
+     this.showsTip = Boolean(this.options.isGuided)
+     this.slipped = false
+@@ -93,6 +98,7 @@ export class Game {
+   record(move: Move) {
+     const { guide } = this
+     this.history.push({ move, guide: guide.copy() })
++    this.turns++
+     const { stage, finished, planNumber } = guide
+     const followed = guide.accepts(move)
+     guide.follow(move, this.cube.state)
+@@ -122,6 +128,7 @@ export class Game {
+     const { move, guide } = last
+     if (await this.cube.play([inverse(move)], 260)) {
+       this.guide = guide
++      this.turns--
+       this.showTurned([])
+     }
+   }
+@@ -131,7 +138,7 @@ export class Game {
+     this.slipped = false
+     this.praise = praise
+     this.closeDoneCard()
+-    this.options.onChange?.(this.cube.state, this.guide)
++    this.options.onChange?.(this.cube.state, this.guide, this.turns)
+     this.render()
+   }
+ 
+@@ -144,7 +151,7 @@ export class Game {
+     const state = apply(this.cube.state, moves)
+     if (await this.cube.play(moves, 90)) {
+       this.start(state)
+-      this.options.onChange?.(state, this.guide)
++      this.options.onChange?.(state, this.guide, this.turns)
+     }
+   }
+ 
+@@ -180,7 +187,7 @@ export class Game {
+     this.cube.point(hint ? { piece: hint.piece, arrow: guide.expected } : {})
+     keepFocus(this.panel, () =>
+       this.panel.replaceChildren(
+-        this.options.showsPath ? stagePath(guide.stage) : '',
++        this.progress(),
+         this.cardStage === null ? speech(this.text) : trickCard(this.cardStage),
+         hint ? moveStrip(hint.moves, hint.index) : '',
+         guide.finished ? buttons(this.options.doneButtons()) : toolbar(this.turnButtons(hint)),
+@@ -193,6 +200,14 @@ export class Game {
+     }
+   }
+ 
++  progress() {
++    const { showsPath, turns } = this.options
++    const path = showsPath ? stagePath(this.guide.stage) : ''
++    return turns === undefined
++      ? path
++      : el('div', { class: 'progress' }, path, el('p', { class: 'turn-count' }, `Züge: ${this.turns}`))
++  }
++
+   cardButton() {
+     const toggle = button('Merkzettel', () => this.toggleCard(), { iconName: 'list' })
+     toggle.setAttribute('aria-expanded', String(this.isCardOpen))
+diff --git a/src/app/store.ts b/src/app/store.ts
+index e9fe6b4..ef0b3b2 100644
+--- a/src/app/store.ts
++++ b/src/app/store.ts
+@@ -10,6 +10,10 @@ export interface SavedCube {
+   state: State
+   guide?: SavedGuide | undefined
+ }
++interface Play extends SavedCube {
++  /** How many turns the user has made since the last mixing. Older versions of the app did not count them. */
++  turns?: number
++}
+ export interface Exercise extends SavedCube {
+   usedTip?: boolean
+ }
+@@ -25,7 +29,7 @@ interface Stored {
+   smiles: number[]
+   place: (Place & { station: number }) | null
+   /** The cube of "Spielen" */
+-  play: SavedCube
++  play: Play
+   /** The user's real cube, while it is solved */
+   mine: SavedCube | null
+   /** The user's real cube, while it is photographed and painted. If there is one, it is newer than the other. */
+diff --git a/src/app/views/play.ts b/src/app/views/play.ts
+index 3e3a74c..3f09bdf 100644
+--- a/src/app/views/play.ts
++++ b/src/app/views/play.ts
+@@ -23,6 +23,7 @@ export function showPlay({ cube, panel }: App): Leave {
+     {
+       state: saved?.state ?? SOLVED,
+       saved: saved?.guide,
++      turns: saved?.turns ?? 0,
+       showsPath: true,
+       hasCard: true,
+       idleText: ({ stage }) => {
+@@ -31,7 +32,7 @@ export function showPlay({ cube, panel }: App): Leave {
+       },
+       doneText: () => (wasMixed ? SAY.playDone : SAY.playTidy),
+       onDone: () => wasMixed && confetti(),
+-      onChange: (state, guide) => save('play', { state, guide }),
++      onChange: (state, guide, turns) => save('play', { state, guide, turns }),
+       doneButtons: () => [mix('main')],
+       moreButtons: () => [mix()],
+     },

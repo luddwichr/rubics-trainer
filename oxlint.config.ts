@@ -1,6 +1,8 @@
 import { defineConfig } from 'oxlint'
 
 export default defineConfig({
+  // The scripts there stay as they were used.
+  ignorePatterns: ['experiments/**'],
   plugins: ['typescript', 'eslint', 'import', 'unicorn', 'oxc'],
   categories: { correctness: 'error', suspicious: 'error' },
   rules: {

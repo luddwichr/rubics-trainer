@@ -1,0 +1,15 @@
+angular-first  modules 58 reach 0.17 in cycles 0 
+control-1      modules 72 reach 0.13 in cycles 0 
+control-2      modules 72 reach 0.12 in cycles 0 
+main           modules 32 reach 0.19 in cycles 0 
+neither-1      modules 69 reach 0.13 in cycles 0 
+neither-2      modules 74 reach 0.13 in cycles 0 
+no-setup-1     modules 64 reach 0.14 in cycles 0 
+no-setup-2     modules 75 reach 0.12 in cycles 0 
+no-tests-1     modules 74 reach 0.13 in cycles 0 
+no-tests-2     modules 75 reach 0.12 in cycles 0 
+no-tests-3     modules 72 reach 0.12 in cycles 0 
+react-first    modules 49 reach 0.19 in cycles 0 
+solid-first    modules 38 reach 0.18 in cycles 0 
+svelte-first   modules 69 reach 0.13 in cycles 0 
+vue-first      modules 71 reach 0.14 in cycles 0 

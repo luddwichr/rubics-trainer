@@ -1,0 +1,284 @@
+diff --git a/README.md b/README.md
+index e58991e..8feb261 100644
+--- a/README.md
++++ b/README.md
+@@ -27,8 +27,8 @@ There is no backend.
+ - **Merkzettel:** all tricks on one page, with a picture of how to hold the cube for each one, also to print.
+   It also says what to do when no piece fits.
+   Every trick can be tried on the cube, move by move.
+-- **Einstellungen:** for grown-ups, to turn off the automatic reading, choose the colors of the real cube, or delete the
+-  stars.
++- **Einstellungen:** for grown-ups, to turn off the automatic reading or the confetti, choose the colors of the real cube,
++  or delete the stars.
+   The whole app then shows the cube in the chosen colors, and the lessons name them.
+ - **Über die App:** for grown-ups, about offline use, installation, the use of AI and the version.
+   A button copies all stored data, to send them along when something does not work.
+@@ -57,7 +57,7 @@ painted, the "Merkzettel" with all tricks, the settings, and "Über die App".
+ <img src="docs/tip.png" width="195" alt="Tip while playing: three of eight stations are done, and an arrow on the cube shows the move that Pippa explains">
+ <img src="docs/painting.png" width="195" alt="Painting a real cube: the front has its colors, the other sides are still grey, and each color button counts its squares">
+ <img src="docs/sheet.png" width="195" alt="Sheet with all tricks: a picture shows how to hold the cube, and small pictures show each move of the lift">
+-<img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, the colors of the real cube, and a button that deletes the stars">
++<img src="docs/settings.png" width="195" alt="Settings: whether Pippa reads aloud by herself, whether confetti flies, the colors of the real cube, and a button that deletes the stars">
+ <img src="docs/about.png" width="195" alt="About the app: what it does, and a list of topics that open with a tap">
+ 
+ On a wide screen, the cube is next to the text, here with the card that shows the trick of the station:
+diff --git a/e2e/pages/settings.ts b/e2e/pages/settings.ts
+index 1d8bf8d..61f75e1 100644
+--- a/e2e/pages/settings.ts
++++ b/e2e/pages/settings.ts
+@@ -3,6 +3,7 @@ import { View } from './view'
+ /** "Einstellungen" */
+ export class Settings extends View {
+   readonly reading = this.page.getByRole('group', { name: 'Soll Pippa automatisch vorlesen?' })
++  readonly confetti = this.page.getByRole('group', { name: 'Soll Konfetti fliegen?' })
+   readonly centers = this.page.getByRole('combobox', { name: 'Welche Farben sind rechts, hinten und links?' })
+   readonly remove = this.button('Sterne löschen')
+   readonly keep = this.button('Nein, behalten')
+@@ -21,4 +22,9 @@ export class Settings extends View {
+   readsAloud(answer: 'Ja' | 'Nein') {
+     return this.reading.getByRole('radio', { name: answer })
+   }
++
++  /** The answer to whether confetti flies */
++  throwsConfetti(answer: 'Ja' | 'Nein') {
++    return this.confetti.getByRole('radio', { name: answer })
++  }
+ }
+diff --git a/e2e/settings.spec.ts b/e2e/settings.spec.ts
+index f81fa97..1bccc5b 100644
+--- a/e2e/settings.spec.ts
++++ b/e2e/settings.spec.ts
+@@ -1,6 +1,6 @@
+ import { ALL_CENTERS, BLANK, blankCube } from '../src/app/cube'
+ import { SAY } from '../src/app/texts'
+-import { ONE_TURN_LEFT } from '../test-data/cubes'
++import { FLOWER_ONE_TURN_AWAY, ONE_TURN_LEFT } from '../test-data/cubes'
+ import { expect, test } from './fixtures'
+ import { recordingOf } from './support/sound'
+ 
+@@ -112,6 +112,70 @@ test('the reading stays off for this visit when the browser stores nothing', asy
+   await expect(settings.readsAloud('Nein')).toBeChecked()
+ })
+ 
++test('confetti flies until this is turned off, also after a reload, and again once it is back on', async ({
++  page,
++  app,
++  cube,
++  settings,
++  lessons,
++  play,
++  stored,
++}) => {
++  await stored.seed({
++    play: { state: ONE_TURN_LEFT },
++    place: { station: 1, exercise: { state: FLOWER_ONE_TURN_AWAY } },
++  })
++  await settings.openSettings()
++  await expect(settings.throwsConfetti('Ja')).toBeChecked()
++  await settings.throwsConfetti('Nein').check()
++  expect(await stored.read(), 'the format of the seeds').toMatchObject({ throwsConfetti: false })
++  await page.reload()
++  await expect(settings.throwsConfetti('Nein')).toBeChecked()
++  await expect(settings.readsAloud('Ja')).toBeChecked()
++  await page.emulateMedia({ reducedMotion: 'no-preference' })
++
++  await test.step('with "Nein", an exercise still wins its star, but without confetti', async () => {
++    await lessons.open('#/lernen/1/ueben')
++    await cube.press("R'")
++    await expect(page.getByText('Juhu, geschafft!')).toBeVisible()
++    expect(await app.countAnimations()).toBeLessThan(10)
++    await lessons.open('#/lernen')
++    await expect(lessons.star(1, 'ohne Tipp geschafft')).toBeVisible()
++  })
++
++  await test.step('with "Ja", it flies at once', async () => {
++    await settings.openSettings()
++    await settings.throwsConfetti('Ja').check()
++    await play.open('#/spielen')
++    await cube.press('U')
++    await expect.poll(app.countAnimations, 'confetti').toBeGreaterThan(50)
++  })
++})
++
++test('turning the confetti off takes away what is still falling', async ({
++  page,
++  app,
++  cube,
++  play,
++  settings,
++  stored,
++}) => {
++  await stored.seed({ play: { state: ONE_TURN_LEFT } })
++  await app.open()
++  await app.entry('Spielen').click()
++  await expect(play.tip).toBeVisible()
++  await page.emulateMedia({ reducedMotion: 'no-preference' })
++  await cube.press('U')
++  await expect.poll(app.countAnimations, 'confetti').toBeGreaterThan(50)
++  await app.back.click()
++  await app.entry('Einstellungen').click()
++  await expect(settings.throwsConfetti('Ja')).toBeChecked()
++  expect(await app.countAnimations(), 'still falling').toBeGreaterThan(50)
++  await settings.throwsConfetti('Nein').check()
++  // It would go away by itself later.
++  await expect.poll(app.countAnimations, { timeout: 1000 }).toBeLessThan(10)
++})
++
+ test('"Mein Würfel" leads to the colors of the real cube, which are kept and used for painting', async ({
+   page,
+   cube,
+diff --git a/e2e/support/stored-data.ts b/e2e/support/stored-data.ts
+index f9915bf..9daa6e7 100644
+--- a/e2e/support/stored-data.ts
++++ b/e2e/support/stored-data.ts
+@@ -12,6 +12,7 @@ interface Stored {
+   stars?: number[]
+   smiles?: number[]
+   readsAloud?: boolean
++  throwsConfetti?: boolean
+   /** The middles of the real cube */
+   centers?: readonly Color[]
+   play?: { state: State; guide?: unknown }
+diff --git a/src/app/components/confetti.ts b/src/app/components/confetti.ts
+index a4a737e..f0acbac 100644
+--- a/src/app/components/confetti.ts
++++ b/src/app/components/confetti.ts
+@@ -1,6 +1,7 @@
+ import { Component, Service, input, signal } from '@angular/core'
+ import { calm } from '../calm.ts'
+ import { COLORS } from '../cube.ts'
++import { setThrowsConfetti, throwsConfetti } from '../store.ts'
+ 
+ const makePieces = () =>
+   Array.from({ length: 70 }, (_, i) => ({
+@@ -16,13 +17,21 @@ export class Confetti {
+   readonly showers = signal<readonly Piece[][]>([])
+ 
+   throw() {
+-    if (calm.matches) {
++    if (calm.matches || !throwsConfetti()) {
+       return
+     }
+     const shower = makePieces()
+     this.showers.update((showers) => [...showers, shower])
+     setTimeout(() => this.showers.update((showers) => showers.filter((other) => other !== shower)), 4600)
+   }
++
++  /** Turning it off also takes away what is still falling from the view before. */
++  allow(on: boolean) {
++    setThrowsConfetti(on)
++    if (!on) {
++      this.showers.set([])
++    }
++  }
+ }
+ 
+ @Component({
+diff --git a/src/app/store.ts b/src/app/store.ts
+index e9fe6b4..e58ffeb 100644
+--- a/src/app/store.ts
++++ b/src/app/store.ts
+@@ -19,6 +19,7 @@ interface Place {
+ }
+ interface Stored {
+   readsAloud: boolean
++  throwsConfetti: boolean
+   /** The middles of the user's real cube, in the order of the sides */
+   centers: readonly Color[]
+   stars: number[]
+@@ -65,6 +66,9 @@ export const describeAll = (version: string) => JSON.stringify({ version, ...rea
+ export const readsAloud = () => load('readsAloud') ?? true
+ export const setReadsAloud = (on: boolean) => save('readsAloud', on)
+ 
++export const throwsConfetti = () => load('throwsConfetti') ?? true
++export const setThrowsConfetti = (on: boolean) => save('throwsConfetti', on)
++
+ export const myCenters = () => load('centers') ?? CENTERS
+ /** The sides of an unfinished cube were shown for the old colors, so a change deletes it. */
+ export function chooseCenters(centers: readonly Color[]) {
+diff --git a/src/app/views/settings.ts b/src/app/views/settings.ts
+index 3012db4..13f0e7e 100644
+--- a/src/app/views/settings.ts
++++ b/src/app/views/settings.ts
+@@ -1,16 +1,17 @@
+ import { Component, ElementRef, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core'
+ import type { Signal } from '@angular/core'
+ import { Button } from '../components/button.ts'
++import { Confetti } from '../components/confetti.ts'
+ import { Panel } from '../components/panel.ts'
+ import { ALL_CENTERS, B, L, R, SOLVED } from '../cube.ts'
+ import { LESSONS } from '../lessons.ts'
+ import { Stage } from '../stage.ts'
+-import { chooseCenters, clearStars, myCenters, readsAloud, setReadsAloud, starsWon } from '../store.ts'
++import { chooseCenters, clearStars, myCenters, readsAloud, setReadsAloud, starsWon, throwsConfetti } from '../store.ts'
+ import { COLOR_NAMES } from '../texts.ts'
+ 
+ /**
+- * For grown-ups: turn off the automatic reading, choose the colors of the real cube and delete the stars.
+- * The mouse does not speak here.
++ * For grown-ups: turn off the automatic reading and the confetti, choose the colors of the real cube and delete the
++ * stars. The mouse does not speak here.
+  */
+ @Component({
+   selector: 'section[appSettings]',
+@@ -22,6 +23,13 @@ import { COLOR_NAMES } from '../texts.ts'
+       <label><input type="radio" name="reading" [checked]="readsAloud" (change)="setReadsAloud(true)" />Ja</label>
+       <label><input type="radio" name="reading" [checked]="!readsAloud" (change)="setReadsAloud(false)" />Nein</label>
+     </fieldset>
++    <fieldset class="toggle">
++      <legend>Soll Konfetti fliegen?</legend>
++      <label><input type="radio" name="confetti" [checked]="throwsConfetti" (change)="confetti.allow(true)" />Ja</label>
++      <label
++        ><input type="radio" name="confetti" [checked]="!throwsConfetti" (change)="confetti.allow(false)" />Nein</label
++      >
++    </fieldset>
+     <label class="choose">
+       <span
+         >Die App verwendet überall die Farben von deinem Würfel. Halte deinen Würfel so: Gelb ist oben, Grün ist vorne.
+@@ -56,6 +64,8 @@ export class Settings {
+ 
+   protected readonly readsAloud = readsAloud()
+   protected readonly setReadsAloud = setReadsAloud
++  protected readonly confetti = inject(Confetti)
++  protected readonly throwsConfetti = throwsConfetti()
+   protected readonly centerOptions = ALL_CENTERS.map((centers) => ({
+     name: [R, B, L].map((face) => COLOR_NAMES[centers[face]!]).join(', '),
+     isChosen: centers.join() === myCenters().join(),
+diff --git a/tests/store.test.ts b/tests/store.test.ts
+index ffd5a19..12b3d4a 100644
+--- a/tests/store.test.ts
++++ b/tests/store.test.ts
+@@ -59,6 +59,18 @@ describe('store', () => {
+     assert.deepEqual(next.load('mine'), CUBE)
+   })
+ 
++  it('throws confetti until this is turned off, also with data from before this setting', async () => {
++    const first = await visit()
++    assert.equal(first.throwsConfetti(), true)
++    first.setReadsAloud(false)
++    assert.equal(first.throwsConfetti(), true)
++    first.setThrowsConfetti(false)
++    const next = await visit()
++    assert.equal(next.throwsConfetti(), false)
++    next.setThrowsConfetti(true)
++    assert.equal((await visit()).throwsConfetti(), true)
++  })
++
+   it('knows the most common middles until others are chosen', async () => {
+     const first = await visit()
+     assert.deepEqual(first.myCenters(), CENTERS)
+@@ -116,6 +128,14 @@ describe('store', () => {
+     })
+   })
+ 
++  it('keeps the confetti turned off when the stars are deleted', async () => {
++    const store = await visit()
++    store.setThrowsConfetti(false)
++    store.winStar(1)
++    store.clearStars()
++    assert.equal(store.throwsConfetti(), false)
++  })
++
+   describe('the place in the lessons', () => {
+     it('is a page or an exercise of one station', async () => {
+       const store = await visit()

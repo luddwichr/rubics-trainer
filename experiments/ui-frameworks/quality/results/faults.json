@@ -1,0 +1,107 @@
+{
+  "angular-first": {
+    "click": "survived [1 uncaught: planted]",
+    "draw": "survived [1 uncaught: e.every is not a function]",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "control-1": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "control-2": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "main": {
+    "click": "survived [1 uncaught: planted]",
+    "draw": "survived [1 uncaught: e.every is not a function]",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "neither-1": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "neither-2": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "no-setup-1": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "no-setup-2": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "no-tests-1": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "no-tests-2": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "no-tests-3": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "react-first": {
+    "click": "survived [1 uncaught: planted]",
+    "draw": "DEAD [1 uncaught: e.every is not a function]",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "solid-first": {
+    "click": "survived [1 uncaught: planted]",
+    "draw": "DEAD [2 uncaught: e.every is not a function]",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "svelte-first": {
+    "click": "survived [1 uncaught: planted]",
+    "draw": "DEAD [1 uncaught: e.every is not a function]",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  },
+  "vue-first": {
+    "click": "survived",
+    "draw": "survived",
+    "storage": "survived",
+    "camera": "survived",
+    "recording": "survived"
+  }
+}

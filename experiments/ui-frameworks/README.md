@@ -44,6 +44,17 @@ In both folders, `npm ci` and `npm run dev` start the app.
 | `results/cross.txt`         | The tests that agents added, run against `main` and the Vue versions |
 | `results/times.json`        | Where the time of each run went, in seconds                          |
 
+The folder `quality/` has the measurement of the code quality:
+
+| Path               | Content                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `points.md`        | The brief of the reviewers, with the meaning of the points                           |
+| `reviews/<n>.json` | All ratings of a reviewer, with the places in the code                               |
+| `results/`         | The combined ratings and all measurements, and which letter stands for which version |
+| `briefs/`          | The three features of the change tasks                                               |
+| `hidden-tests/`    | The e2e tests that decide whether a feature works                                    |
+| `changes/`         | What each change session changed, without pictures                                   |
+
 `no-tests-1` is incomplete, because its reviewer was stopped.
 `no-tests-3` replaces it.
 
@@ -52,17 +63,30 @@ In both folders, `npm ci` and `npm run dev` start the app.
 The scripts expect this folder in `~/experiments`, and write `runs/<run>/` and `eval/<name>/` there.
 They need the dev container with `bwrap`, and a login of Claude Code.
 
-| Script                                 | Purpose                                                                |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| `prepare.py`                           | Creates the folder of a run, and removes the tests or the setup        |
-| `run.sh`                               | Runs one agent in its sandbox                                          |
-| `queue.sh`                             | Runs the lines of `queue.txt` one after the other                      |
-| `probes.sh`                            | Checks with `probe.md` what an agent can see in the sandbox            |
-| `hidden.py`                            | Runs the tests of `0fcb467` against a version                          |
-| `adapted.py`                           | Repeats them without the parts that rely on internals of the app       |
-| `cross.py`                             | Runs the tests that agents added against other versions                |
-| `size.py`                              | Counts lines and files                                                 |
-| `tokens.py`, `times.py` and `waits.py` | Read tokens, times and the waiting for permission checks from the logs |
+| Script                                 | Purpose                                                                            |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `prepare.py`                           | Creates the folder of a run, and removes the tests or the setup                    |
+| `run.sh`                               | Runs one agent in its sandbox                                                      |
+| `queue.sh`                             | Runs the lines of `queue.txt` one after the other                                  |
+| `probes.sh`                            | Checks with `probe.md` what an agent can see in the sandbox                        |
+| `hidden.py`                            | Runs the tests of `0fcb467` against a version                                      |
+| `adapted.py`                           | Repeats them without the parts that rely on internals of the app                   |
+| `cross.py`                             | Runs the tests that agents added against other versions                            |
+| `size.py`                              | Counts lines and files                                                             |
+| `tokens.py`, `times.py` and `waits.py` | Read tokens, times and the waiting for permission checks from the logs             |
+| `look.mts`, with `look-start.json`     | Builds all versions, and compares the cube after two swipes with `main`            |
+| `insights.py`                          | Reads the reports of the reviewers, failed tests and sizes of output from the logs |
+| `agent-compare.mjs`, `agent-speed.mjs` | Scripts of two agents that compare the old and the new app                         |
+
+The scripts in `quality/` expect that folder in `~/experiments/quality`:
+
+| Script                                    | Purpose                                                    |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `base.py`, `task.sh` with `tasks.txt`     | Run the change sessions                                    |
+| `check.py`, `checkall.sh`, `tally.py`     | Check their results with the hidden tests, and sum them up |
+| `review.py`, `review.sh`, `ratings.py`    | Run the reviewers, and combine their ratings               |
+| `metrics.py`, `deps.mjs`, `typeprobes.py` | Measure the code, the dependencies and the type check      |
+| `faults.mts`, `mix.mts`                   | Provoke faults in the builds of `look.mts`                 |
 
 The logs of the sessions are not in the repository, because they contain personal data.
-So the last three scripts only work with new runs, and `times.py` also expects the logs of the first five versions.
+So `tokens.py`, `times.py`, `waits.py`, `insights.py` and `tally.py` only work with new runs, and `times.py` also expects the logs of the first five versions.

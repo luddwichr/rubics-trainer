@@ -1,0 +1,427 @@
+diff --git a/README.md b/README.md
+index 27bcd14..034c29b 100644
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,7 @@ The app is written in TypeScript with [Solid](https://www.solidjs.com/), and has
+   The station opened last goes on where the user stopped, with the same page or the same cube.
+ - **Spielen:** mix the cube, swipe to turn it, and ask for a tip at any time.
+   A long swipe up or down next to the cube turns it upside down.
++  Two arrows next to the cube turn it to the side, also in the exercises and while painting.
+   Keys turn the cube, too, and "Über die App" lists them.
+   A card shows the tricks of the current station while the cube stays in sight.
+   After a wrong turn, the tips lead back.
+diff --git a/e2e/pages/cube.ts b/e2e/pages/cube.ts
+index 7cb6f3c..0e1c232 100644
+--- a/e2e/pages/cube.ts
++++ b/e2e/pages/cube.ts
+@@ -18,7 +18,7 @@ export const SPOTS = {
+   /** On the top, in the row next to the front */
+   roof: { left: [-0.237, -0.217], right: [0.042, -0.152] },
+   /** Next to the cube, one above the other. Only on a phone is there room for them. */
+-  beside: { low: [-0.535, 0.289], middle: [-0.535, 0.001], closer: [-0.481, 0.001], high: [-0.535, -0.342] },
++  beside: { low: [-0.535, 0.289], middle: [-0.535, 0.001], high: [-0.535, -0.342], highCloser: [-0.481, -0.342] },
+   /** On the middle of the picture, and to the right of the cube at the same height */
+   center: [0, 0],
+   farRight: [0.4, 0],
+@@ -36,6 +36,9 @@ interface FramesWindow {
+ 
+ export class Cube extends View {
+   readonly picture = this.page.getByRole('img', { name: 'Der Zauberwürfel' })
++  /** The arrows next to the cube that turn all of it */
++  readonly turnLeft = this.button('Würfel nach links drehen')
++  readonly turnRight = this.button('Würfel nach rechts drehen')
+ 
+   /** Swipes over the cube or next to it. */
+   async swipe(from: Spot, to: Spot) {
+diff --git a/e2e/play.spec.ts b/e2e/play.spec.ts
+index 850d86f..4b563cc 100644
+--- a/e2e/play.spec.ts
++++ b/e2e/play.spec.ts
+@@ -181,7 +181,7 @@ test.describe('swipes next to the cube on a phone', () => {
+     await cube.interruptNextSwipe()
+     await cube.swipe(beside.high, beside.low)
+     await expect.poll(() => cube.screenshot(), 'the view swings back').toBe(fromAbove)
+-    await cube.swipe(beside.middle, beside.closer)
++    await cube.swipe(beside.high, beside.highCloser)
+     await cube.press('U')
+     await expect.poll(() => stored.playCube()).toEqual(apply(LIFT_STATION, 'U'))
+   })
+diff --git a/e2e/turn-buttons.spec.ts b/e2e/turn-buttons.spec.ts
+new file mode 100644
+index 0000000..2057330
+--- /dev/null
++++ b/e2e/turn-buttons.spec.ts
+@@ -0,0 +1,184 @@
++import { BLANK, apply } from '../src/app/cube'
++import { LIFT_STATION, ONE_TURN_LEFT } from '../test-data/cubes'
++import { expect, test } from './fixtures'
++
++test('the arrows turn the whole cube in "Spielen" and in an exercise, and "Zug zurück" takes it back', async ({
++  cube,
++  play,
++  stored,
++}) => {
++  await stored.seed({ play: { state: LIFT_STATION }, place: { station: 3, exercise: { state: LIFT_STATION } } })
++  for (const [address, readCube] of [
++    ['#/spielen', () => stored.playCube()],
++    ['#/lernen/3/ueben', () => stored.exerciseCube()],
++  ] as const) {
++    await test.step(address, async () => {
++      await play.open(address)
++      for (const [arrow, move] of [
++        [cube.turnLeft, 'y'],
++        [cube.turnRight, "y'"],
++      ] as const) {
++        await arrow.click()
++        await expect.poll(readCube, move).toEqual(apply(LIFT_STATION, [move]))
++        await play.undo.click()
++        await expect.poll(readCube, `${move} taken back`).toEqual(LIFT_STATION)
++        await expect(play.undo).toBeDisabled()
++      }
++    })
++  }
++})
++
++test('an arrow does nothing while the cube turns', async ({ cube, play, stored }) => {
++  await stored.seed({ play: { state: LIFT_STATION } })
++  await play.open('#/spielen')
++  await expect(cube.turnLeft).toBeVisible()
++  const pictureAfter = await cube.stopTime()
++  await cube.turnLeft.click()
++  await pictureAfter(16)
++  await cube.turnRight.click()
++  await cube.turnLeft.click()
++  for (let i = 0; i < 6; i++) {
++    await pictureAfter(1000)
++  }
++  expect(await stored.playCube()).toEqual(apply(LIFT_STATION, ['y']))
++})
++
++test('while painting, the fields stay with their stickers when an arrow turns the cube', async ({
++  cube,
++  myCube,
++  stored,
++}) => {
++  await myCube.openPainting()
++  const draftState = async () => (await stored.read()).draft?.state
++  // After a turn to the left, the right side is in front.
++  await cube.turnLeft.click()
++  // Keys do not count while the cube is still turning.
++  await expect(async () => {
++    await myCube.paintFirstSquare('w')
++    await expect(myCube.color('Weiß')).toHaveText('2', { timeout: 300 })
++  }).toPass()
++  expect(await draftState()).toEqual(BLANK.with(9, 'w'))
++  const turned = await cube.screenshot()
++  await cube.turnRight.click()
++  await expect.poll(() => cube.screenshot()).not.toBe(turned)
++  await expect(async () => {
++    await myCube.page.keyboard.press('6')
++    await expect(myCube.color('Rot')).toHaveText('2', { timeout: 300 })
++  }).toPass()
++  expect(await draftState()).toEqual(BLANK.with(9, 'w').with(18, 'r'))
++})
++
++test('the arrows are only there where the user turns the cube freely', async ({
++  page,
++  app,
++  camera,
++  cube,
++  lessons,
++  cheatsheet,
++  myCube,
++  stored,
++}) => {
++  await camera.install()
++  await stored.seed({ mine: { state: ONE_TURN_LEFT } })
++  const expectArrows = async (count: number, where: string) => {
++    await expect.soft(cube.turnLeft, where).toHaveCount(count)
++    await expect.soft(cube.turnRight, where).toHaveCount(count)
++  }
++
++  await app.open('#/spielen')
++  await expectArrows(1, 'playing')
++  for (const [address, title] of [
++    ['', 'Die Würfelmaus'],
++    ['#/lernen', 'Lernen'],
++    ['#/einstellungen', 'Einstellungen'],
++    ['#/ueber', 'Über die App'],
++  ] as const) {
++    await app.open(address)
++    await expect(app.title).toHaveText(title)
++    await expectArrows(0, title)
++  }
++  await app.open('#/lernen/3')
++  await expect(lessons.pageDots(1)).toBeVisible()
++  await expectArrows(0, 'a page of a station')
++  await app.open('#/lernen/3/ueben')
++  await lessons.askForTip()
++  await expectArrows(1, 'an exercise with a tip')
++  await cheatsheet.openSheet()
++  await cheatsheet.tryOut('Der Fahrstuhl').click()
++  await expect(cheatsheet.turn).toBeVisible()
++  await expectArrows(0, 'trying a trick')
++
++  await myCube.openStart()
++  await expect(myCube.goOn).toBeVisible()
++  await expectArrows(0, 'the question about the cube from before')
++  await myCube.goOn.click()
++  await expect(myCube.turn).toBeVisible()
++  await expectArrows(0, 'solving the real cube')
++  await page.reload()
++  await myCube.restart.click()
++  await expect(myCube.startText).toBeVisible()
++  await expectArrows(0, 'the start of "Mein Würfel"')
++  await myCube.paint.click()
++  await expect(myCube.done).toBeVisible()
++  await expectArrows(1, 'painting')
++  await myCube.useCamera.click()
++  await expect(myCube.photo).toBeVisible()
++  await expectArrows(0, 'the camera')
++})
++
++test('the arrows are big enough, and inside the picture at the height of its middle on every screen', async ({
++  page,
++  cube,
++  play,
++}) => {
++  await play.open('#/spielen')
++  await expect(cube.turnLeft).toBeVisible()
++  for (const [width, height] of [
++    [320, 480],
++    [360, 640],
++    [412, 780],
++    [480, 480],
++    [568, 320],
++    [640, 360],
++    [844, 390],
++    [768, 1024],
++    [1920, 1080],
++  ] as const) {
++    await page.setViewportSize({ width, height })
++    const name = `at ${width}x${height}`
++    const picture = (await cube.picture.boundingBox())!
++    const left = (await cube.turnLeft.boundingBox())!
++    const right = (await cube.turnRight.boundingBox())!
++    for (const box of [left, right]) {
++      expect.soft(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44)
++      expect.soft(box.y + box.height / 2, name).toBeCloseTo(picture.y + picture.height / 2, 0)
++      expect.soft(box.y, name).toBeGreaterThanOrEqual(picture.y)
++      expect.soft(box.y + box.height, name).toBeLessThanOrEqual(picture.y + picture.height)
++    }
++    const middle = picture.x + picture.width / 2
++    expect.soft(left.x, name).toBeGreaterThanOrEqual(picture.x)
++    expect.soft(left.x + left.width, name).toBeLessThan(middle)
++    expect.soft(right.x, name).toBeGreaterThan(middle)
++    expect.soft(right.x + right.width, name).toBeLessThanOrEqual(picture.x + picture.width)
++  }
++})
++
++test('the keyboard reaches the arrows after the panel and before the raven, and they keep the focus', async ({
++  page,
++  cube,
++  play,
++  scenery,
++  stored,
++}) => {
++  await stored.seed({ play: { state: LIFT_STATION } })
++  await play.open('#/spielen')
++  await play.mix.focus()
++  await page.keyboard.press('Tab')
++  await expect(cube.turnLeft).toBeFocused()
++  await play.turnByKey('Enter')
++  await expect(cube.turnLeft).toBeFocused()
++  await page.keyboard.press('Tab')
++  await expect(cube.turnRight).toBeFocused()
++  await page.keyboard.press('Tab')
++  await expect(scenery.raven).toBeFocused()
++})
+diff --git a/src/app.css b/src/app.css
+index de89124..472f03b 100644
+--- a/src/app.css
++++ b/src/app.css
+@@ -170,7 +170,9 @@ button {
+   gap: var(--space-m);
+ }
+ .bar a,
+-.aloud {
++.aloud,
++.turn-left,
++.turn-right {
+   display: grid;
+   place-items: center;
+   flex: none;
+@@ -467,6 +469,25 @@ main {
+   background: var(--sky);
+ }
+ 
++/* The arrows that turn the whole cube */
++
++.turn-left,
++.turn-right {
++  /* Right next to the cube, or as far out as the ring of the keyboard focus still fits into the stage */
++  --side: max(var(--space-s), 50% - 46cqmin - var(--touch-m));
++  position: absolute;
++  top: calc(50% - var(--touch-m) / 2);
++  padding: 0;
++  border: var(--border-thin) solid var(--line);
++  background: var(--paper);
++}
++.turn-left {
++  left: max(var(--side), env(safe-area-inset-left));
++}
++.turn-right {
++  right: var(--side);
++}
++
+ /* The raven of the picnic */
+ 
+ /* Over the raven of picnic.svg, as placed by .stage::before, but never too small for a finger */
+diff --git a/src/app/app.tsx b/src/app/app.tsx
+index 77b5aee..3320d3a 100644
+--- a/src/app/app.tsx
++++ b/src/app/app.tsx
+@@ -30,6 +30,8 @@ export function App() {
+   const canvas = (
+     <canvas id="cube" role="img" aria-label="Der Zauberwürfel. Wische darüber, um ihn zu drehen." />
+   ) as HTMLCanvasElement
++  // Made before the first view, which can already put buttons there.
++  const besideCube = (<div />) as HTMLDivElement
+   const cube = makeCube(canvas)
+   const [route, setRoute] = createSignal(cube ? currentRoute() : HOME)
+   const { parties, celebrate } = createParties()
+@@ -90,7 +92,9 @@ export function App() {
+         <section class="panel" data-testid="panel" ref={(element) => (panel = element)}>
+           <Show when={cube} keyed fallback={<Speech says={SAY.cannotDraw} />}>
+             {(shown) => (
+-              <ShellContext value={{ cube: shown, panel: () => panel, stage: () => stage, go, quiet, celebrate }}>
++              <ShellContext
++                value={{ cube: shown, panel: () => panel, stage: () => stage, besideCube, go, quiet, celebrate }}
++              >
+                 <Show when={route()} keyed>
+                   {(now) => now.view()}
+                 </Show>
+@@ -101,6 +105,7 @@ export function App() {
+         <div class="stage" ref={(element) => (stage = element)}>
+           <img class="tree" src={treeUrl} alt="" data-testid="tree" />
+           {canvas}
++          {besideCube}
+           <Raven raven={raven} />
+         </div>
+       </main>
+diff --git a/src/app/context.ts b/src/app/context.ts
+index ca0fa85..0f387fd 100644
+--- a/src/app/context.ts
++++ b/src/app/context.ts
+@@ -9,6 +9,8 @@ export interface Shell {
+   panel: () => HTMLElement
+   /** The part of the page around the cube */
+   stage: () => HTMLElement
++  /** The place for buttons in front of the cube */
++  besideCube: HTMLElement
+   /** Opens another view by its address, like "/lernen". */
+   go: (path: string) => void
+   /** Ends what the mouse or the raven says. */
+diff --git a/src/app/game.tsx b/src/app/game.tsx
+index 7d384f3..515a61d 100644
+--- a/src/app/game.tsx
++++ b/src/app/game.tsx
+@@ -13,6 +13,7 @@ import { LESSONS } from './lessons.ts'
+ import { MoveStrip, showMoves } from './pictures.tsx'
+ import { SAY, STEP_TEXTS, praiseText } from './texts.ts'
+ import { TrickCard } from './trick-card.tsx'
++import { TurnButtons } from './turn-buttons.tsx'
+ import { Button, Speech } from './ui.tsx'
+ 
+ /** What the keys turn. Together with Shift, they turn the other way. */
+@@ -179,12 +180,14 @@ export function createGame(options: Options) {
+   )
+ 
+   return {
++    isGuided,
+     guide,
+     hint,
+     text,
+     card,
+     slipped,
+     canUndo: () => history().length > 0,
++    turn: (move: Move) => cube.turn(move),
+     makeExpected: () => make(guide().expected),
+     start,
+     undo,
+@@ -230,6 +233,9 @@ export function GameView(props: GameViewProps) {
+ 
+   return (
+     <>
++      <Show when={!props.game.isGuided}>
++        <TurnButtons onTurn={props.game.turn} />
++      </Show>
+       <Show when={props.showsPath}>
+         <StagePath stage={props.game.guide().stage} />
+       </Show>
+diff --git a/src/app/turn-buttons.tsx b/src/app/turn-buttons.tsx
+new file mode 100644
+index 0000000..f2265e6
+--- /dev/null
++++ b/src/app/turn-buttons.tsx
+@@ -0,0 +1,27 @@
++// The arrows next to the cube that turn the whole cube to the side.
++
++import { useContext } from 'solid-js'
++import { Portal } from '@solidjs/web'
++import { ShellContext } from './context.ts'
++import type { Move } from './cube.ts'
++import { Icon } from './ui.tsx'
++
++/** For views in which the user turns the cube freely. Does not call onTurn while the cube turns. */
++export function TurnButtons(props: { onTurn: (move: Move) => void }) {
++  const { cube, besideCube } = useContext(ShellContext)
++  const turn = (move: Move) => {
++    if (!cube.isBusy) {
++      props.onTurn(move)
++    }
++  }
++  return (
++    <Portal mount={besideCube}>
++      <button type="button" class="turn-left" aria-label="Würfel nach links drehen" onClick={() => turn('y')}>
++        <Icon name="left" />
++      </button>
++      <button type="button" class="turn-right" aria-label="Würfel nach rechts drehen" onClick={() => turn("y'")}>
++        <Icon name="right" />
++      </button>
++    </Portal>
++  )
++}
+diff --git a/src/app/ui.tsx b/src/app/ui.tsx
+index d926a6e..d6f84cf 100644
+--- a/src/app/ui.tsx
++++ b/src/app/ui.tsx
+@@ -7,6 +7,8 @@ import { readOut, speak } from './speech.ts'
+ const ICONS = {
+   back: 'M15 5l-7 7 7 7',
+   next: 'M9 5l7 7-7 7',
++  left: 'M20 12H4M10.5 5.5L4 12l6.5 6.5',
++  right: 'M4 12h16M13.5 5.5L20 12l-6.5 6.5',
+   speaker: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+   mix: 'M3 7h3.5c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.5c1.8 0 3-1.2 4-2.8M13.5 9.8c1-1.6 2.2-2.8 4-2.8H21M18 4l3 3-3 3',
+diff --git a/src/app/views/my-cube.tsx b/src/app/views/my-cube.tsx
+index 0137da8..5945be1 100644
+--- a/src/app/views/my-cube.tsx
++++ b/src/app/views/my-cube.tsx
+@@ -35,6 +35,7 @@ import { skipReading } from '../speech.ts'
+ import { load, myCenters, save } from '../store.ts'
+ import type { SavedCube } from '../store.ts'
+ import { COLOR_NAMES, SAY, problemText, shotText } from '../texts.ts'
++import { TurnButtons } from '../turn-buttons.tsx'
+ import { Button, Speech, replay } from '../ui.tsx'
+ 
+ /** The view has several parts, which open each other. */
+@@ -458,6 +459,7 @@ function Paint(props: Opens & { draft: Draft }) {
+ 
+   return (
+     <>
++      <TurnButtons onTurn={(move) => turnWhole(move, 260)} />
+       <Speech says={text()} />
+       <div class="palette" role="group" aria-label="Farben">
+         <For each={COLORS}>

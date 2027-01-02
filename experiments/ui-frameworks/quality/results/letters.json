@@ -1,0 +1,17 @@
+{
+  "A": "no-tests-1",
+  "B": "svelte-first",
+  "C": "no-setup-2",
+  "D": "no-setup-1",
+  "E": "vue-first",
+  "F": "solid-first",
+  "G": "neither-2",
+  "H": "control-2",
+  "I": "no-tests-2",
+  "J": "main",
+  "K": "neither-1",
+  "L": "react-first",
+  "M": "angular-first",
+  "N": "control-1",
+  "O": "no-tests-3"
+}

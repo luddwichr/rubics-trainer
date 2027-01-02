@@ -1,0 +1,17 @@
+{
+  "angular-first": 0,
+  "control-1": 4,
+  "control-2": 4,
+  "main": 5,
+  "neither-1": 4,
+  "neither-2": 4,
+  "no-setup-1": 4,
+  "no-setup-2": 4,
+  "no-tests-1": 4,
+  "no-tests-2": 4,
+  "no-tests-3": 4,
+  "react-first": 5,
+  "solid-first": 5,
+  "svelte-first": 5,
+  "vue-first": 4
+}
